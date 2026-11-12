@@ -134,7 +134,7 @@ jobs:
                   s,
               )
               updated = re.sub(
-                  r"(?m)(compileSdk\\s*=\\s*)(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  r"(?m)(compileSdk\s*=\s*)(?:flutter\.compileSdkVersion|[0-9]+)",
                   r"\g<1>36",
                   updated,
               )
