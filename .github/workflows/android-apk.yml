@@ -115,6 +115,37 @@ jobs:
         working-directory: project
         run: flutter pub get
 
+      - name: Update Android compile SDK for all Flutter plugins
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          cache = Path.home() / ".pub-cache" / "hosted"
+          changed = []
+          for p in cache.glob("*/**/android/build.gradle*"):
+              if p.suffix not in (".gradle", ".kts"):
+                  continue
+              s = p.read_text()
+              updated = re.sub(
+                  r"(?m)(compileSdkVersion\\s+)(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  r"\\g<1>36",
+                  s,
+              )
+              updated = re.sub(
+                  r"(?m)(compileSdk\\s*=\\s*)(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  r"\\g<1>36",
+                  updated,
+              )
+              if updated != s:
+                  p.write_text(updated)
+                  changed.append(str(p))
+          print(f"Updated compileSdk to 36 in {len(changed)} Flutter plugin Gradle files")
+          for name in changed:
+              print(name)
+          PY
+
       - name: Apply Stage 7 source fixes
         working-directory: project
         run: |
