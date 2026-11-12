@@ -115,7 +115,7 @@ jobs:
         working-directory: project
         run: flutter pub get
 
-      - name: Update Android compile SDK for all Flutter plugins
+      - name: Set file_picker Android compile SDK to 36
         working-directory: project
         run: |
           python3 - <<'PY'
@@ -123,35 +123,50 @@ jobs:
           import re
 
           cache = Path.home() / ".pub-cache"
-          changed = []
-          picker_files = []
-          for p in cache.rglob("build.gradle*"):
-              if p.suffix not in (".gradle", ".kts") or "android" not in p.parts:
-                  continue
-              s = p.read_text()
-              updated = re.sub(
-                  r"(?m)(\bcompileSdkVersion\s+)(?:flutter\.compileSdkVersion|[0-9]+)",
-                  r"\g<1>36",
-                  s,
-              )
-              updated = re.sub(
-                  r"(?m)(\bcompileSdk\s*=\s*)(?:flutter\.compileSdkVersion|[0-9]+)",
-                  r"\g<1>36",
-                  updated,
-              )
-              if updated != s:
-                  p.write_text(updated)
-                  changed.append(str(p))
-              if any(part.startswith("file_picker-") for part in p.parts):
-                  picker_files.append((str(p), updated))
-          print(f"Updated compileSdk in {len(changed)} Flutter plugin Gradle files")
-          for name in changed:
-              print(name)
-          if not picker_files:
-              raise SystemExit("file_picker Gradle file was not found in Pub cache")
-          if not any(re.search(r"\bcompileSdk(?:Version)?\s*(?:=\s*)?36\b", content) for _, content in picker_files):
-              raise SystemExit("file_picker compileSdk was not upgraded to 36; inspect its Gradle syntax")
-          print("Verified file_picker compiles against Android API 36")
+          candidates = [
+              p for p in cache.rglob("build.gradle*")
+              if p.suffix in (".gradle", ".kts")
+              and p.parent.name == "android"
+              and any(part.startswith("file_picker-") for part in p.parts)
+              and "example" not in p.parts
+          ]
+
+          if len(candidates) != 1:
+              print("Expected exactly one file_picker Android library Gradle file.")
+              for candidate in candidates:
+                  print(f"Found: {candidate}")
+              raise SystemExit(f"Expected 1 file, found {len(candidates)}")
+
+          gradle_file = candidates[0]
+          source = gradle_file.read_text()
+          pattern = re.compile(
+              r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)"
+              r"(?:flutter\.compileSdkVersion|[0-9]+)(\s*(?://.*)?$)"
+          )
+          updated, count = pattern.subn(r"\g<1>36\g<2>", source)
+
+          if count == 0 and not re.search(
+              r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?36\s*(?://.*)?$",
+              source,
+          ):
+              print(f"Could not safely identify compileSdk declaration in {gradle_file}")
+              print("--- Actual Gradle file ---")
+              print(source)
+              raise SystemExit("file_picker compileSdk declaration was not recognized")
+
+          if count:
+              gradle_file.write_text(updated)
+
+          verified = gradle_file.read_text()
+          declarations = re.findall(
+              r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?([0-9]+)\s*(?://.*)?$",
+              verified,
+          )
+          print(f"Patched library file: {gradle_file}")
+          print(f"compileSdk declarations after patch: {declarations}")
+          if not declarations or any(int(value) < 36 for value in declarations):
+              raise SystemExit("file_picker library is not consistently configured for compileSdk 36+")
+          print("Verified: the actual file_picker Android library compiles against API 36+")
           PY
 
       - name: Apply Stage 7 source fixes
