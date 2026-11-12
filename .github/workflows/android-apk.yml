@@ -26,7 +26,21 @@ jobs:
           test -d extracted/thakkirni
           cp -a extracted/thakkirni/. project/
           mkdir -p project/assets/audio
-          echo "Source archive extracted. Feature patches are intentionally not applied until individually validated."
+          python3 - <<'PY'
+          from pathlib import Path
+          pubspec = Path("project/pubspec.yaml")
+          source = Path("project/lib")
+          text = pubspec.read_text()
+          line = "  flutter_qiblah: ^3.1.0\\n"
+          if text.count(line) != 1:
+              raise SystemExit("Expected exactly one legacy flutter_qiblah dependency declaration")
+          usages = [str(p) for p in source.rglob("*.dart") if "flutter_qiblah" in p.read_text(errors="ignore")]
+          if usages:
+              raise SystemExit("flutter_qiblah is still referenced in Dart source: " + ", ".join(usages))
+          pubspec.write_text(text.replace(line, "", 1))
+          print("Removed unused legacy flutter_qiblah dependency; Qibla UI currently uses no API from this package.")
+          PY
+          echo "Source archive extracted and dependency sanity checks passed."
 
       - name: Upload extracted Flutter source for review
         uses: actions/upload-artifact@v4
