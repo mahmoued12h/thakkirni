@@ -11,6 +11,23 @@ index 92b5d9b..419aa25 100644
    TextColumn get sourceId => text()();
    IntColumn get startVerseId => integer().nullable()();
    IntColumn get endVerseId => integer().nullable()();
+@@ -184,6 +184,6 @@ class AppDatabase extends _$AppDatabase {
+   AppDatabase() : super(_openConnection());
+   @override
+-  int get schemaVersion => 9;
++  int get schemaVersion => 10;
+ 
+   @override
+   MigrationStrategy get migration => MigrationStrategy(
+@@ -219,5 +219,8 @@ class AppDatabase extends _$AppDatabase {
+       if (from < 9) {
+         await m.createTable(tasbihSessionStates);
+       }
++      if (from < 10) {
++        await m.customStatement('ALTER TABLE quran_tafsir_entries RENAME COLUMN text TO tafsir_content');
++      }
+     },
+   );
 diff --git a/lib/features/home/presentation/home_screen.dart b/lib/features/home/presentation/home_screen.dart
 index c659b9c..154d9e2 100644
 --- a/lib/features/home/presentation/home_screen.dart
