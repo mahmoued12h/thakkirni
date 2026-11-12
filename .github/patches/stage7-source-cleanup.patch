@@ -2,12 +2,11 @@ diff --git a/lib/core/database/app_database.dart b/lib/core/database/app_databas
 index 92b5d9b..419aa25 100644
 --- a/lib/core/database/app_database.dart
 +++ b/lib/core/database/app_database.dart
-@@ -63,7 +63,8 @@ class QuranTafsirEntries extends Table {
+@@ -63,7 +63,7 @@ class QuranTafsirEntries extends Table {
    TextColumn get verseKey => text()();
    TextColumn get tafsirId => text()();
    TextColumn get tafsirName => text()();
 -  TextColumn get text => text()();
-+  @ColumnName('text')
 +  TextColumn get tafsirContent => text()();
    TextColumn get sourceId => text()();
    IntColumn get startVerseId => integer().nullable()();
@@ -51,6 +50,23 @@ diff --git a/lib/features/quran/data/quran_repository.dart b/lib/features/quran/
 index a30bd4f..26e7a87 100644
 --- a/lib/features/quran/data/quran_repository.dart
 +++ b/lib/features/quran/data/quran_repository.dart
+@@ -117,14 +117,14 @@ class QuranRepository {
+         batch.insertAll(db.quranChapters, bundle.chapters.map((chapter) =>
+           QuranChaptersCompanion.insert(
+-            chapterNumber: chapter.number,
++            chapterNumber: Value(chapter.number),
+             arabicName: chapter.arabicName,
+             transliteratedName: chapter.transliteratedName,
+             revelationPlace: chapter.revelationPlace,
+             versesCount: chapter.versesCount,
+           )));
+         batch.insertAll(db.quranAyahs, bundle.ayahs.map((ayah) =>
+           QuranAyahsCompanion.insert(
+-            id: ayah.id,
++            id: Value(ayah.id),
+             chapterNumber: ayah.chapterNumber,
+             ayahNumber: ayah.ayahNumber,
+             verseKey: ayah.verseKey,
 @@ -226,7 +226,7 @@ class QuranRepository {
              verseKey: entry.verseKey,
              tafsirId: entry.tafsirId,
