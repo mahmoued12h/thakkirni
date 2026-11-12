@@ -101,6 +101,14 @@ jobs:
         working-directory: project
         run: flutter pub get
 
+      - name: Preserve resolved dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-pubspec-lock
+          path: project/pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Generate Drift code
         working-directory: project
         run: dart run build_runner build --delete-conflicting-outputs
