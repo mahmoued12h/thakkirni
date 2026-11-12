@@ -46,6 +46,51 @@ jobs:
         working-directory: project
         run: flutter pub get
 
+      - name: Apply Stage 7 source fixes
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def replace(path, old, new, count=1):
+              p = Path(path)
+              s = p.read_text()
+              if old not in s:
+                  raise SystemExit(f"Expected source text not found in {path}: {old!r}")
+              p.write_text(s.replace(old, new, count))
+
+          replace(
+              "lib/core/database/app_database.dart",
+              "  TextColumn get text => text()();",
+              "  TextColumn get tafsirContent => text()();",
+          )
+          replace(
+              "lib/features/quran/data/quran_repository.dart",
+              "            text: entry.text,",
+              "            tafsirContent: entry.text,",
+          )
+          replace(
+              "lib/features/quran/data/quran_repository.dart",
+              "entry.text.value}",
+              "entry.tafsirContent.value}",
+          )
+          replace(
+              "lib/features/quran/data/quran_repository.dart",
+              "      text: text,",
+              "      tafsirContent: text,",
+          )
+          replace(
+              "lib/features/quran/presentation/quran_screen.dart",
+              "_plainTafsirText(entry.text)",
+              "_plainTafsirText(entry.tafsirContent)",
+          )
+          replace(
+              "lib/features/tasbih/presentation/tasbih_controller.dart",
+              "this.phrase = defaultDhikrPhrases.first",
+              "this.phrase = const DhikrPhrase(id: 'subhanallah', text: 'سبحان الله')",
+          )
+          PY
+
       - name: Patch legacy Qiblah plugin repository
         run: |
           PLUGIN_GRADLE=$(find "$HOME/.pub-cache" -path '*/flutter_qiblah-*/android/build.gradle' -print -quit)
