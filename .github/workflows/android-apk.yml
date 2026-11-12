@@ -43,11 +43,11 @@ jobs:
 
           script = Path("project/tools/fetch_tanzil_quran.py")
           source = script.read_text(encoding="utf-8")
-          broken = "        import urllib.parse\\n        data = urllib.parse.urlencode(form).encode('ascii')"
-          fixed = "        from urllib import parse\\n        data = parse.urlencode(form).encode('ascii')"
-          if broken not in source:
+          if "import urllib.parse" not in source or "urllib.parse.urlencode" not in source:
               raise SystemExit("Expected urllib shadowing bug was not found; refusing an unverified patch.")
-          script.write_text(source.replace(broken, fixed, 1), encoding="utf-8")
+          source = source.replace("import urllib.parse", "from urllib import parse", 1)
+          source = source.replace("urllib.parse.urlencode", "parse.urlencode", 1)
+          script.write_text(source, encoding="utf-8")
           PY
           python3 project/tools/fetch_tanzil_quran.py
 
