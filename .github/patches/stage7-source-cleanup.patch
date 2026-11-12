@@ -7,6 +7,7 @@ index 92b5d9b..419aa25 100644
    TextColumn get tafsirId => text()();
    TextColumn get tafsirName => text()();
 -  TextColumn get text => text()();
++  @ColumnName('text')
 +  TextColumn get tafsirContent => text()();
    TextColumn get sourceId => text()();
    IntColumn get startVerseId => integer().nullable()();
