@@ -27,6 +27,7 @@ jobs:
           cp -a extracted/thakkirni/. project/
           mkdir -p project/assets/audio
           python3 .github/scripts/prepare_source.py
+          python3 .github/scripts/add_profile_name.py
 
       - name: Upload extracted Flutter source for review
         uses: actions/upload-artifact@v4
