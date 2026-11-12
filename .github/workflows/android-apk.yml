@@ -31,6 +31,9 @@ jobs:
           test -f .github/patches/hijri-calendar.patch
           patch --dry-run -d project -p1 < .github/patches/hijri-calendar.patch
           patch -d project -p1 < .github/patches/hijri-calendar.patch
+          test -f .github/patches/tasbih-motion.patch
+          patch --dry-run -d project -p1 < .github/patches/tasbih-motion.patch
+          patch -d project -p1 < .github/patches/tasbih-motion.patch
           mkdir -p project/assets/audio
 
       - name: Upload extracted Flutter source for review
