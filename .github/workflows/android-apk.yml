@@ -29,6 +29,7 @@ jobs:
           python3 .github/scripts/prepare_source.py
           python3 .github/scripts/add_profile_name.py
           python3 .github/scripts/fix_compile_errors.py
+          python3 .github/scripts/enforce_religious_content_gate.py
 
       - name: Upload extracted Flutter source for review
         uses: actions/upload-artifact@v4
