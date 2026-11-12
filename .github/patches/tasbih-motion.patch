@@ -1,29 +1,113 @@
-diff --git a/pubspec.yaml b/pubspec.yaml
-index 810270a..b12a610 100644
---- a/pubspec.yaml
-+++ b/pubspec.yaml
-@@ -27,5 +27,6 @@ dependencies:
-   timezone: ^0.10.0
-   flutter_timezone: ^4.1.1
-+  sensors_plus: ^6.1.1
- 
- dev_dependencies:
-   flutter_test:
+diff --git a/assets/svg/thakkirni_logo.svg b/assets/svg/thakkirni_logo.svg
+--- a/assets/svg/thakkirni_logo.svg
++++ b/assets/svg/thakkirni_logo.svg
+@@ -1,21 +1,21 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+   <title id="title">ذَكِّرْنِي</title><desc id="desc">نجمة إسلامية ذهبية تضم محرابًا وهلالًا ومسبحة وكلمة ذكرني</desc>
+   <defs>
+-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset=".48" stop-color="#D4AF37"/><stop offset="1" stop-color="#A77B18"/></linearGradient>
+-    <linearGradient id="emerald" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#146354"/><stop offset="1" stop-color="#0B332D"/></linearGradient>
++    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F1E8"/><stop offset=".48" stop-color="#C7A96B"/><stop offset="1" stop-color="#8D7449"/></linearGradient>
++    <linearGradient id="emerald" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#315B78"/><stop offset="1" stop-color="#142B45"/></linearGradient>
+   <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#emerald)"/>
+   <path d="M256 30 305 75 370 70 392 132 450 166 435 232 478 282 435 332 450 397 390 426 368 488 303 479 256 512 209 479 144 488 122 426 62 397 77 332 34 282 77 232 62 166 120 132 142 70 207 75Z" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linejoin="round" transform="translate(0 -14) scale(1 .98)"/>
+   <path d="M164 330V205Q164 125 256 100Q348 125 348 205V330Z" fill="none" stroke="url(#gold)" stroke-width="9"/>
+-  <path d="M190 326V211Q190 151 256 132Q322 151 322 211V326Z" fill="#0D4A3E" stroke="#D4AF37" stroke-width="3"/>
++  <path d="M190 326V211Q190 151 256 132Q322 151 322 211V326Z" fill="#142B45" stroke="#C7A96B" stroke-width="3"/>
+   <path d="M288 91a38 38 0 1 1-45-43 31 31 0 1 0 45 43Z" fill="url(#gold)" filter="url(#glow)"/>
+-  <path d="M180 108Q215 62 256 76Q300 89 328 119" fill="none" stroke="#E5C158" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/>
+-  <g fill="url(#gold)" stroke="#FFF1B8" stroke-width="1">
++  <path d="M180 108Q215 62 256 76Q300 89 328 119" fill="none" stroke="#E0C58A" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/>
++  <g fill="url(#gold)" stroke="#F4F1E8" stroke-width="1">
+     <circle cx="181" cy="108" r="7"/><circle cx="198" cy="91" r="7"/><circle cx="218" cy="81" r="7"/><circle cx="240" cy="77" r="7"/><circle cx="263" cy="79" r="7"/><circle cx="285" cy="88" r="7"/><circle cx="306" cy="101" r="7"/><circle cx="326" cy="119" r="7"/>
+   </g>
+-  <path d="M256 165V285M224 222H288" stroke="#D4AF37" stroke-width="3" opacity=".65"/>
+-  <text x="256" y="395" text-anchor="middle" fill="#F8E7A0" font-family="Amiri, serif" font-size="58" font-weight="bold">ذَكِّرْنِي</text>
+-  <path d="M170 418H342" stroke="#D4AF37" stroke-width="2" opacity=".8"/>
+-  <circle cx="154" cy="418" r="4" fill="#D4AF37"/><circle cx="358" cy="418" r="4" fill="#D4AF37"/>
++  <path d="M256 165V285M224 222H288" stroke="#C7A96B" stroke-width="3" opacity=".65"/>
++  <text x="256" y="395" text-anchor="middle" fill="#F4F1E8" font-family="Amiri, serif" font-size="58" font-weight="bold">ذَكِّرْنِي</text>
++  <path d="M170 418H342" stroke="#C7A96B" stroke-width="2" opacity=".8"/>
++  <circle cx="154" cy="418" r="4" fill="#C7A96B"/><circle cx="358" cy="418" r="4" fill="#C7A96B"/>
+diff --git a/lib/core/theme/thakkirni_theme.dart b/lib/core/theme/thakkirni_theme.dart
+--- a/lib/core/theme/thakkirni_theme.dart
++++ b/lib/core/theme/thakkirni_theme.dart
+@@ -18,8 +18,8 @@
+   static ThemeData get light => _build(
+         brightness: Brightness.light,
+         scaffold: AppColors.cream,
+-        surface: Colors.white,
+-        primary: AppColors.emerald,
++        surface: AppColors.ivory,
++        primary: AppColors.navy,
+         gold: AppColors.gold,
+       );
+@@ -27,7 +27,7 @@
+         brightness: Brightness.dark,
+         scaffold: AppColors.midnight,
+         surface: AppColors.darkCard,
+-        primary: AppColors.turquoise,
++        primary: AppColors.iceBlue,
+         gold: AppColors.softGold,
+       );
+@@ -53,12 +53,17 @@
+       cardTheme: CardThemeData(
+         color: surface,
+         elevation: 0,
+-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
++        margin: const EdgeInsets.symmetric(vertical: 7),
++        shape: RoundedRectangleBorder(
++          borderRadius: BorderRadius.circular(22),
++          side: BorderSide(color: brightness == Brightness.light ? AppColors.navy.withValues(alpha: .07) : Colors.white.withValues(alpha: .06)),
++        ),
+       ),
+-      appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
++      appBarTheme: AppBarTheme(centerTitle: true, elevation: 0, backgroundColor: scaffold, foregroundColor: brightness == Brightness.light ? AppColors.navy : AppColors.ivory),
++      dividerTheme: DividerThemeData(color: brightness == Brightness.light ? AppColors.navy.withValues(alpha: .10) : Colors.white12, thickness: 1),
+       navigationBarTheme: NavigationBarThemeData(
+         backgroundColor: surface,
+-        indicatorColor: gold.withValues(alpha: .18),
++        indicatorColor: brightness == Brightness.light ? AppColors.iceBlue.withValues(alpha: .55) : AppColors.iceBlue.withValues(alpha: .18),
++        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500, fontSize: 11)),
+       ),
 diff --git a/lib/features/home/presentation/home_shell.dart b/lib/features/home/presentation/home_shell.dart
-index 0aed94c..ab18220 100644
 --- a/lib/features/home/presentation/home_shell.dart
 +++ b/lib/features/home/presentation/home_shell.dart
-@@ -24,4 +24,4 @@ class _HomeShellState extends ConsumerState<HomeShell> {
+@@ -2,6 +2,7 @@
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import '../../../core/localization/app_strings.dart';
+ import '../../../core/theme/thakkirni_theme.dart';
++import '../../../core/widgets/thakkirni_logo.dart';
+ import '../../tasbih/presentation/tasbih_screen.dart';
+@@ -23,12 +24,24 @@
+   @override
    Widget build(BuildContext context) {
      final s = AppStrings.of(context);
 -    final pages = const [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), HijriCalendarScreen(), SettingsScreen()];
 +    final pages = [const HomeScreen(), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen()];
      final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla, s.calendar, s.settings];
+@@ -36,7 +37,18 @@
+     return Scaffold(
+-      body: SafeArea(child: IndexedStack(index: index, children: pages)),
++      body: SafeArea(child: Column(children: [
++        Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 8), child: Row(children: [
++          const ThakkirniLogo(size: 42),
++          const SizedBox(width: 10),
++          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
++            Text('ذَكِّرْنِي', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy, height: 1.1)),
++            Text(appText(context, 'رفيقك للذكر والطمأنينة', 'Your companion for remembrance and peace'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).hintColor)),
++          ])),
++          IconButton(tooltip: appText(context, 'الإعدادات', 'Settings'), onPressed: () => setState(() => index = 7), icon: const Icon(Icons.tune_rounded)),
++        ])),
++        Divider(height: 1, color: Theme.of(context).dividerColor.withValues(alpha: .5)),
++        Expanded(child: IndexedStack(index: index, children: pages)),
++      ])),
 diff --git a/lib/features/tasbih/presentation/tasbih_screen.dart b/lib/features/tasbih/presentation/tasbih_screen.dart
-index 9e5f01b..c4d9b21 100644
 --- a/lib/features/tasbih/presentation/tasbih_screen.dart
 +++ b/lib/features/tasbih/presentation/tasbih_screen.dart
-@@ -1,10 +1,13 @@
+@@ -1,8 +1,11 @@
 +import 'dart:async';
  import 'dart:math' as math;
  
@@ -33,8 +117,7 @@ index 9e5f01b..c4d9b21 100644
 +import 'package:sensors_plus/sensors_plus.dart';
 +import 'package:shared_preferences/shared_preferences.dart';
  import 'package:uuid/uuid.dart';
- 
-@@ -13,11 +16,55 @@ import '../domain/dhikr_phrase.dart';
+@@ -13,13 +16,75 @@
  import 'tasbih_controller.dart';
  
  class TasbihScreen extends ConsumerStatefulWidget {
@@ -52,6 +135,7 @@ index 9e5f01b..c4d9b21 100644
 +  DateTime _lastShake = DateTime.fromMillisecondsSinceEpoch(0);
 +  static const _shakeThreshold = 18.0;
 +  static const _shakeCooldown = Duration(milliseconds: 850);
+   static const _uuid = Uuid();
 +
 +  @override
 +  void initState() {
@@ -106,22 +190,25 @@ index 9e5f01b..c4d9b21 100644
 +    _motionSubscription?.cancel();
 +    super.dispose();
 +  }
-+
-   static const _uuid = Uuid();
- 
-@@ -74,6 +121,20 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
+@@ -116,6 +178,14 @@
          const SizedBox(height: 6),
          Text(appText(context, 'كل تسبيحة تُحفظ في سجلّك اليومي على جهازك.', 'Every remembrance is saved to your daily log on this device.'), style: Theme.of(context).textTheme.bodyMedium),
          const SizedBox(height: 16),
-+        Card(
-+          child: SwitchListTile(
-+            secondary: const Icon(Icons.vibration_rounded),
-+            title: Text(appText(context, 'العد بهزّ الهاتف', 'Count by shaking')),
-+            subtitle: Text(appText(context, 'هزّة واضحة تزيد العداد مرة واحدة. يعمل فقط أثناء فتح شاشة السبحة.', 'A deliberate shake adds one count. Active only while the Tasbih screen is open.')),
-+            value: _shakeEnabled,
-+            onChanged: _motionReady ? _setShakeEnabled : null,
-+          ),
-+        ),
++        Card(child: SwitchListTile(
++          secondary: const Icon(Icons.vibration_rounded),
++          title: Text(appText(context, 'العد بهزّ الهاتف', 'Count by shaking')),
++          subtitle: Text(appText(context, 'هزّة واضحة تزيد العداد مرة واحدة. يعمل فقط أثناء فتح شاشة السبحة.', 'A deliberate shake adds one count. Active only while the Tasbih screen is open.')),
++          value: _shakeEnabled,
++          onChanged: _motionReady ? _setShakeEnabled : null,
++        )),
 +        const SizedBox(height: 8),
          Card(
            color: AppColors.emerald,
+diff --git a/pubspec.yaml b/pubspec.yaml
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -31,6 +31,7 @@
+   shared_preferences: ^2.3.5
+   timezone: ^0.10.0
+   flutter_timezone: ^4.1.1
++  sensors_plus: ^6.1.1
