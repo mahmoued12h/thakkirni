@@ -1,0 +1,127 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 810270a..b12a610 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -27,6 +27,7 @@ dependencies:
+   timezone: ^0.10.0
+   flutter_timezone: ^4.1.1
++  sensors_plus: ^6.1.1
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/lib/features/home/presentation/home_shell.dart b/lib/features/home/presentation/home_shell.dart
+index 0aed94c..ab18220 100644
+--- a/lib/features/home/presentation/home_shell.dart
++++ b/lib/features/home/presentation/home_shell.dart
+@@ -24,7 +24,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
+   Widget build(BuildContext context) {
+     final s = AppStrings.of(context);
+-    final pages = const [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), HijriCalendarScreen(), SettingsScreen()];
++    final pages = [const HomeScreen(), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen()];
+     final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla, s.calendar, s.settings];
+diff --git a/lib/features/tasbih/presentation/tasbih_screen.dart b/lib/features/tasbih/presentation/tasbih_screen.dart
+index 9e5f01b..c4d9b21 100644
+--- a/lib/features/tasbih/presentation/tasbih_screen.dart
++++ b/lib/features/tasbih/presentation/tasbih_screen.dart
+@@ -1,10 +1,13 @@
++import 'dart:async';
+ import 'dart:math' as math;
+ 
+ import 'package:drift/drift.dart' as drift;
+ import 'package:flutter/material.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:sensors_plus/sensors_plus.dart';
++import 'package:shared_preferences/shared_preferences.dart';
+ import 'package:uuid/uuid.dart';
+ 
+@@ -13,11 +16,55 @@ import '../domain/dhikr_phrase.dart';
+ import 'tasbih_controller.dart';
+ 
+ class TasbihScreen extends ConsumerStatefulWidget {
+-  const TasbihScreen({super.key});
++  const TasbihScreen({super.key, this.isActive = true});
++  final bool isActive;
+   @override
+   ConsumerState<TasbihScreen> createState() => _TasbihScreenState();
+ }
+ 
+ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
++  StreamSubscription<AccelerometerEvent>? _motionSubscription;
++  bool _shakeEnabled = true;
++  bool _motionReady = false;
++  DateTime _lastShake = DateTime.fromMillisecondsSinceEpoch(0);
++  static const _shakeThreshold = 18.0;
++  static const _shakeCooldown = Duration(milliseconds: 850);
++
++  @override
++  void initState() {
++    super.initState();
++    _loadMotionPreference();
++  }
++
++  @override
++  void didUpdateWidget(covariant TasbihScreen oldWidget) {
++    super.didUpdateWidget(oldWidget);
++    if (oldWidget.isActive != widget.isActive) _syncMotionListener();
++  }
++
++  Future<void> _loadMotionPreference() async {
++    final prefs = await SharedPreferences.getInstance();
++    if (!mounted) return;
++    setState(() {
++      _shakeEnabled = prefs.getBool('tasbih_shake_enabled') ?? true;
++      _motionReady = true;
++    });
++    _syncMotionListener();
++  }
++
++  void _syncMotionListener() {
++    _motionSubscription?.cancel();
++    _motionSubscription = null;
++    if (!mounted || !widget.isActive || !_shakeEnabled || !_motionReady) return;
++    _motionSubscription = accelerometerEventStream(
++      samplingPeriod: SensorInterval.gameInterval,
++    ).listen((event) {
++      final magnitude = math.sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
++      final now = DateTime.now();
++      if (magnitude >= _shakeThreshold && now.difference(_lastShake) >= _shakeCooldown) {
++        _lastShake = now;
++        ref.read(tasbihControllerProvider.notifier).increment();
++      }
++    }, onError: (_) {
++      if (mounted) setState(() => _shakeEnabled = false);
++    });
++  }
++
++  Future<void> _setShakeEnabled(bool enabled) async {
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.setBool('tasbih_shake_enabled', enabled);
++    if (!mounted) return;
++    setState(() => _shakeEnabled = enabled);
++    _syncMotionListener();
++  }
++
++  @override
++  void dispose() {
++    _motionSubscription?.cancel();
++    super.dispose();
++  }
++
+   static const _uuid = Uuid();
+ 
+@@ -74,6 +121,20 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
+         const SizedBox(height: 6),
+         Text(appText(context, 'كل تسبيحة تُحفظ في سجلّك اليومي على جهازك.', 'Every remembrance is saved to your daily log on this device.'), style: Theme.of(context).textTheme.bodyMedium),
+         const SizedBox(height: 16),
++        Card(
++          child: SwitchListTile(
++            secondary: const Icon(Icons.vibration_rounded),
++            title: Text(appText(context, 'العد بهزّ الهاتف', 'Count by shaking')),
++            subtitle: Text(appText(context, 'هزّة واضحة تزيد العداد مرة واحدة. يعمل فقط أثناء فتح شاشة السبحة.', 'A deliberate shake adds one count. Active only while the Tasbih screen is open.')),
++            value: _shakeEnabled,
++            onChanged: _motionReady ? _setShakeEnabled : null,
++          ),
++        ),
++        const SizedBox(height: 8),
+         Card(
+           color: AppColors.emerald,
