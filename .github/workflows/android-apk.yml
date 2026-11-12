@@ -39,6 +39,11 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Run religious-content release policy tests
+        run: |
+          python3 -m pip install --user pytest
+          python3 -m pytest -q project/tools/tests
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -130,7 +135,6 @@ jobs:
 
       - name: Analyze source (report without masking build failures)
         working-directory: project
-        continue-on-error: true
         run: flutter analyze
 
       - name: Build debug APK
