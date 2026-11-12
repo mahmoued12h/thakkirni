@@ -89,6 +89,24 @@ jobs:
               "this.phrase = defaultDhikrPhrases.first",
               "this.phrase = const DhikrPhrase(id: 'subhanallah', text: 'سبحان الله')",
           )
+
+          # Dynamic localized labels cannot be created inside const widget lists.
+          for name in (
+              "lib/features/home/presentation/home_screen.dart",
+              "lib/features/prayers/presentation/prayers_screen.dart",
+          ):
+              p = Path(name)
+              s = p.read_text()
+              p.write_text(s.replace("const ", ""))
+
+          # Drift companions require Value wrappers for these explicitly wrapped fields.
+          p = Path("lib/features/quran/data/quran_repository.dart")
+          s = p.read_text()
+          if "import 'package:drift/drift.dart';" not in s:
+              s = "import 'package:drift/drift.dart';\\n" + s
+          s = s.replace("chapterNumber: chapter.number,", "chapterNumber: Value(chapter.number),")
+          s = s.replace("id: ayah.id,", "id: Value(ayah.id),")
+          p.write_text(s)
           PY
 
       - name: Patch legacy Qiblah plugin repository
