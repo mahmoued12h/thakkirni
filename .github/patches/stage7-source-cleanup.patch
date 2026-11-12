@@ -2,7 +2,7 @@ diff --git a/lib/core/database/app_database.dart b/lib/core/database/app_databas
 index 92b5d9b..419aa25 100644
 --- a/lib/core/database/app_database.dart
 +++ b/lib/core/database/app_database.dart
-@@ -63,7 +63,7 @@ class QuranTafsirEntries extends Table {
+@@ -63,7 +63,8 @@ class QuranTafsirEntries extends Table {
    TextColumn get verseKey => text()();
    TextColumn get tafsirId => text()();
    TextColumn get tafsirName => text()();
