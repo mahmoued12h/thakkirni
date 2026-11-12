@@ -1,0 +1,69 @@
+name: Build Thakkirni Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract Stage 7 archive
+        run: |
+          test -f thakkirni_stage7_arabic_english.zip
+          unzip -t thakkirni_stage7_arabic_english.zip
+          mkdir -p project
+          unzip -q thakkirni_stage7_arabic_english.zip -d extracted
+          test -d extracted/thakkirni
+          cp -a extracted/thakkirni/. project/
+          mkdir -p project/assets/audio
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files
+        working-directory: project
+        run: flutter create --platforms=android .
+
+      - name: Install dependencies
+        working-directory: project
+        run: flutter pub get
+
+      - name: Generate Drift code
+        working-directory: project
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run tests
+        working-directory: project
+        run: flutter test
+
+      - name: Analyze source
+        working-directory: project
+        run: flutter analyze
+
+      - name: Build debug APK
+        working-directory: project
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-android-debug-apk
+          path: project/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
