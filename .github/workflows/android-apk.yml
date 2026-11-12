@@ -38,7 +38,11 @@ jobs:
 
       - name: Generate Android platform files
         working-directory: project
-        run: flutter create --platforms=android .
+        run: |
+          flutter create --platforms=android .
+          # flutter create adds a generic starter widget test when the archive has none.
+          # It tests the generated counter app, not Thakkirni, so remove only that scaffold.
+          if [ ! -f ../extracted/thakkirni/test/widget_test.dart ]; then rm -f test/widget_test.dart; fi
 
       - name: Install dependencies
         working-directory: project
