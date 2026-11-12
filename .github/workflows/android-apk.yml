@@ -129,13 +129,13 @@ jobs:
                   continue
               s = p.read_text()
               updated = re.sub(
-                  r"(?m)(compileSdkVersion\\s+)(?:flutter\\.compileSdkVersion|[0-9]+)",
-                  r"\\g<1>36",
+                  r"(?m)(compileSdkVersion\s+)(?:flutter\.compileSdkVersion|[0-9]+)",
+                  r"\g<1>36",
                   s,
               )
               updated = re.sub(
                   r"(?m)(compileSdk\\s*=\\s*)(?:flutter\\.compileSdkVersion|[0-9]+)",
-                  r"\\g<1>36",
+                  r"\g<1>36",
                   updated,
               )
               if updated != s:
