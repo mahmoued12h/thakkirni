@@ -28,6 +28,14 @@ jobs:
           patch -d project -p1 < .github/patches/stage7-source-cleanup.patch
           mkdir -p project/assets/audio
 
+      - name: Upload extracted Flutter source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-extracted-source
+          path: project/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
