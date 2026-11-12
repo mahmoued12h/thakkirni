@@ -35,9 +35,20 @@ jobs:
           python3 .github/scripts/fix_compile_errors.py
           python3 .github/scripts/enforce_religious_content_gate.py
           python3 .github/scripts/remove_unreviewed_home_content.py
-          echo '--- Quran fetch script diagnostic ---'
-          sed -n '1,320p' project/tools/fetch_tanzil_quran.py
-          echo '--- End Quran fetch script diagnostic ---'
+          # Fix urllib's local-name shadowing in the bundled ingestion script.
+          # "import urllib.parse" inside fetch() makes urllib local and breaks
+          # earlier urllib.request references with UnboundLocalError.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          script = Path("project/tools/fetch_tanzil_quran.py")
+          source = script.read_text(encoding="utf-8")
+          broken = "        import urllib.parse\\n        data = urllib.parse.urlencode(form).encode('ascii')"
+          fixed = "        from urllib import parse\\n        data = parse.urlencode(form).encode('ascii')"
+          if broken not in source:
+              raise SystemExit("Expected urllib shadowing bug was not found; refusing an unverified patch.")
+          script.write_text(source.replace(broken, fixed, 1), encoding="utf-8")
+          PY
           python3 project/tools/fetch_tanzil_quran.py
 
       - name: Upload extracted Flutter source for review
