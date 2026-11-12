@@ -1,0 +1,328 @@
+diff --git a/lib/core/localization/app_strings.dart b/lib/core/localization/app_strings.dart
+index b743aed..0b760ba 100644
+--- a/lib/core/localization/app_strings.dart
++++ b/lib/core/localization/app_strings.dart
+@@ -18,6 +18,7 @@ class AppStrings {
+   String get athkar => isArabic ? 'الأذكار والأدعية' : 'Athkar & Duas';
+   String get prayers => isArabic ? 'الصلاة والأذان' : 'Prayer & Adhan';
+   String get qibla => isArabic ? 'اتجاه القبلة' : 'Qibla Direction';
++  String get calendar => isArabic ? 'التقويم' : 'Calendar';
+   String get chooseLanguage => isArabic ? 'اختر لغة التطبيق' : 'Choose app language';
+   String get languageSaved => isArabic ? 'سيتم حفظ اختيارك تلقائيًا' : 'Your choice is saved automatically';
+   String get languageArabicDescription => isArabic ? 'واجهة عربية كاملة باتجاه من اليمين إلى اليسار.' : 'Arabic interface with right-to-left layout.';
+diff --git a/lib/core/theme/thakkirni_theme.dart b/lib/core/theme/thakkirni_theme.dart
+index be088a2..4d8a956 100644
+--- a/lib/core/theme/thakkirni_theme.dart
++++ b/lib/core/theme/thakkirni_theme.dart
+@@ -1,14 +1,17 @@
+ import 'package:flutter/material.dart';
+ 
+ abstract final class AppColors {
+-  static const emerald = Color(0xFF0D4A3E);
+-  static const midEmerald = Color(0xFF146354);
+-  static const turquoise = Color(0xFF1B7A68);
+-  static const gold = Color(0xFFD4AF37);
+-  static const cream = Color(0xFFFAF7F0);
+-  static const midnight = Color(0xFF0B1622);
+-  static const darkCard = Color(0xFF132334);
+-  static const softGold = Color(0xFFE5C158);
++  static const navy = Color(0xFF142B45);
++  static const iceBlue = Color(0xFFB8D9E8);
++  static const ivory = Color(0xFFF4F1E8);
++  static const gold = Color(0xFFC7A96B);
++  static const emerald = navy;
++  static const midEmerald = Color(0xFF1E3B59);
++  static const turquoise = Color(0xFF315B78);
++  static const cream = ivory;
++  static const midnight = Color(0xFF0D1C2D);
++  static const darkCard = Color(0xFF172B40);
++  static const softGold = Color(0xFFE0C58A);
+ }
+ 
+ abstract final class ThakkirniTheme {
+diff --git a/lib/features/calendar/data/islamic_calendar_events.dart b/lib/features/calendar/data/islamic_calendar_events.dart
+new file mode 100644
+index 0000000..2c0411a
+--- /dev/null
++++ b/lib/features/calendar/data/islamic_calendar_events.dart
+@@ -0,0 +1,36 @@
++import '../domain/hijri_date.dart';
++
++class IslamicCalendarEvent {
++  const IslamicCalendarEvent(this.title, this.description);
++  final String title;
++  final String description;
++}
++
++class IslamicCalendarEvents {
++  static List<IslamicCalendarEvent> forDate(HijriDate date) {
++    final events = <IslamicCalendarEvent>[];
++    if (date.month == 1 && date.day == 1) events.add(const IslamicCalendarEvent('بداية العام الهجري', 'بداية شهر المحرّم؛ يختلف ثبوت أول الشهر باختلاف رؤية الهلال.'));
++    if (date.month == 1 && date.day == 9) events.add(const IslamicCalendarEvent('تاسوعاء', 'يُستحب صيامه مع عاشوراء عند من يعمل بذلك.'));
++    if (date.month == 1 && date.day == 10) events.add(const IslamicCalendarEvent('عاشوراء', 'يوم يُشرع صيامه، ويُستحب ضم يوم قبله أو بعده.'));
++    if (date.month == 3 && date.day == 12) events.add(const IslamicCalendarEvent('12 ربيع الأول', 'تاريخ متداول لذكرى المولد؛ لا يُعرض هنا كعيد شرعي.'));
++    if (date.month == 7 && date.day == 27) events.add(const IslamicCalendarEvent('27 رجب', 'تاريخ مشهور للإسراء والمعراج، وتعيين الليلة محل خلاف تاريخي.'));
++    if (date.month == 8 && date.day == 15) events.add(const IslamicCalendarEvent('منتصف شعبان', 'منتصف الشهر؛ تُراعى اختلافات أهل العلم في تخصيصه بعبادات.'));
++    if (date.month == 9 && date.day == 1) events.add(const IslamicCalendarEvent('بداية رمضان', 'يبدأ الصوم بثبوت دخول الشهر شرعًا، وقد يختلف اليوم عن الحساب.'));
++    if (date.month == 9 && date.day >= 21 && date.day <= 30) events.add(const IslamicCalendarEvent('العشر الأواخر من رمضان', 'اجتهد في القيام والذكر وتحري ليلة القدر، دون الجزم بليلة بعينها.'));
++    if (date.month == 10 && date.day == 1) events.add(const IslamicCalendarEvent('عيد الفطر', 'يوم يحرم صومه.'));
++    if (date.month == 10 && date.day == 2) events.add(const IslamicCalendarEvent('وقت صيام ست من شوال', 'يُستحب صيام ستة أيام في أي وقت من شوال بعد يوم العيد، ولا يشترط تتابعها.'));
++    if (date.month == 12 && date.day >= 1 && date.day <= 9) events.add(const IslamicCalendarEvent('العشر من ذي الحجة', 'أيام فاضلة، ويُستحب الإكثار من العمل الصالح.'));
++    if (date.month == 12 && date.day == 9) events.add(const IslamicCalendarEvent('يوم عرفة', 'يُستحب لغير الحاج صيامه، وهو يوم الوقوف بعرفة.'));
++    if (date.month == 12 && date.day == 10) events.add(const IslamicCalendarEvent('عيد الأضحى', 'يوم يحرم صومه.'));
++    if (date.month == 12 && date.day >= 11 && date.day <= 13) events.add(const IslamicCalendarEvent('أيام التشريق', 'أيام أكل وشرب وذكر لله، ويحرم صومها إلا في حالات مستثناة عند الفقهاء.'));
++    return events;
++  }
++
++  static bool isWhiteDay(HijriDate date) => date.day >= 13 && date.day <= 15;
++  static bool isRecommendedFast(HijriDate date) =>
++      !isForbiddenFast(date) &&
++      (isWhiteDay(date) || (date.month == 1 && (date.day == 9 || date.day == 10)) ||
++          (date.month == 12 && date.day == 9));
++  static bool isForbiddenFast(HijriDate date) =>
++      (date.month == 10 && date.day == 1) || (date.month == 12 && date.day >= 10 && date.day <= 13);
++}
+diff --git a/lib/features/calendar/domain/hijri_date.dart b/lib/features/calendar/domain/hijri_date.dart
+new file mode 100644
+index 0000000..31c7c68
+--- /dev/null
++++ b/lib/features/calendar/domain/hijri_date.dart
+@@ -0,0 +1,84 @@
++/// Offline arithmetic Hijri calendar. Dates are estimates, not moon-sighting
++/// declarations; users can apply a local day adjustment in calendar settings.
++class HijriDate {
++  const HijriDate({required this.year, required this.month, required this.day});
++  final int year;
++  final int month;
++  final int day;
++
++  static const monthNames = <String>[
++    'المحرّم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى',
++    'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوّال',
++    'ذو القعدة', 'ذو الحجة',
++  ];
++
++  static const monthNamesEnglish = <String>[
++    'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani',
++    'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha’ban',
++    'Ramadan', 'Shawwal', 'Dhu al-Qi’dah', 'Dhu al-Hijjah',
++  ];
++
++  String get monthName => monthNames[month - 1];
++  String get monthNameEnglish => monthNamesEnglish[month - 1];
++
++  static bool isLeapYear(int year) => ((11 * year + 14) % 30) < 11;
++
++  static int daysInMonth(int year, int month) {
++    if (month < 1 || month > 12) throw RangeError.range(month, 1, 12, 'month');
++    if (month == 12) return isLeapYear(year) ? 30 : 29;
++    return month.isOdd ? 30 : 29;
++  }
++
++  static int _daysBeforeYear(int year) =>
++      354 * (year - 1) + ((3 + 11 * year) ~/ 30);
++
++  static HijriDate fromGregorian(DateTime date, {int dayAdjustment = 0}) {
++    final utc = DateTime.utc(date.year, date.month, date.day).add(Duration(days: dayAdjustment));
++    final jdn = _gregorianToJdn(utc.year, utc.month, utc.day);
++    final days = jdn - 1948440;
++    var year = ((30 * days + 10646) ~/ 10631).clamp(1, 9999).toInt();
++    var dayOfYear = days - _daysBeforeYear(year) + 1;
++    while (dayOfYear <= 0) {
++      year--;
++      dayOfYear = days - _daysBeforeYear(year) + 1;
++    }
++    while (dayOfYear > (isLeapYear(year) ? 355 : 354)) {
++      year++;
++      dayOfYear = days - _daysBeforeYear(year) + 1;
++    }
++    var month = 1;
++    while (month < 12 && dayOfYear > daysInMonth(year, month)) {
++      dayOfYear -= daysInMonth(year, month);
++      month++;
++    }
++    return HijriDate(year: year, month: month, day: dayOfYear);
++  }
++
++  static DateTime toGregorian(HijriDate date) {
++    final days = _daysBeforeYear(date.year) +
++        List<int>.generate(date.month - 1, (i) => daysInMonth(date.year, i + 1)).fold<int>(0, (a, b) => a + b) +
++        date.day - 1;
++    return DateTime.utc(622, 7, 19).add(Duration(days: days));
++  }
++
++  static int _gregorianToJdn(int year, int month, int day) {
++    final a = (14 - month) ~/ 12;
++    final y = year + 4800 - a;
++    final m = month + 12 * a - 3;
++    return day + ((153 * m + 2) ~/ 5) + 365 * y + (y ~/ 4) - (y ~/ 100) + (y ~/ 400) - 32045;
++  }
++
++  @override
++  bool operator ==(Object other) => other is HijriDate &&
++      other.year == year && other.month == month && other.day == day;
++
++  @override
++  int get hashCode => Object.hash(year, month, day);
++
++  HijriDate addMonths(int amount) {
++    final absolute = year * 12 + month - 1 + amount;
++    final nextYear = absolute ~/ 12;
++    final nextMonth = absolute % 12 + 1;
++    return HijriDate(year: nextYear, month: nextMonth, day: day.clamp(1, daysInMonth(nextYear, nextMonth)).toInt());
++  }
++}
+diff --git a/lib/features/calendar/presentation/hijri_calendar_screen.dart b/lib/features/calendar/presentation/hijri_calendar_screen.dart
+new file mode 100644
+index 0000000..be314cc 100644
+--- /dev/null
++++ b/lib/features/calendar/presentation/hijri_calendar_screen.dart
+@@ -0,0 +1,123 @@
++import 'package:flutter/material.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++
++import '../../../core/theme/thakkirni_theme.dart';
++import '../data/islamic_calendar_events.dart';
++import '../domain/hijri_date.dart';
++
++class HijriCalendarScreen extends StatefulWidget {
++  const HijriCalendarScreen({super.key});
++  @override
++  State<HijriCalendarScreen> createState() => _HijriCalendarScreenState();
++}
++
++class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
++  late HijriDate _month;
++  late HijriDate _today;
++  int _adjustment = 0;
++  bool _showSettings = false;
++  bool _loaded = false;
++
++  @override
++  void initState() {
++    super.initState();
++    _load();
++  }
++
++  Future<void> _load() async {
++    final prefs = await SharedPreferences.getInstance();
++    final adjustment = prefs.getInt('hijri_day_adjustment') ?? 0;
++    final today = HijriDate.fromGregorian(DateTime.now(), dayAdjustment: adjustment);
++    if (!mounted) return;
++    setState(() { _adjustment = adjustment; _today = today; _month = HijriDate(year: today.year, month: today.month, day: 1); _loaded = true; });
++  }
++
++  Future<void> _setAdjustment(int value) async {
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.setInt('hijri_day_adjustment', value);
++    final today = HijriDate.fromGregorian(DateTime.now(), dayAdjustment: value);
++    if (!mounted) return;
++    setState(() { _adjustment = value; _today = today; _month = HijriDate(year: today.year, month: today.month, day: 1); });
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    if (!_loaded) return const Center(child: CircularProgressIndicator());
++    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
++    final monthName = isArabic ? _month.monthName : _month.monthNameEnglish;
++    final firstDay = HijriDate.toGregorian(_month);
++    final leading = firstDay.weekday % 7;
++    final count = HijriDate.daysInMonth(_month.year, _month.month);
++    final cells = <Widget>[];
++    for (var i = 0; i < leading; i++) { cells.add(const SizedBox.shrink()); }
++    for (var day = 1; day <= count; day++) {
++      final date = HijriDate(year: _month.year, month: _month.month, day: day);
++      final gregorian = HijriDate.toGregorian(date).subtract(Duration(days: _adjustment));
++      final events = IslamicCalendarEvents.forDate(date);
++      final today = date.year == _today.year && date.month == _today.month && date.day == _today.day;
++      cells.add(InkWell(
++        borderRadius: BorderRadius.circular(14),
++        onTap: () => _showDay(date, gregorian, events, isArabic),
++        child: Container(
++          decoration: BoxDecoration(color: today ? AppColors.navy : null, borderRadius: BorderRadius.circular(14), border: Border.all(color: today ? AppColors.iceBlue : Theme.of(context).dividerColor.withValues(alpha: .35), width: today ? 2 : 0.7)),
++          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
++            Text('$day', style: TextStyle(fontWeight: FontWeight.bold, color: today ? Colors.white : null)),
++            Text('${gregorian.day}', style: TextStyle(fontSize: 10, color: today ? AppColors.iceBlue : Theme.of(context).hintColor)),
++            if (events.isNotEmpty || IslamicCalendarEvents.isWhiteDay(date)) Icon(events.isNotEmpty ? Icons.star_rounded : Icons.circle, size: 7, color: today ? AppColors.iceBlue : AppColors.navy),
++          ]),
++        ),
++      ));
++    }
++
++    return ListView(padding: const EdgeInsets.all(16), children: [
++      Row(children: [Expanded(child: Text(isArabic ? 'التقويم الهجري' : 'Hijri Calendar', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold))), IconButton(onPressed: () => setState(() => _showSettings = !_showSettings), icon: const Icon(Icons.tune_rounded))]),
++      Card(color: AppColors.navy, child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
++        Text(isArabic ? 'اليوم بالتقويم الهجري' : 'Today in Hijri calendar', style: const TextStyle(color: AppColors.iceBlue)),
++        const SizedBox(height: 8), Text('${_today.day} ${_today.monthName} ${_today.year} هـ', style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
++        Text(_formatGregorian(DateTime.now()), style: const TextStyle(color: Colors.white70)),
++        const SizedBox(height: 8), const Text('حساب هجري تقديري قابل للتعديل وفق رؤية الهلال المحلية', style: TextStyle(color: Colors.white70, fontSize: 11), textAlign: TextAlign.center),
++      ]))),
++      if (_showSettings) Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
++        Text(isArabic ? 'ضبط بداية الشهر' : 'Month-start adjustment', style: const TextStyle(fontWeight: FontWeight.bold)),
++        const SizedBox(height: 4), Text(isArabic ? 'قد يختلف الحساب عن إعلان الجهات الشرعية ورؤية الهلال.' : 'Calculated dates may differ from local moon-sighting announcements.', style: Theme.of(context).textTheme.bodySmall),
++        Row(children: [IconButton(onPressed: _adjustment > -2 ? () => _setAdjustment(_adjustment - 1) : null, icon: const Icon(Icons.remove_circle_outline)), Expanded(child: Text('${_adjustment > 0 ? '+' : ''}$_adjustment ${isArabic ? 'يوم' : 'day(s)'}', textAlign: TextAlign.center)), IconButton(onPressed: _adjustment < 2 ? () => _setAdjustment(_adjustment + 1) : null, icon: const Icon(Icons.add_circle_outline)),]),
++      ]))),
++      Row(children: [IconButton(onPressed: () => setState(() => _month = _month.addMonths(-1)), icon: const Icon(Icons.chevron_left)), Expanded(child: Text('$monthName ${_month.year} هـ', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))), IconButton(onPressed: () => setState(() => _month = _month.addMonths(1)), icon: const Icon(Icons.chevron_right)), IconButton(onPressed: () => setState(() => _month = HijriDate(year: _today.year, month: _today.month, day: 1)), tooltip: isArabic ? 'اليوم' : 'Today', icon: const Icon(Icons.today_rounded))]),
++      const SizedBox(height: 8),
++      GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 7, mainAxisSpacing: 5, crossAxisSpacing: 5, childAspectRatio: .82, children: [
++        for (final day in (isArabic ? ['أ', 'إ', 'ث', 'ر', 'خ', 'ج', 'س'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'])) Center(child: Text(day, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.navy))),
++        ...cells,
++      ]),
++      const SizedBox(height: 12),
++      Wrap(spacing: 12, runSpacing: 8, children: [ _legend(AppColors.navy, isArabic ? 'اليوم' : 'Today'), _legend(AppColors.iceBlue, isArabic ? 'مناسبة إسلامية' : 'Islamic occasion'), _legend(AppColors.gold, isArabic ? 'أيام البيض' : 'White days') ]),
++      const SizedBox(height: 18),
++      Text(isArabic ? 'محطات الشهر' : 'This month', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
++      for (var day = 1; day <= count; day++) ...[
++        if (IslamicCalendarEvents.forDate(HijriDate(year: _month.year, month: _month.month, day: day)).isNotEmpty)
++          _eventTile(HijriDate(year: _month.year, month: _month.month, day: day), isArabic),
++      ],
++      const SizedBox(height: 12),
++      Text(isArabic ? 'تنبيه: لا يُصام يومَا العيد، وأيام التشريق لها أحكامها. راجع الجهة الشرعية المحلية عند اختلاف ثبوت الشهر.' : 'Note: fasting is prohibited on Eid days; the Days of Tashriq have specific rulings. Follow your local religious authority when dates differ.', style: Theme.of(context).textTheme.bodySmall),
++    ]);
++  }
++
++  String _formatGregorian(DateTime date) => '${date.day}/${date.month}/${date.year}';
++  Widget _legend(Color color, String label) => Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)), const SizedBox(width: 5), Text(label, style: const TextStyle(fontSize: 11))]);
++  Widget _eventTile(HijriDate date, bool ar) {
++    final event = IslamicCalendarEvents.forDate(date).first;
++    return ListTile(dense: true, leading: CircleAvatar(backgroundColor: AppColors.iceBlue, child: Text('${date.day}', style: const TextStyle(color: AppColors.navy))), title: Text(event.title), subtitle: Text(event.description, maxLines: 2, overflow: TextOverflow.ellipsis));
++  }
++  void _showDay(HijriDate date, DateTime gregorian, List<IslamicCalendarEvent> events, bool ar) {
++    final forbidden = IslamicCalendarEvents.isForbiddenFast(date);
++    final white = IslamicCalendarEvents.isWhiteDay(date);
++    showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (context) => Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
++      Text('${date.day} ${ar ? date.monthName : date.monthNameEnglish} ${date.year} هـ', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
++      Text(_formatGregorian(gregorian)), const SizedBox(height: 12),
++      if (white) const ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.brightness_2_rounded), title: Text('من أيام البيض (13–15)')),
++      if (IslamicCalendarEvents.isRecommendedFast(date)) ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.check_circle_outline), title: Text(ar ? 'يوافق يومًا يُستحب صيامه' : 'A recommended fasting day')),
++      if (forbidden) ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.block, color: Colors.red), title: Text(ar ? 'لا يجوز صيام هذا اليوم' : 'Fasting is prohibited on this day')),
++      for (final event in events) ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(event.title), subtitle: Text(event.description)),
++      if (events.isEmpty && !white && !forbidden) Text(ar ? 'لا توجد مناسبة مسجلة لهذا اليوم.' : 'No marked occasion for this day.'),
++    ])));
++  }
++}
+diff --git a/lib/features/home/presentation/home_shell.dart b/lib/features/home/presentation/home_shell.dart
+index 0787ba2..0aed94c 100644
+--- a/lib/features/home/presentation/home_shell.dart
++++ b/lib/features/home/presentation/home_shell.dart
+@@ -7,6 +7,7 @@ import '../../quran/presentation/quran_screen.dart';
+ import '../../athkar/presentation/athkar_screen.dart';
+ import '../../prayers/presentation/prayers_screen.dart';
+ import '../../qibla/presentation/qibla_screen.dart';
++import '../../calendar/presentation/hijri_calendar_screen.dart';
+ import 'home_screen.dart';
+ import 'settings_screen.dart';
+ 
+@@ -22,9 +23,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
+   @override
+   Widget build(BuildContext context) {
+     final s = AppStrings.of(context);
+-    final pages = const [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), SettingsScreen()];
+-    final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla, s.settings];
+-    const icons = [Icons.home_rounded, Icons.fingerprint_rounded, Icons.menu_book_rounded, Icons.wb_twilight_rounded, Icons.mosque_rounded, Icons.explore_rounded, Icons.settings_rounded];
++    final pages = const [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), HijriCalendarScreen(), SettingsScreen()];
++    final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla, s.calendar, s.settings];
++    const icons = [Icons.home_rounded, Icons.fingerprint_rounded, Icons.menu_book_rounded, Icons.wb_twilight_rounded, Icons.mosque_rounded, Icons.explore_rounded, Icons.calendar_month_rounded, Icons.settings_rounded];
+ 
+     return Scaffold(
+       body: SafeArea(child: IndexedStack(index: index, children: pages)),
