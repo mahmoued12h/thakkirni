@@ -115,7 +115,7 @@ jobs:
         working-directory: project
         run: flutter pub get
 
-      - name: Set file_picker Android compile SDK to 36
+      - name: Set Android compile SDK 36 for Flutter plugins
         working-directory: project
         run: |
           python3 - <<'PY'
@@ -123,50 +123,63 @@ jobs:
           import re
 
           cache = Path.home() / ".pub-cache"
-          candidates = [
+          gradle_files = [
               p for p in cache.rglob("build.gradle*")
               if p.suffix in (".gradle", ".kts")
               and p.parent.name == "android"
-              and any(part.startswith("file_picker-") for part in p.parts)
               and "example" not in p.parts
+              and any(part.startswith(("file_picker-", "flutter_compass_v2-", "flutter_qiblah-")) or
+                      (p.parts[i].startswith(("file_picker-", "flutter_compass_v2-", "flutter_qiblah-")))
+                      for i in range(len(p.parts)))
           ]
 
-          if len(candidates) != 1:
-              print("Expected exactly one file_picker Android library Gradle file.")
-              for candidate in candidates:
-                  print(f"Found: {candidate}")
-              raise SystemExit(f"Expected 1 file, found {len(candidates)}")
+          # Include all hosted Flutter plugin Android library Gradle files,
+          # not just the packages that have failed so far.
+          gradle_files = [
+              p for p in cache.rglob("build.gradle*")
+              if p.suffix in (".gradle", ".kts")
+              and p.parent.name == "android"
+              and "example" not in p.parts
+              and "hosted" in p.parts
+          ]
 
-          gradle_file = candidates[0]
-          source = gradle_file.read_text()
-          pattern = re.compile(
+          if not gradle_files:
+              raise SystemExit("No Flutter plugin Android Gradle files found in Pub cache")
+
+          declaration = re.compile(
               r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)"
               r"(?:flutter\.compileSdkVersion|[0-9]+)(\s*(?://.*)?$)"
           )
-          updated, count = pattern.subn(r"\g<1>36\g<2>", source)
+          changed = []
+          for gradle_file in gradle_files:
+              source = gradle_file.read_text()
+              updated, count = declaration.subn(r"\g<1>36\g<2>", source)
+              if count:
+                  gradle_file.write_text(updated)
+                  changed.append((gradle_file, count))
 
-          if count == 0 and not re.search(
-              r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?36\s*(?://.*)?$",
-              source,
-          ):
-              print(f"Could not safely identify compileSdk declaration in {gradle_file}")
-              print("--- Actual Gradle file ---")
-              print(source)
-              raise SystemExit("file_picker compileSdk declaration was not recognized")
+          print(f"Updated {len(changed)} Flutter plugin Android Gradle files to API 36:")
+          for path, count in changed:
+              print(f"  {path} ({count} declaration(s))")
 
-          if count:
-              gradle_file.write_text(updated)
+          compass_files = [
+              p for p in gradle_files
+              if any(part.startswith("flutter_compass_v2-") for part in p.parts)
+          ]
+          if len(compass_files) != 1:
+              raise SystemExit(
+                  f"Expected one flutter_compass_v2 Android library Gradle file; found {len(compass_files)}"
+              )
 
-          verified = gradle_file.read_text()
-          declarations = re.findall(
+          compass_text = compass_files[0].read_text()
+          versions = re.findall(
               r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?([0-9]+)\s*(?://.*)?$",
-              verified,
+              compass_text,
           )
-          print(f"Patched library file: {gradle_file}")
-          print(f"compileSdk declarations after patch: {declarations}")
-          if not declarations or any(int(value) < 36 for value in declarations):
-              raise SystemExit("file_picker library is not consistently configured for compileSdk 36+")
-          print("Verified: the actual file_picker Android library compiles against API 36+")
+          print(f"flutter_compass_v2 compileSdk after patch: {versions}")
+          if not versions or any(int(version) < 36 for version in versions):
+              raise SystemExit("flutter_compass_v2 was not upgraded to compileSdk 36+")
+          print("Verified flutter_compass_v2 Android library uses API 36+")
           PY
 
       - name: Apply Stage 7 source fixes
