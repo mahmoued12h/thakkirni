@@ -16,25 +16,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify, extract, and apply reviewed source patch
+      - name: Verify and extract Flutter source
         run: |
           set -euo pipefail
           test -f thakkirni_stage7_arabic_english.zip
-          test -f .github/patches/stage7-source-cleanup.patch
           unzip -t thakkirni_stage7_arabic_english.zip
           mkdir -p project
           unzip -q thakkirni_stage7_arabic_english.zip -d extracted
           test -d extracted/thakkirni
           cp -a extracted/thakkirni/. project/
-          patch --dry-run -d project -p1 < .github/patches/stage7-source-cleanup.patch
-          patch -d project -p1 < .github/patches/stage7-source-cleanup.patch
-          test -f .github/patches/hijri-calendar.patch
-          patch --dry-run -d project -p1 < .github/patches/hijri-calendar.patch
-          patch -d project -p1 < .github/patches/hijri-calendar.patch
-          test -f .github/patches/tasbih-motion.patch
-          patch --dry-run -d project -p1 < .github/patches/tasbih-motion.patch
-          patch -d project -p1 < .github/patches/tasbih-motion.patch
           mkdir -p project/assets/audio
+          echo "Source archive extracted. Feature patches are intentionally not applied until individually validated."
 
       - name: Upload extracted Flutter source for review
         uses: actions/upload-artifact@v4
