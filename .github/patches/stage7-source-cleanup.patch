@@ -11,15 +11,6 @@ index 92b5d9b..419aa25 100644
    TextColumn get sourceId => text()();
    IntColumn get startVerseId => integer().nullable()();
    IntColumn get endVerseId => integer().nullable()();
-   AppDatabase() : super(_openConnection());
-   @override
- 
-   @override
-   MigrationStrategy get migration => MigrationStrategy(
-@@ -219,5 +219,8 @@ class AppDatabase extends _$AppDatabase {
-       if (from < 9) {
-         await m.createTable(tasbihSessionStates);
-   );
 diff --git a/lib/features/home/presentation/home_screen.dart b/lib/features/home/presentation/home_screen.dart
 index c659b9c..154d9e2 100644
 --- a/lib/features/home/presentation/home_screen.dart
@@ -89,6 +80,9 @@ index a30bd4f..26e7a87 100644
        );
        if (entry == null) continue;
        entries.add(entry);
+-      canonicalRows.add('${entry.entryId.value}\t${entry.verseKey.value}\t${entry.startVerseId.value}\t${entry.endVerseId.value}\t${entry.text.value}');
++      canonicalRows.add('${entry.entryId.value}\t${entry.verseKey.value}\t${entry.startVerseId.value}\t${entry.endVerseId.value}\t${entry.tafsirContent.value}');
+     }
      if (entries.isEmpty) throw const FormatException('No usable tafsir records in the Content Sync snapshot.');
      canonicalRows.sort();
 @@ -348,7 +348,7 @@ class QuranRepository {
@@ -121,6 +115,8 @@ index 1df83b6..c28ab07 100644
  import '../domain/dhikr_phrase.dart';
  
  class TasbihState {
+-  const TasbihState({this.phrase = defaultDhikrPhrases.first, this.count = 0, this.milestone = 0});
++  const TasbihState({this.phrase = const DhikrPhrase(id: 'subhanallah', text: 'سبحان الله'), this.count = 0, this.milestone = 0});
    final DhikrPhrase phrase;
    final int count;
    final int milestone;
