@@ -1,0 +1,142 @@
+diff --git a/lib/core/database/app_database.dart b/lib/core/database/app_database.dart
+index 92b5d9b..419aa25 100644
+--- a/lib/core/database/app_database.dart
++++ b/lib/core/database/app_database.dart
+@@ -63,7 +63,7 @@ class QuranTafsirEntries extends Table {
+   TextColumn get verseKey => text()();
+   TextColumn get tafsirId => text()();
+   TextColumn get tafsirName => text()();
+-  TextColumn get text => text()();
++  TextColumn get tafsirContent => text()();
+   TextColumn get sourceId => text()();
+   IntColumn get startVerseId => integer().nullable()();
+   IntColumn get endVerseId => integer().nullable()();
+diff --git a/lib/features/home/presentation/home_screen.dart b/lib/features/home/presentation/home_screen.dart
+index c659b9c..154d9e2 100644
+--- a/lib/features/home/presentation/home_screen.dart
++++ b/lib/features/home/presentation/home_screen.dart
+@@ -33,7 +33,7 @@ class HomeScreen extends StatelessWidget {
+       const SizedBox(height: 20),
+       const SpiritualCompanionCard(),
+       const SizedBox(height: 20),
+-      Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
++      Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+         Text(appText(context, 'حديث اليوم', 'Hadith of the day'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+         SizedBox(height: 8), Text('«أحب الأعمال إلى الله أدومها وإن قل»'),
+         SizedBox(height: 6), Text('المصدر: صحيح البخاري وصحيح مسلم', style: TextStyle(fontSize: 12, color: Colors.grey)),
+@@ -50,7 +50,7 @@ class _PrayerCard extends StatelessWidget {
+     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(appText(context, 'الصلاة القادمة', 'Next prayer'), style: TextStyle(color: Colors.white70)), Text(appText(context, 'المواقيت تحتاج تحديد موقعك', 'Prayer times need your location'), style: TextStyle(color: Colors.white70, fontSize: 11))]),
+     const SizedBox(height: 8), const Text('--:--:--', style: TextStyle(color: AppColors.softGold, fontSize: 34, fontWeight: FontWeight.bold)),
+     Text(appText(context, 'فعّل الموقع لحساب الأذان بدقة', 'Enable location for accurate prayer times'), style: TextStyle(color: Colors.white)),
+-    const SizedBox(height: 12), const Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
++    const SizedBox(height: 12), Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+       _MiniTime(label: appText(context, 'الفجر', 'Fajr'), time: '--:--'), _MiniTime(label: appText(context, 'الشروق', 'Sunrise'), time: '--:--'), _MiniTime(label: appText(context, 'الظهر', 'Dhuhr'), time: '--:--'), _MiniTime(label: appText(context, 'الغروب', 'Sunset'), time: '--:--'),
+     ]),
+   ])));
+diff --git a/lib/features/prayers/presentation/prayers_screen.dart b/lib/features/prayers/presentation/prayers_screen.dart
+index 317560d..0d056da 100644
+--- a/lib/features/prayers/presentation/prayers_screen.dart
++++ b/lib/features/prayers/presentation/prayers_screen.dart
+@@ -107,7 +107,7 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
+                 Text(appText(context, 'طريقة حساب العصر', 'Asr calculation method')),
+                 const SizedBox(height: 8),
+                 SegmentedButton<Madhab>(
+-                  segments: const [
++                  segments: [
+                     ButtonSegment(value: Madhab.shafi, label: Text(appText(context, 'شافعي', 'Shafi’i'))),
+                     ButtonSegment(value: Madhab.hanafi, label: Text(appText(context, 'حنفي', 'Hanafi'))),
+                   ],
+diff --git a/lib/features/quran/data/quran_repository.dart b/lib/features/quran/data/quran_repository.dart
+index a30bd4f..26e7a87 100644
+--- a/lib/features/quran/data/quran_repository.dart
++++ b/lib/features/quran/data/quran_repository.dart
+@@ -226,7 +226,7 @@ class QuranRepository {
+             verseKey: entry.verseKey,
+             tafsirId: entry.tafsirId,
+             tafsirName: entry.tafsirName,
+-            text: entry.text,
++            tafsirContent: entry.text,
+             sourceId: sourceId,
+             startVerseId: Value(ayahIdsByKey[entry.verseKey]),
+             endVerseId: Value(ayahIdsByKey[entry.verseKey]),
+@@ -272,7 +272,7 @@ class QuranRepository {
+       );
+       if (entry == null) continue;
+       entries.add(entry);
+-      canonicalRows.add('${entry.entryId.value}\t${entry.verseKey.value}\t${entry.startVerseId.value}\t${entry.endVerseId.value}\t${entry.text.value}');
++      canonicalRows.add('${entry.entryId.value}\t${entry.verseKey.value}\t${entry.startVerseId.value}\t${entry.endVerseId.value}\t${entry.tafsirContent.value}');
+     }
+     if (entries.isEmpty) throw const FormatException('No usable tafsir records in the Content Sync snapshot.');
+     canonicalRows.sort();
+@@ -348,7 +348,7 @@ class QuranRepository {
+       verseKey: verseKey,
+       tafsirId: '$resourceId',
+       tafsirName: row['resource_name']?.toString() ?? resourceName,
+-      text: text,
++      tafsirContent: text,
+       sourceId: sourceId,
+       startVerseId: Value(startId),
+       endVerseId: Value(endId),
+diff --git a/lib/features/quran/presentation/quran_screen.dart b/lib/features/quran/presentation/quran_screen.dart
+index 65e2f35..ec316df 100644
+--- a/lib/features/quran/presentation/quran_screen.dart
++++ b/lib/features/quran/presentation/quran_screen.dart
+@@ -336,7 +336,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
+           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+             Text(entry.tafsirName, style: Theme.of(sheetContext).textTheme.titleMedium),
+             const SizedBox(height: 8),
+-            Text(_plainTafsirText(entry.text), textAlign: TextAlign.justify),
++            Text(_plainTafsirText(entry.tafsirContent), textAlign: TextAlign.justify),
+             const SizedBox(height: 6),
+             const Text('مصدر البيانات: Quran Foundation · تُعرض النسخة وفق مورد التفسير المختار.', style: TextStyle(fontSize: 11)),
+           ]),
+diff --git a/lib/features/tasbih/presentation/tasbih_controller.dart b/lib/features/tasbih/presentation/tasbih_controller.dart
+index 1df83b6..c28ab07 100644
+--- a/lib/features/tasbih/presentation/tasbih_controller.dart
++++ b/lib/features/tasbih/presentation/tasbih_controller.dart
+@@ -6,7 +6,7 @@ import '../../../core/database/database_provider.dart';
+ import '../domain/dhikr_phrase.dart';
+ 
+ class TasbihState {
+-  const TasbihState({this.phrase = defaultDhikrPhrases.first, this.count = 0, this.milestone = 0});
++  const TasbihState({this.phrase = const DhikrPhrase(id: 'subhanallah', text: 'سبحان الله'), this.count = 0, this.milestone = 0});
+   final DhikrPhrase phrase;
+   final int count;
+   final int milestone;
+diff --git a/pubspec.yaml b/pubspec.yaml
+index bbbcc31..810270a 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -11,31 +11,23 @@ dependencies:
+     sdk: flutter
+   flutter_localizations:
+     sdk: flutter
+-  cupertino_icons: ^1.0.8
+   flutter_riverpod: ^2.6.1
+-  riverpod_annotation: ^2.6.1
+   drift: ^2.26.0
+   sqlite3_flutter_libs: ^0.5.28
+   path_provider: ^2.1.5
+   path: ^1.9.1
+   flutter_svg: ^2.0.17
+-  google_fonts: ^6.2.1
+-  intl: ^0.20.2
+   adhan_dart: ^2.0.1
+   geolocator: ^13.0.2
+-  flutter_qiblah: ^3.1.0
+   flutter_local_notifications: ^18.0.1
+   just_audio: ^0.9.42
+-  file_picker: ^8.3.7
+-  permission_handler: ^11.3.1
++  file_picker: ^10.3.10
+   share_plus: ^10.1.4
+-  vibration: ^2.0.1
+   uuid: ^4.5.1
+   dio: ^5.7.0
+   crypto: ^3.0.6
+   xml: ^6.5.0
+   html: ^0.15.5
+-  connectivity_plus: ^6.1.2
+   shared_preferences: ^2.3.5
+   timezone: ^0.10.0
+   flutter_timezone: ^4.1.1
