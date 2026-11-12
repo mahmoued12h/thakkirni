@@ -172,7 +172,7 @@ jobs:
           p = Path("lib/features/quran/data/quran_repository.dart")
           s = p.read_text()
           if "import 'package:drift/drift.dart';" not in s:
-              s = "import 'package:drift/drift.dart';\\n" + s
+              s = "import 'package:drift/drift.dart';\n" + s
           s = s.replace("chapterNumber: chapter.number,", "chapterNumber: Value(chapter.number),")
           s = s.replace("id: ayah.id,", "id: Value(ayah.id),")
           p.write_text(s)
