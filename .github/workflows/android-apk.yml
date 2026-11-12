@@ -46,6 +46,13 @@ jobs:
         working-directory: project
         run: flutter pub get
 
+      - name: Patch legacy Qiblah plugin repository
+        run: |
+          PLUGIN_GRADLE=$(find "$HOME/.pub-cache" -path '*/flutter_qiblah-*/android/build.gradle' -print -quit)
+          if [ -z "$PLUGIN_GRADLE" ]; then echo 'flutter_qiblah Gradle file not found'; exit 1; fi
+          sed -i 's/jcenter()/mavenCentral()/g' "$PLUGIN_GRADLE"
+          echo "Patched $PLUGIN_GRADLE: jcenter() -> mavenCentral()"
+
       - name: Generate Drift code
         working-directory: project
         run: dart run build_runner build --delete-conflicting-outputs
