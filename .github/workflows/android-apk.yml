@@ -28,6 +28,9 @@ jobs:
           cp -a extracted/thakkirni/. project/
           patch --dry-run -d project -p1 < .github/patches/stage7-source-cleanup.patch
           patch -d project -p1 < .github/patches/stage7-source-cleanup.patch
+          test -f .github/patches/hijri-calendar.patch
+          patch --dry-run -d project -p1 < .github/patches/hijri-calendar.patch
+          patch -d project -p1 < .github/patches/hijri-calendar.patch
           mkdir -p project/assets/audio
 
       - name: Upload extracted Flutter source for review
