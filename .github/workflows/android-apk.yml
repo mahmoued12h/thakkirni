@@ -31,6 +31,7 @@ jobs:
           python3 .github/scripts/fix_compile_errors.py
           python3 .github/scripts/enforce_religious_content_gate.py
           python3 .github/scripts/remove_unreviewed_home_content.py
+          python3 tools/fetch_tanzil_quran.py
 
       - name: Upload extracted Flutter source for review
         uses: actions/upload-artifact@v4
