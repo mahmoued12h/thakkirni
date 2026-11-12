@@ -2,7 +2,7 @@ diff --git a/pubspec.yaml b/pubspec.yaml
 index 810270a..b12a610 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
-@@ -27,6 +27,7 @@ dependencies:
+@@ -27,5 +27,6 @@ dependencies:
    timezone: ^0.10.0
    flutter_timezone: ^4.1.1
 +  sensors_plus: ^6.1.1
@@ -13,7 +13,7 @@ diff --git a/lib/features/home/presentation/home_shell.dart b/lib/features/home/
 index 0aed94c..ab18220 100644
 --- a/lib/features/home/presentation/home_shell.dart
 +++ b/lib/features/home/presentation/home_shell.dart
-@@ -24,7 +24,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
+@@ -24,4 +24,4 @@ class _HomeShellState extends ConsumerState<HomeShell> {
    Widget build(BuildContext context) {
      final s = AppStrings.of(context);
 -    final pages = const [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), HijriCalendarScreen(), SettingsScreen()];
