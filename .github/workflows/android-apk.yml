@@ -126,32 +126,30 @@ jobs:
           changed = []
           picker_files = []
           for p in cache.rglob("build.gradle*"):
-              if p.suffix not in (".gradle", ".kts"):
-                  continue
-              if "android" not in p.parts:
+              if p.suffix not in (".gradle", ".kts") or "android" not in p.parts:
                   continue
               s = p.read_text()
               updated = re.sub(
-                  r"(?m)(\\bcompileSdkVersion\\s+)(?:flutter\\.compileSdkVersion|[0-9]+)",
-                  r"\\g<1>36",
+                  r"(?m)(\bcompileSdkVersion\s+)(?:flutter\.compileSdkVersion|[0-9]+)",
+                  r"\g<1>36",
                   s,
               )
               updated = re.sub(
-                  r"(?m)(\\bcompileSdk\\s*=\\s*)(?:flutter\\.compileSdkVersion|[0-9]+)",
-                  r"\\g<1>36",
+                  r"(?m)(\bcompileSdk\s*=\s*)(?:flutter\.compileSdkVersion|[0-9]+)",
+                  r"\g<1>36",
                   updated,
               )
               if updated != s:
                   p.write_text(updated)
                   changed.append(str(p))
-              if "file_picker" in p.parts:
+              if any(part.startswith("file_picker-") for part in p.parts):
                   picker_files.append((str(p), updated))
-          print(f"Updated compileSdk in {len(changed)} plugin Gradle files")
+          print(f"Updated compileSdk in {len(changed)} Flutter plugin Gradle files")
           for name in changed:
               print(name)
           if not picker_files:
               raise SystemExit("file_picker Gradle file was not found in Pub cache")
-          if not any(re.search(r"\\bcompileSdk(?:Version)?\\s*(?:=\\s*)?36\\b", content) for _, content in picker_files):
+          if not any(re.search(r"\bcompileSdk(?:Version)?\s*(?:=\s*)?36\b", content) for _, content in picker_files):
               raise SystemExit("file_picker compileSdk was not upgraded to 36; inspect its Gradle syntax")
           print("Verified file_picker compiles against Android API 36")
           PY
