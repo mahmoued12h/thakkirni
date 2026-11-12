@@ -14,14 +14,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify and extract Stage 7 archive
+      - name: Verify, extract, and apply reviewed source patch
         run: |
+          set -euo pipefail
           test -f thakkirni_stage7_arabic_english.zip
+          test -f .github/patches/stage7-source-cleanup.patch
           unzip -t thakkirni_stage7_arabic_english.zip
           mkdir -p project
           unzip -q thakkirni_stage7_arabic_english.zip -d extracted
           test -d extracted/thakkirni
           cp -a extracted/thakkirni/. project/
+          patch --dry-run -d project -p1 < .github/patches/stage7-source-cleanup.patch
+          patch -d project -p1 < .github/patches/stage7-source-cleanup.patch
           mkdir -p project/assets/audio
 
       - name: Set up Java
@@ -33,6 +37,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.0'
           channel: stable
           cache: true
 
@@ -86,178 +91,15 @@ jobs:
           print(f"Enabled core library desugaring in {p}")
           PY
 
-      - name: Install Android API 36 and update compile SDK
-        working-directory: project
+      - name: Install Android API 36
         run: |
+          set -euo pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          for name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
-              p = Path(name)
-              if not p.exists():
-                  continue
-              s = p.read_text()
-              s2 = re.sub(r"compileSdk\s*=\s*flutter\.compileSdkVersion", "compileSdk = 36", s)
-              s2 = re.sub(r"compileSdkVersion\s+flutter\.compileSdkVersion", "compileSdkVersion 36", s2)
-              if s2 == s and not re.search(r"compileSdk(?:Version)?\s*[= ]\s*36", s):
-                  raise SystemExit(f"Could not update compileSdk in {name}")
-              p.write_text(s2)
-              print(f"Updated {name} to compileSdk 36")
-              break
-          else:
-              raise SystemExit("Android app Gradle file not found")
-          PY
 
       - name: Install dependencies
         working-directory: project
         run: flutter pub get
-
-      - name: Set Android compile SDK 36 for Flutter plugins
-        working-directory: project
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          cache = Path.home() / ".pub-cache"
-          gradle_files = [
-              p for p in cache.rglob("build.gradle*")
-              if p.suffix in (".gradle", ".kts")
-              and p.parent.name == "android"
-              and "example" not in p.parts
-              and any(part.startswith(("file_picker-", "flutter_compass_v2-", "flutter_qiblah-")) or
-                      (p.parts[i].startswith(("file_picker-", "flutter_compass_v2-", "flutter_qiblah-")))
-                      for i in range(len(p.parts)))
-          ]
-
-          # Include all hosted Flutter plugin Android library Gradle files,
-          # not just the packages that have failed so far.
-          gradle_files = [
-              p for p in cache.rglob("build.gradle*")
-              if p.suffix in (".gradle", ".kts")
-              and p.parent.name == "android"
-              and "example" not in p.parts
-              and "hosted" in p.parts
-          ]
-
-          if not gradle_files:
-              raise SystemExit("No Flutter plugin Android Gradle files found in Pub cache")
-
-          declaration = re.compile(
-              r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)"
-              r"(?:flutter\.compileSdkVersion|[0-9]+)(\s*(?://.*)?$)"
-          )
-          changed = []
-          for gradle_file in gradle_files:
-              source = gradle_file.read_text()
-              updated, count = declaration.subn(r"\g<1>36\g<2>", source)
-              if count:
-                  gradle_file.write_text(updated)
-                  changed.append((gradle_file, count))
-
-          print(f"Updated {len(changed)} Flutter plugin Android Gradle files to API 36:")
-          for path, count in changed:
-              print(f"  {path} ({count} declaration(s))")
-
-          compass_files = [
-              p for p in gradle_files
-              if any(part.startswith("flutter_compass_v2-") for part in p.parts)
-          ]
-          if len(compass_files) != 1:
-              raise SystemExit(
-                  f"Expected one flutter_compass_v2 Android library Gradle file; found {len(compass_files)}"
-              )
-
-          compass_text = compass_files[0].read_text()
-          versions = re.findall(
-              r"(?m)^\s*compileSdk(?:Version)?\s*(?:=\s*)?([0-9]+)\s*(?://.*)?$",
-              compass_text,
-          )
-          print(f"flutter_compass_v2 compileSdk after patch: {versions}")
-          if not versions or any(int(version) < 36 for version in versions):
-              raise SystemExit("flutter_compass_v2 was not upgraded to compileSdk 36+")
-          print("Verified flutter_compass_v2 Android library uses API 36+")
-          PY
-
-      - name: Apply Stage 7 source fixes
-        working-directory: project
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          def replace(path, old, new, count=1):
-              p = Path(path)
-              s = p.read_text()
-              if old not in s:
-                  raise SystemExit(f"Expected source text not found in {path}: {old!r}")
-              p.write_text(s.replace(old, new, count))
-
-          replace(
-              "lib/core/database/app_database.dart",
-              "  TextColumn get text => text()();",
-              "  TextColumn get tafsirContent => text()();",
-          )
-          replace(
-              "lib/features/quran/data/quran_repository.dart",
-              "            text: entry.text,",
-              "            tafsirContent: entry.text,",
-          )
-          replace(
-              "lib/features/quran/data/quran_repository.dart",
-              "entry.text.value}",
-              "entry.tafsirContent.value}",
-          )
-          replace(
-              "lib/features/quran/data/quran_repository.dart",
-              "      text: text,",
-              "      tafsirContent: text,",
-          )
-          replace(
-              "lib/features/quran/presentation/quran_screen.dart",
-              "_plainTafsirText(entry.text)",
-              "_plainTafsirText(entry.tafsirContent)",
-          )
-          replace(
-              "lib/features/tasbih/presentation/tasbih_controller.dart",
-              "this.phrase = defaultDhikrPhrases.first",
-              "this.phrase = const DhikrPhrase(id: 'subhanallah', text: 'سبحان الله')",
-          )
-
-          # Dynamic localized labels cannot be created inside const widget lists.
-          for name in (
-              "lib/features/home/presentation/home_screen.dart",
-              "lib/features/prayers/presentation/prayers_screen.dart",
-          ):
-              p = Path(name)
-              s = p.read_text()
-              p.write_text(s.replace("const ", ""))
-
-          # Drift companions require Value wrappers for these explicitly wrapped fields.
-          p = Path("lib/features/quran/data/quran_repository.dart")
-          s = p.read_text()
-          if "import 'package:drift/drift.dart';" not in s:
-              s = "import 'package:drift/drift.dart';\n" + s
-          s = s.replace("chapterNumber: chapter.number,", "chapterNumber: Value(chapter.number),")
-          s = s.replace("id: ayah.id,", "id: Value(ayah.id),")
-          p.write_text(s)
-
-          # The localized screens are no longer const; their containing page list must not be const either.
-          p = Path("lib/features/home/presentation/home_shell.dart")
-          s = p.read_text()
-          s = s.replace("final pages = const [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), SettingsScreen()];",
-                        "final pages = [HomeScreen(), TasbihScreen(), QuranScreen(), AthkarScreen(), PrayersScreen(), QiblaScreen(), SettingsScreen()];")
-          p.write_text(s)
-          PY
-
-      - name: Patch legacy Qiblah plugin repository
-        run: |
-          PLUGIN_GRADLE=$(find "$HOME/.pub-cache" -path '*/flutter_qiblah-*/android/build.gradle' -print -quit)
-          if [ -z "$PLUGIN_GRADLE" ]; then echo 'flutter_qiblah Gradle file not found'; exit 1; fi
-          sed -i 's/jcenter()/mavenCentral()/g' "$PLUGIN_GRADLE"
-          echo "Patched $PLUGIN_GRADLE: jcenter() -> mavenCentral()"
 
       - name: Generate Drift code
         working-directory: project
@@ -267,7 +109,7 @@ jobs:
         working-directory: project
         run: flutter test
 
-      - name: Analyze source (non-blocking)
+      - name: Analyze source (report without masking build failures)
         working-directory: project
         continue-on-error: true
         run: flutter analyze
