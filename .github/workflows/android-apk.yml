@@ -35,6 +35,9 @@ jobs:
           python3 .github/scripts/fix_compile_errors.py
           python3 .github/scripts/enforce_religious_content_gate.py
           python3 .github/scripts/remove_unreviewed_home_content.py
+          echo '--- Quran fetch script diagnostic ---'
+          sed -n '1,320p' project/tools/fetch_tanzil_quran.py
+          echo '--- End Quran fetch script diagnostic ---'
           python3 project/tools/fetch_tanzil_quran.py
 
       - name: Upload extracted Flutter source for review
