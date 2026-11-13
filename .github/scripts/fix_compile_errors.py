@@ -8,6 +8,9 @@ def replace(path, old, new, expected=1):
     p = ROOT / path
     s = p.read_text(encoding="utf-8")
     count = s.count(old)
+    if count == 0 and new in s:
+        print(f"{path}: target change is already present; skipping.")
+        return
     if count != expected:
         raise SystemExit(f"{path}: expected {expected} occurrence(s), found {count}: {old!r}")
     p.write_text(s.replace(old, new, 1), encoding="utf-8")
