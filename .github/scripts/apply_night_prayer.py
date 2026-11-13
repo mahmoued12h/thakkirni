@@ -87,6 +87,8 @@ class NightPrayerNotificationService {
 ui=root/"lib/features/prayers/presentation"
 card=r'''import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../data/location_service.dart';
+import '../domain/prayer_schedule.dart';
 import '../data/night_prayer_service.dart';
 import 'prayer_providers.dart';
 
@@ -108,7 +110,6 @@ class _NightPrayerCardState extends ConsumerState<NightPrayerCard>{
  Future<void> _reschedule() async {
   try{
    final today=await ref.read(prayerScheduleProvider.future);
-   final tomorrow=ref.read(prayerCalculationServiceProvider).calculate(coordinates:DeviceCoordinates(latitude:today.latitude,longitude:today.longitude),date:DateTime(DateTime.now().year,DateTime.now().month,DateTime.now().day+1),madhab:ref.read(madhabProvider));
    await ref.read(nightPrayerServiceProvider).rescheduleUpcoming(coordinates:DeviceCoordinates(latitude:today.latitude,longitude:today.longitude),madhab:ref.read(madhabProvider),calculationService:ref.read(prayerCalculationServiceProvider));
   }catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تعذر حساب موعد قيام الليل. تحقق من الموقع ومواقيت الصلاة.')));}
  }

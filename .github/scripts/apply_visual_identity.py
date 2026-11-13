@@ -19,6 +19,7 @@ abstract final class AppColors {
   static const darkCard = Color(0xFF102338);
   static const softGold = Color(0xFFC7E8F2);
   static const ice = Color(0xFFC7E8F2);
+  static const iceBlue = Color(0xFFB9E2EF);
   static const iceMuted = Color(0xFF86BFD4);
 }
 
