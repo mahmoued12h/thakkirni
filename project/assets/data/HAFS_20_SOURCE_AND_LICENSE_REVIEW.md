@@ -98,6 +98,34 @@ SHA-256:
 5. Render all Quranic text with the paired TTF and inspect glyph coverage, ligatures, diacritics, punctuation, line wrapping and edge cases on Android.
 6. Complete named editorial review by a qualified reviewer; record reviewer identity, scope, date and approval evidence. No reviewer has been invented or marked as having approved this archive.
 
+
+## 7. Page/line mapping candidate added (review-only)
+
+A KFGQPC developer-data mirror was located at:
+https://github.com/thetruetruth/quran-data-kfgqpc
+Its README identifies the upstream source as the King Fahd Glorious Quran Printing Complex developer portal (https://qurancomplex.gov.sa/en/techquran/dev/). The repository explicitly distinguishes "Hafs smart" (verse-level rendering, not a page facsimile) from "Hafs" developer data.
+
+The mirror's `hafs/data/hafsData_v18.csv` includes `page`, `line_start`, and `line_end` alongside surah/ayah keys. A structural audit of the retrieved CSV found:
+- 6,236 records and 6,236 unique verse keys.
+- All 604 page numbers present, with no missing page.
+- Line boundaries stay within 1–15 and every line_end is greater than or equal to line_start.
+- No invalid records under those structural rules.
+
+A review-only mapping artifact was added at:
+`assets/data/kfgqpc_hafs_v18_page_line_map_review_candidate.json`
+It contains verse-key/page/line metadata only, not Quran text. Its provenance is explicitly marked as a community-maintained mirror, not a direct publisher download. A regression test checks coverage and ensures this provenance is not misrepresented:
+`tools/tests/test_kfgqpc_page_line_map.py`
+
+**Important version distinction:** this mapping is from KFGQPC Hafs v18 developer data, while the user-supplied package is QuranEnc Hafs v20. Similar naming and matching 6,236 verse keys do not prove that the v18 page layout is the correct page layout for the v20 text/font combination. The map remains a candidate pending direct publisher confirmation and visual comparison against the target 604-page Madinah Mushaf.
+
+## 8. Text comparison status
+
+The incoming v20 CSV was structurally audited. A small set of sample ayahs was inspected against the KFGQPC v18 mirror, but a complete byte/code-point comparison of all 6,236 ayahs has **not** been completed. No claim of exact text identity is made. The two packages also represent different release versions (v18 vs v20); differences may be intentional and require publisher release notes or authoritative review.
+
+## Updated integration decision
+
+The app still must not switch its Quran text or claim a page-perfect Madinah Mushaf rendering. The new page/line map is a useful, structurally valid review candidate, not yet publisher-authenticated for this exact v20 bundle. Keep the existing release gate closed pending direct-source verification, full verse comparison, device rendering QA, page-by-page visual review, CSV redistribution confirmation, and named editorial approval.
+
 ## Final integration status
 
 `Hafs_20` is **source-attributed and both font files' embedded licences are inspected**, but the text's redistribution basis, byte-level publisher verification, authoritative verse comparison, page layout, rendering QA and editorial approval are incomplete. Keep the app's Quran publish gate closed. Do not replace the existing Tanzil content, and do not describe this archive as the complete Madinah page layout.
