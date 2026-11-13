@@ -17,10 +17,13 @@ def replace_once(path: Path, old: str, new: str) -> None:
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 pubspec = PUBSPEC.read_text(encoding="utf-8")
-if "flutter_qiblah:" not in pubspec:
-    raise SystemExit("Expected legacy flutter_qiblah dependency was not found")
-pubspec = pubspec.replace("  flutter_qiblah: ^3.1.0\n", "  flutter_compass: ^0.8.1\n", 1)
-PUBSPEC.write_text(pubspec, encoding="utf-8")
+if "flutter_qiblah:" in pubspec:
+    pubspec = pubspec.replace("  flutter_qiblah: ^3.1.0\n", "  flutter_compass: ^0.8.1\n", 1)
+    PUBSPEC.write_text(pubspec, encoding="utf-8")
+elif "flutter_compass:" in pubspec:
+    print("Qibla dependency is already migrated to flutter_compass; skipping dependency patch.")
+else:
+    raise SystemExit("Neither legacy flutter_qiblah nor expected flutter_compass dependency was found.")
 
 replace_once(DB, "  TextColumn get text => text()();\n",
             "  TextColumn get tafsirContent => text().named('text')();")
