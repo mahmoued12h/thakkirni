@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const emerald = Color(0xFF0D4A3E);
-  static const midEmerald = Color(0xFF146354);
-  static const turquoise = Color(0xFF1B7A68);
-  static const gold = Color(0xFFD4AF37);
-  static const cream = Color(0xFFFAF7F0);
-  static const midnight = Color(0xFF0B1622);
-  static const darkCard = Color(0xFF132334);
-  static const softGold = Color(0xFFE5C158);
+  static const navy = Color(0xFF142B45);
+  static const iceBlue = Color(0xFFB8D9E8);
+  static const deepNavy = Color(0xFF0D2035);
+  static const gold = Color(0xFFB8D9E8);
+  static const cream = Color(0xFFF4F1E8);
+  static const midnight = Color(0xFF142B45);
+  static const darkCard = Color(0xFF1B3A57);
+  static const softGold = Color(0xFFB8D9E8);
 }
 
 abstract final class ThakkirniTheme {
@@ -16,7 +16,7 @@ abstract final class ThakkirniTheme {
         brightness: Brightness.light,
         scaffold: AppColors.cream,
         surface: Colors.white,
-        primary: AppColors.emerald,
+        primary: AppColors.navy,
         gold: AppColors.gold,
       );
 
@@ -24,7 +24,7 @@ abstract final class ThakkirniTheme {
         brightness: Brightness.dark,
         scaffold: AppColors.midnight,
         surface: AppColors.darkCard,
-        primary: AppColors.turquoise,
+        primary: AppColors.iceBlue,
         gold: AppColors.softGold,
       );
 
