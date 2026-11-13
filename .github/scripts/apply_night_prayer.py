@@ -121,7 +121,6 @@ class _NightPrayerCardState extends ConsumerState<NightPrayerCard>{
    Row(children:[const Icon(Icons.nights_stay_rounded),const SizedBox(width:8),Expanded(child:Text('قيام الليل والوتر',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold))),Switch(value:_enabled,onChanged:(v)async{setState(()=>_enabled=v);await ref.read(nightPrayerServiceProvider).setEnabled(v);await _reschedule();})]),
    const Text('نافذة القيام تبدأ بعد العشاء وتنتهي عند الفجر. الثلث الأخير محسوب من المغرب إلى الفجر.'),
    schedule.when(loading:()=>const LinearProgressIndicator(),error:(_,__)=>const Text('فعّل الموقع لحساب الموعد.'),data:(today){
-    final tomorrow=ref.read(prayerCalculationServiceProvider).calculate(coordinates:DeviceCoordinates(latitude:today.latitude,longitude:today.longitude),date:DateTime(DateTime.now().year,DateTime.now().month,DateTime.now().day+1),madhab:ref.read(madhabProvider));
     final w=NightPrayerWindow.calculate(today:today,tomorrow:tomorrow);
     if(w==null)return const Text('تعذر حساب نافذة الليل من المواقيت الحالية.');
     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
