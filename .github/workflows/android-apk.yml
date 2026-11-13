@@ -164,11 +164,13 @@ jobs:
           if not plugin_root.is_dir():
               raise SystemExit("Resolved pub.dev package cache was not found.")
 
-          declaration = re.compile(
-              r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(\\d+)(\\s*(?:\\#.*|//.*)?$)"
-          )
+          # Plugin Gradle files use several forms:
+          # compileSdkVersion 33, compileSdkVersion rootProject.ext.compileSdkVersion,
+          # compileSdk = flutter.compileSdkVersion, or compileSdkVersion = 33.
+          declaration = re.compile(r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$")
           patched = []
           inspected = 0
+          outdated = []
           for package in plugin_root.iterdir():
               android = package / "android"
               if not android.is_dir():
@@ -176,21 +178,35 @@ jobs:
               for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
                   inspected += 1
                   source = gradle_file.read_text(encoding="utf-8")
-                  def upgrade(match):
-                      version = int(match.group(2))
-                      if version < 36:
-                          return f"{match.group(1)}36{match.group(3)}"
-                      return match.group(0)
-                  updated, count = declaration.subn(upgrade, source)
+                  matches = list(declaration.finditer(source))
+                  if not matches:
+                      continue
+                  updated = source
+                  for match in reversed(matches):
+                      line = match.group(0)
+                      if re.search(r"\\b36\\b", line):
+                          continue
+                      updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
+                      outdated.append(f"{package.name}:{gradle_file.name}:{line.strip()}")
                   if updated != source:
                       gradle_file.write_text(updated, encoding="utf-8")
                       patched.append(str(gradle_file))
           if not inspected:
               raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
           if not patched:
-              raise SystemExit("No outdated numeric plugin compileSdk declarations were found; refusing an unverified build.")
-          print("Updated plugin compileSdk declarations to API 36:")
-          print("\\n".join(patched))
+              print("No outdated literal or delegated compileSdk declarations required patching.")
+          else:
+              print("Updated plugin compileSdk declarations to API 36:")
+              print("\\n".join(patched))
+          # Verify the plugin responsible for the previous AAR metadata failure.
+          vibration_files = list(plugin_root.glob("vibration-*/android/build.gradle")) + list(plugin_root.glob("vibration-*/android/build.gradle.kts"))
+          if not vibration_files:
+              raise SystemExit("Resolved vibration plugin Gradle file was not found.")
+          for path in vibration_files:
+              source = path.read_text(encoding="utf-8")
+              if not re.search(r"compileSdk\\s*=\\s*36|compileSdkVersion\\s+36", source):
+                  raise SystemExit(f"vibration compileSdk was not verified as API 36: {path}")
+          print("Verified vibration plugin compiles against Android API 36.")
           PY
 
       - name: Preserve resolved dependency lockfile
