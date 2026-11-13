@@ -37,7 +37,7 @@
     "expected_ayah_count_6236": true,
     "publisher_text_checksum_match": "not_verified",
     "font_to_text_glyph_compatibility": "not_verified",
-    "page_and_line_mapping_604_pages": "not_in_bundle",
+    "page_and_line_mapping_604_pages": "found_in_external KFGQPC Hafs v18 developer data mirror; structural validation passed; not yet publisher-authenticated or visually reviewed",
     "visual_page_comparison": "not_performed",
     "scholarly_editorial_review": "required",
     "publisher_identity_and_source_url": "not_established_from_archive",
@@ -56,7 +56,7 @@
     "review_required_before_app_activation": true,
     "instruction": "Do not replace or activate the existing Quran bundle with this incoming CSV until exact text comparison, license review, font rendering tests, and named editorial review are complete."
   },
-  "integration_decision": "Hafs 20 source attribution documented and embedded EULA verified in both font files. Keep app publication gate closed until CSV redistribution basis, publisher-byte verification, exact verse comparison, page/line layout acquisition, rendering QA, and named editorial review are complete.",
+  "integration_decision": "A complete 604-page/15-line verse mapping candidate has been added and structurally validated, with its community-mirror provenance disclosed. It is not yet authenticated directly against the publisher, compared verse-by-verse with incoming Hafs v20 text, or visually reviewed. Keep Quran publication gate closed pending those checks and named editorial approval.",
   "source_review": {
     "quranenc_documentation": "https://quranenc.com/ar/home/api",
     "official_kfgqpc_developer_portal": "https://qurancomplex.gov.sa/quran-dev/",
@@ -80,5 +80,23 @@
     "official_kfgqpc_separate_unicode_release_sha256": "227E6B1564D980F2BD09C2C35EBFB0330AC268C79A7C247CD1AB665BC635F245",
     "incoming_ttf_sha256_differs_from_that_separate_release": true,
     "note": "Do not use the separate KFGQPC portal checksum to validate this QuranEnc Hafs_20 archive."
+  },
+  "page_line_mapping_review": {
+    "file": "assets/data/kfgqpc_hafs_v18_page_line_map_review_candidate.json",
+    "origin": "KFGQPC developer data, Hafs v18, accessed through a community-maintained GitHub mirror",
+    "source_git_blob_sha": "9e2229cdb9c6e010429989a3f379c55ea25712a7",
+    "rows": 6236,
+    "unique_verse_keys": 6236,
+    "pages": 604,
+    "missing_pages": [],
+    "line_range": [
+      1,
+      15
+    ],
+    "structural_validation": "passed",
+    "direct_publisher_download": "not_performed",
+    "exact_text_comparison_with_incoming_hafs20_csv": "not_completed",
+    "visual_page_comparison": "not_performed",
+    "activation": "review_candidate_only"
   }
 }
