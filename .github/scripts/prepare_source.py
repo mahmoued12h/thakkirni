@@ -12,6 +12,9 @@ QIBLA = ROOT / "lib/features/qibla/presentation/qibla_screen.dart"
 def replace_once(path: Path, old: str, new: str) -> None:
     source = path.read_text(encoding="utf-8")
     count = source.count(old)
+    if count == 0 and new in source:
+        print(f"{path}: target change is already present; skipping.")
+        return
     if count != 1:
         raise SystemExit(f"{path}: expected exactly one occurrence, found {count}: {old!r}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
