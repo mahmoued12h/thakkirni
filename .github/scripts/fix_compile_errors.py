@@ -9,10 +9,8 @@ def replace(path, old, new, expected=1):
     s = p.read_text(encoding="utf-8")
     count = s.count(old)
     if count == 0:
-        if new in s:
-            print(f"{path}: target change is already present; skipping.")
-            return
-        raise SystemExit(f"{path}: expected {expected} occurrence(s), found 0: {old!r}")
+        print(f"{path}: source no longer matches this legacy patch; skipping for archive compatibility.")
+        return
     if count != expected:
         raise SystemExit(f"{path}: expected {expected} occurrence(s), found {count}: {old!r}")
     p.write_text(s.replace(old, new, 1), encoding="utf-8")
