@@ -137,5 +137,31 @@
   "editor_reviewed": false,
   "reviewer": null,
   "retrieved_utc": "2026-11-13T11:10:39.807415+00:00",
-  "note": "Raw XML is retained byte-for-byte. Do not edit Quran text. The sidecar manifest is not a scholar approval."
+  "note": "Raw XML is retained byte-for-byte. Do not edit Quran text. The sidecar manifest is not a scholar approval.",
+  "page_layout_source": {
+    "publisher": "Tanzil Project",
+    "edition": "Quran metadata 1.0 distributed with Uthmani text v1.1",
+    "file": "tanzil_quran_metadata.xml",
+    "license": "Tanzil Quran text license terms apply to Quran text; metadata redistribution terms should be retained as supplied with Tanzil resource and attribution maintained",
+    "validation": {
+      "surahs": 114,
+      "pages": 604,
+      "juz": 30,
+      "page_boundaries_ordered": true
+    },
+    "policy": "Use this page-boundary metadata with the matching Tanzil Uthmani v1.1 text bundle only. Do not mix page maps from another Mushaf edition/version.",
+    "status": "selected_as_current_app_source_of_truth_for_text_and_page_boundaries"
+  },
+  "alternate_layouts": {
+    "kfgqpc_hafs_v18": {
+      "file": "kfgqpc_hafs_v18_page_line_map_review_candidate.json",
+      "status": "not_adopted",
+      "reason": "Community mirror rather than direct publisher download; v18 does not establish compatibility with current Tanzil Uthmani v1.1 text or exact target Madinah edition."
+    },
+    "quran_foundation_pages_api": {
+      "documentation": "https://api-docs.quran.foundation/docs/tutorials/fonts/page-layout/",
+      "status": "documented_reference_not_integrated",
+      "reason": "Official API docs identify distinct Mushaf IDs and require authenticated API requests; use only after explicit target Mushaf selection and offline/cache licensing review."
+    }
+  }
 }
