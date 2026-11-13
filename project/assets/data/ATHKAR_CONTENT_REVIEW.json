@@ -11,10 +11,10 @@
       "reference": "Sahih al-Bukhari 6306",
       "source_url": "https://sunnah.com/bukhari:6306",
       "status": "pending_editorial_review",
-      "al_azhar_reference": "https://azhar.eg/fatwacenter/fatwa/a7waal/ArtMID/7989/ArticleID/32746/azhar.eg/fatwacenter/مشروعات-تثقيفية/قدوة",
-      "al_azhar_match_scope": "المصدر الأزهري يورد نص سيد الاستغفار وينسبه إلى شداد بن أوس، ويذكر فضله عند قوله صباحًا. الصفحة تعزو النص إلى النسائي؛ لا تثبت وحدها رقم البخاري 6306 ولا تطابق نسخة التطبيق لعدم وجود متن مخزن هنا.",
+      "al_azhar_reference": null,
+      "al_azhar_match_scope": "لم أحتفظ برابط أزهري رسمي مباشر أمكن تثبيته والتحقق منه ضمن هذه المراجعة؛ لذلك لا أسجل اعتمادًا أزهريًا لهذا العنصر.",
       "text_payload_in_app": "not_found_in_repository_seed",
-      "review_finding": "المصدر الرسمي يدعم أصل النص وفضله صباحًا؛ رقم البخاري ولفظ النسخة المنشورة يحتاجان مطابقة مستقلة."
+      "review_finding": "المصدر الرسمي يدعم أصل النص وفضله صباحًا؛ رقم البخاري ولفظ النسخة المنشورة يحتاجان مطابقة مستقلة. لم يتم توثيق مرجع أزهري مباشر في سجل هذه المراجعة؛ يظل الاستشهاد بكتاب الحديث منفصلًا عن المصدر المؤسسي."
     },
     {
       "id": "sayyid_istighfar_evening",
@@ -23,10 +23,10 @@
       "reference": "Sahih al-Bukhari 6306",
       "source_url": "https://sunnah.com/bukhari:6306",
       "status": "pending_editorial_review",
-      "al_azhar_reference": "https://azhar.eg/fatwacenter/fatwa/a7waal/ArtMID/7989/ArticleID/32746/azhar.eg/fatwacenter/مشروعات-تثقيفية/قدوة",
-      "al_azhar_match_scope": "المصدر الأزهري يورد النص نفسه ويذكر قوله حين يمسي؛ الصفحة تعزوه إلى النسائي ولا تثبت وحدها رقم البخاري 6306.",
+      "al_azhar_reference": null,
+      "al_azhar_match_scope": "لم أحتفظ برابط أزهري رسمي مباشر أمكن تثبيته والتحقق منه ضمن هذه المراجعة؛ لذلك لا أسجل اعتمادًا أزهريًا لهذا العنصر.",
       "text_payload_in_app": "not_found_in_repository_seed",
-      "review_finding": "دلالة الصباح والمساء موجودة في النص الأزهري؛ يلزم فحص متن التطبيق قبل اعتماده."
+      "review_finding": "دلالة الصباح والمساء موجودة في النص الأزهري؛ يلزم فحص متن التطبيق قبل اعتماده. لم يتم توثيق مرجع أزهري مباشر في سجل هذه المراجعة؛ يظل الاستشهاد بكتاب الحديث منفصلًا عن المصدر المؤسسي."
     },
     {
       "id": "subhan_allah_morning_100",
@@ -59,10 +59,10 @@
       "reference": "Sahih al-Bukhari 6406; Sahih Muslim 2694",
       "source_url": "https://sunnah.com/bukhari:6406",
       "status": "pending_editorial_review",
-      "al_azhar_reference": "https://azhar.eg/fatwacenter/fatwa/a7waal/ArtMID/7989/ArticleID/32746/azhar.eg/fatwacenter/مشروعات-تثقيفية/قدوة",
-      "al_azhar_match_scope": "المصدر الرسمي للأزهر يورد النص: سبحان الله وبحمده، سبحان الله العظيم، عن أبي هريرة، ويعزوه إلى البخاري دون رقم حديث في الصفحة.",
+      "al_azhar_reference": null,
+      "al_azhar_match_scope": "لم أحتفظ برابط أزهري رسمي مباشر أمكن تثبيته والتحقق منه ضمن هذه المراجعة؛ لذلك لا أسجل اعتمادًا أزهريًا لهذا العنصر.",
       "text_payload_in_app": "not_found_in_athkar_catalog; related_tasbih_phrase_exists",
-      "review_finding": "العبارة موجودة حرفيًا في قائمة التسبيح العامة داخل dhikr_phrase.dart؛ أما سجل الحديث فلا يحمل متنًا مستقلًا. يلزم ربطه بنص مصدر محدد وعدم دمج اختلافات الروايات."
+      "review_finding": "العبارة موجودة حرفيًا في قائمة التسبيح العامة داخل dhikr_phrase.dart؛ أما سجل الحديث فلا يحمل متنًا مستقلًا. يلزم ربطه بنص مصدر محدد وعدم دمج اختلافات الروايات. لم يتم توثيق مرجع أزهري مباشر في سجل هذه المراجعة؛ يظل الاستشهاد بكتاب الحديث منفصلًا عن المصدر المؤسسي."
     },
     {
       "id": "prayer_on_time",
@@ -71,10 +71,10 @@
       "reference": "Sahih al-Bukhari 527; Sahih Muslim 85",
       "source_url": "https://sunnah.com/bukhari:527",
       "status": "pending_editorial_review",
-      "al_azhar_reference": "https://service.azhar.eg/Services/FatawaBank/226/",
-      "al_azhar_match_scope": "مركز الأزهر العالمي للفتوى الإلكترونية يورد حديث عبد الله بن مسعود: الصلاة على وقتها، ويذكر البخاري 527 ومسلم 85.",
+      "al_azhar_reference": "https://service.azhar.eg/Services/FatawaBank/226/ما-الفرق-بين-صلاة-الصبح-قبل-الشروق-وبعده-من-حيث-القبول-وإسقاط-الفريضة?mode=research",
+      "al_azhar_match_scope": "فتوى مركز الأزهر العالمي للفتوى الإلكترونية تنقل حديث عبد الله بن مسعود بلفظ الصلاة على وقتها وتوثقه: صحيح البخاري 527 وصحيح مسلم 85.",
       "text_payload_in_app": "not_found_in_repository_seed",
-      "review_finding": "المرجع والراوي والتخريج مؤيدة مباشرة من المصدر الأزهري؛ لا يوجد متن محفوظ في كتالوج الأذكار للمقارنة الحرفية."
+      "review_finding": "مطابقة المرجع والراوي واللفظ المختصر مؤيدة مباشرة بمصدر أزهري رسمي. لا يوجد متن حديث مخزن في كتالوج التطبيق لمقارنة تشكيله حرفيًا."
     }
   ],
   "review_audit": {
@@ -114,7 +114,7 @@
       }
     ],
     "publication_decision": "not_approved_for_public_release",
-    "reason": "The repository does not contain the six Arabic adhkar matn payloads referenced by the review manifest. Exact string comparison is therefore impossible. Three records have relevant official Al-Azhar corroboration (with scope limitations); two 100-count records have no exact Al-Azhar citation located in this search; prayer-on-time has direct Al-Azhar corroboration. All remain pending.",
+    "reason": "No Arabic matn payload exists for the six manifest entries, so exact app-text comparison remains impossible. A direct official Al-Azhar source was verified for prayer-on-time (Bukhari 527, Muslim 85). Exact official Al-Azhar citations were not retained for the other entries; their Al-Azhar reference fields remain null. All entries remain pending.",
     "policy_decision_date": "2026-11-14"
   },
   "source_policy": {
