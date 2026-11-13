@@ -189,4 +189,52 @@ void main() {
 }
 ''', encoding="utf-8")
 
+
+home=root/"lib/features/home/presentation/home_screen.dart"
+hs=home.read_text(encoding="utf-8")
+if "NightPrayerHomeCard" not in hs:
+ hs=hs.replace("import '../../tasbih/presentation/tasbih_screen.dart';","import '../../tasbih/presentation/tasbih_screen.dart';\nimport '../../prayers/presentation/night_prayer_card.dart';\nimport '../../prayers/presentation/prayer_providers.dart';",1)
+ hs=hs.replace("        _PrayerCard(),\n        const SizedBox(height: 20),","        _PrayerCard(),\n        const SizedBox(height: 10),\n        NightPrayerHomeCard(onTap: () => onNavigate(4)),\n        const SizedBox(height: 20),",1)
+ hs += r'''
+
+class NightPrayerHomeCard extends ConsumerWidget {
+  const NightPrayerHomeCard({super.key, required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(prayerScheduleProvider);
+    return Card(child: InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
+        const Icon(Icons.nights_stay_rounded, size: 30),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('قيام الليل والوتر', style: TextStyle(fontWeight: FontWeight.bold)),
+          schedule.when(
+            loading: () => const Text('جارٍ حساب موعد الليلة…'),
+            error: (_, __) => const Text('افتح مواقيت الصلاة لتحديد الموقع'),
+            data: (today) {
+              final tomorrow = ref.read(prayerCalculationServiceProvider).calculate(
+                coordinates: DeviceCoordinates(latitude: today.latitude, longitude: today.longitude),
+                date: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day + 1),
+                madhab: ref.read(madhabProvider),
+              );
+              final window = NightPrayerWindow.calculate(today: today, tomorrow: tomorrow);
+              if (window == null) return const Text('تعذر حساب الموعد حاليًا');
+              final h = window.thirdLastStart.hour.toString().padLeft(2, '0');
+              final m = window.thirdLastStart.minute.toString().padLeft(2, '0');
+              return Text('بداية الثلث الأخير: $h:$m');
+            },
+          ),
+        ])),
+        const Icon(Icons.chevron_left),
+      ])),
+    ));
+  }
+}
+'''
+ hs=hs.replace("import '../../prayers/presentation/night_prayer_card.dart';","import '../../prayers/data/night_prayer_service.dart';",1)
+ home.write_text(hs,encoding="utf-8")
+
 print("Night prayer card, reminder service and calculation test installed")
