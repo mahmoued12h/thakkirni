@@ -167,7 +167,7 @@ jobs:
           # Plugin Gradle files use several forms:
           # compileSdkVersion 33, compileSdkVersion rootProject.ext.compileSdkVersion,
           # compileSdk = flutter.compileSdkVersion, or compileSdkVersion = 33.
-          declaration = re.compile(r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$")
+          declaration = re.compile(r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$")
           patched = []
           inspected = 0
           outdated = []
@@ -184,7 +184,7 @@ jobs:
                   updated = source
                   for match in reversed(matches):
                       line = match.group(0)
-                      if re.search(r"\\b36\\b", line):
+                      if re.search(r"\b36\b", line):
                           continue
                       updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
                       outdated.append(f"{package.name}:{gradle_file.name}:{line.strip()}")
@@ -197,14 +197,14 @@ jobs:
               print("No outdated literal or delegated compileSdk declarations required patching.")
           else:
               print("Updated plugin compileSdk declarations to API 36:")
-              print("\\n".join(patched))
+              print("\n".join(patched))
           # Verify the plugin responsible for the previous AAR metadata failure.
           vibration_files = list(plugin_root.glob("vibration-*/android/build.gradle")) + list(plugin_root.glob("vibration-*/android/build.gradle.kts"))
           if not vibration_files:
               raise SystemExit("Resolved vibration plugin Gradle file was not found.")
           for path in vibration_files:
               source = path.read_text(encoding="utf-8")
-              if not re.search(r"compileSdk\\s*=\\s*36|compileSdkVersion\\s+36", source):
+              if not re.search(r"compileSdk\s*=\s*36|compileSdkVersion\s+36", source):
                   raise SystemExit(f"vibration compileSdk was not verified as API 36: {path}")
           print("Verified vibration plugin compiles against Android API 36.")
           PY
