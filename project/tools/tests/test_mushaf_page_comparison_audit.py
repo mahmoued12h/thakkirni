@@ -33,5 +33,5 @@ def test_competitor_review_does_not_claim_unverified_page_facsimiles():
     data = json.loads(REPORT.read_text(encoding="utf-8"))
     apps = {app["name"]: app for app in data["competitor_review"]["apps"]}
     assert len(apps) == 3
-    assert "not established" in apps["Quran Majeed"]["comparison"]
-    assert "not explicitly established" in apps["Ayah"]["page_display"]
+    assert "does not explicitly establish" in apps["Quran Majeed"]["page_fidelity_evidence"]
+    assert "does not explicitly establish" in apps["Ayah"]["page_fidelity_evidence"]
