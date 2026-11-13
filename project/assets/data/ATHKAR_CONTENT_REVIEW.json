@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "locale": "ar",
+  "release_status": "not_approved_for_public_release",
+  "policy": "Do not mark an entry verified until its exact Arabic wording, diacritics, narrator, numbering, and source edition have been checked by a qualified reviewer.",
+  "entries": [
+    {
+      "id": "sayyid_istighfar_morning",
+      "kind": "dhikr",
+      "category": "morning",
+      "reference": "Sahih al-Bukhari 6306",
+      "source_url": "https://sunnah.com/bukhari:6306",
+      "status": "pending_editorial_review"
+    },
+    {
+      "id": "sayyid_istighfar_evening",
+      "kind": "dhikr",
+      "category": "evening",
+      "reference": "Sahih al-Bukhari 6306",
+      "source_url": "https://sunnah.com/bukhari:6306",
+      "status": "pending_editorial_review"
+    },
+    {
+      "id": "subhan_allah_morning_100",
+      "kind": "dhikr",
+      "category": "morning",
+      "reference": "Sahih Muslim 2692",
+      "source_url": "https://sunnah.com/muslim:2692",
+      "status": "pending_editorial_review"
+    },
+    {
+      "id": "subhan_allah_evening_100",
+      "kind": "dhikr",
+      "category": "evening",
+      "reference": "Sahih Muslim 2692",
+      "source_url": "https://sunnah.com/muslim:2692",
+      "status": "pending_editorial_review"
+    },
+    {
+      "id": "dhikr_two_words",
+      "kind": "hadith",
+      "narrator": "Abu Hurairah",
+      "reference": "Sahih al-Bukhari 6406; Sahih Muslim 2694",
+      "source_url": "https://sunnah.com/bukhari:6406",
+      "status": "pending_editorial_review"
+    },
+    {
+      "id": "prayer_on_time",
+      "kind": "hadith_excerpt",
+      "narrator": "Abdullah ibn Masud",
+      "reference": "Sahih al-Bukhari 527; Sahih Muslim 85",
+      "source_url": "https://sunnah.com/bukhari:527",
+      "status": "pending_editorial_review"
+    }
+  ]
+}

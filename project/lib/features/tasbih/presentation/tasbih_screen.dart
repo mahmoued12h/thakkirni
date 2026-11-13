@@ -1,0 +1,362 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:drift/drift.dart' as drift;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sensors_plus/sensors_plus.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_provider.dart';
+import '../../../core/theme/thakkirni_theme.dart';
+import '../../../core/localization/app_strings.dart';
+import '../domain/dhikr_phrase.dart';
+import 'tasbih_controller.dart';
+
+class TasbihScreen extends ConsumerStatefulWidget {
+  const TasbihScreen({super.key, this.isActive = true});
+  final bool isActive;
+  @override
+  ConsumerState<TasbihScreen> createState() => _TasbihScreenState();
+}
+
+class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBindingObserver {
+  static const _uuid = Uuid();
+  static const double _shakeThreshold = 18.0;
+  static const Duration _shakeDebounce = Duration(milliseconds: 850);
+  StreamSubscription<AccelerometerEvent>? _accelerometerSubscription;
+  DateTime _lastShake = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _appResumed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _syncShakeListener();
+  }
+
+  @override
+  void didUpdateWidget(covariant TasbihScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive != widget.isActive) _syncShakeListener();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appResumed = state == AppLifecycleState.resumed;
+    _syncShakeListener();
+  }
+
+  void _syncShakeListener() {
+    final shouldListen = widget.isActive && _appResumed;
+    if (!shouldListen) {
+      _accelerometerSubscription?.cancel();
+      _accelerometerSubscription = null;
+      return;
+    }
+    if (_accelerometerSubscription != null) return;
+    _accelerometerSubscription = accelerometerEvents.listen(
+      _onAccelerometer,
+      onError: (Object _) {
+        _accelerometerSubscription?.cancel();
+        _accelerometerSubscription = null;
+      },
+      cancelOnError: true,
+    );
+  }
+
+  void _onAccelerometer(AccelerometerEvent event) {
+    final magnitude = math.sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
+    final now = DateTime.now();
+    if (magnitude < _shakeThreshold || now.difference(_lastShake) < _shakeDebounce) return;
+    _lastShake = now;
+    ref.read(tasbihControllerProvider.notifier).increment();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _accelerometerSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _addPhrase() async {
+    final textController = TextEditingController();
+    var target = 33;
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('إضافة ذكر جديد'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: textController,
+                autofocus: true,
+                textDirection: TextDirection.rtl,
+                maxLength: 180,
+                decoration: const InputDecoration(labelText: 'نص الذكر', hintText: 'اكتب الذكر كما تريد'),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<int>(
+                value: target,
+                decoration: const InputDecoration(labelText: 'هدف الحلقة'),
+                items: const [33, 99, 100, 1000]
+                    .map((v) => DropdownMenuItem(value: v, child: Text('$v مرة')))
+                    .toList(),
+                onChanged: (v) => setDialogState(() => target = v ?? 33),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
+          ],
+        ),
+      ),
+    );
+    final phraseText = textController.text.trim();
+    textController.dispose();
+    if (result != true || phraseText.isEmpty) return;
+    final id = 'custom_${_uuid.v4()}';
+    await ref.read(appDatabaseProvider).into(ref.read(appDatabaseProvider).customDhikrPhrases).insert(
+      CustomDhikrPhrasesCompanion.insert(
+        phraseId: id, phraseText: phraseText, target: drift.Value(target), createdAt: DateTime.now(),
+      ),
+    );
+    await ref.read(tasbihControllerProvider.notifier).selectPhrase(
+      DhikrPhrase(id: id, text: phraseText, target: target),
+    );
+  }
+
+  Future<void> _deletePhrase(CustomDhikrPhrase phrase) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('حذف الذكر؟'),
+        content: Text('سيُحذف "${phrase.phraseText}" من قائمة الأذكار المخصصة. سيظل سجله السابق محفوظًا.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      await (ref.read(appDatabaseProvider).delete(ref.read(appDatabaseProvider).customDhikrPhrases)
+        ..where((t) => t.phraseId.equals(phrase.phraseId))).go();
+      final state = ref.read(tasbihControllerProvider);
+      if (state.phrase.id == phrase.phraseId) {
+        await ref.read(tasbihControllerProvider.notifier).selectPhrase(defaultDhikrPhrases.first);
+      }
+    }
+  }
+
+  String _localizedNumber(BuildContext context, int value) {
+    final digits = Localizations.localeOf(context).languageCode == 'ar'
+        ? '٠١٢٣٤٥٦٧٨٩'
+        : '0123456789';
+    return value.toString().split('').map((c) =>
+        int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(tasbihControllerProvider);
+    final controller = ref.read(tasbihControllerProvider.notifier);
+    final db = ref.watch(appDatabaseProvider);
+    final logs = db.watchTodayLogs();
+    final customPhrases = db.select(db.customDhikrPhrases).watch();
+
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        Text(appText(context, 'السبحة والسجل', 'Tasbih & log'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        Text(appText(context, 'كل تسبيحة تُحفظ في سجلّك اليومي على جهازك. يمكنك العد باللمس أو هز الهاتف.', 'Every remembrance is saved to your daily log. Tap or shake your phone to count.'), style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 16),
+        Card(
+          color: AppColors.emerald,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Text(appText(context, 'الذكر الحالي', 'Current dhikr'), style: TextStyle(color: Colors.white70)),
+                const SizedBox(height: 8),
+                DropdownButton<DhikrPhrase>(
+                  value: [...defaultDhikrPhrases, if (!defaultDhikrPhrases.any((p) => p.id == state.phrase.id)) state.phrase]
+                      .firstWhere((p) => p.id == state.phrase.id),
+                  dropdownColor: AppColors.darkCard,
+                  underline: const SizedBox.shrink(),
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                  items: [
+                    ...defaultDhikrPhrases.map((p) => DropdownMenuItem(value: p, child: Text(p.text))),
+                    if (!defaultDhikrPhrases.any((p) => p.id == state.phrase.id))
+                      DropdownMenuItem(value: state.phrase, child: Text(state.phrase.text)),
+                  ],
+                  onChanged: (phrase) { if (phrase != null) controller.selectPhrase(phrase); },
+                ),
+                const SizedBox(height: 8),
+                StreamBuilder<List<CustomDhikrPhrase>>(
+                  stream: customPhrases,
+                  builder: (context, snapshot) {
+                    final custom = snapshot.data ?? [];
+                    return Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      children: [
+                        TextButton.icon(
+                          onPressed: _addPhrase,
+                          icon: const Icon(Icons.add_circle_outline, color: AppColors.softGold),
+                          label: Text(appText(context, 'إضافة ذكر', 'Add dhikr'), style: TextStyle(color: AppColors.softGold)),
+                        ),
+                        ...custom.map((p) => InputChip(
+                          label: Text(p.phraseText, overflow: TextOverflow.ellipsis),
+                          onPressed: () => controller.selectPhrase(DhikrPhrase(id: p.phraseId, text: p.phraseText, target: p.target)),
+                          onDeleted: () => _deletePhrase(p),
+                        )),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                CustomPaint(
+                  size: const Size(double.infinity, 52),
+                  painter: _TasbihBeadsPainter(progress: state.count / state.phrase.target),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: controller.increment,
+                  onHorizontalDragEnd: (_) => controller.increment(),
+                  child: AnimatedScale(
+                    scale: state.milestone > 0 ? 1.035 : 1,
+                    duration: const Duration(milliseconds: 180),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 184,
+                      height: 184,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.gold,
+                        border: Border.all(color: AppColors.softGold, width: 8),
+                        boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .28), blurRadius: 25)],
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_localizedNumber(context, state.count), style: const TextStyle(color: AppColors.emerald, fontSize: 54, fontWeight: FontWeight.bold)),
+                            Text(appText(context, 'اضغط للتسبيح', 'Tap to count'), style: TextStyle(color: AppColors.emerald)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style: const TextStyle(color: Colors.white)),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: LinearProgressIndicator(
+                    value: (state.count / state.phrase.target).clamp(0.0, 1.0),
+                    minHeight: 8,
+                    color: AppColors.softGold,
+                    backgroundColor: Colors.white24,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  state.count >= state.phrase.target ? appText(context, 'اكتملت الحلقة، تقبّل الله ذكرك 🌿', 'Round completed. May Allah accept your remembrance 🌿') : appText(context, 'المتبقي ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}', 'Remaining: ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}'),
+                  style: const TextStyle(color: Colors.white),
+                ),
+                OutlinedButton.icon(
+                  onPressed: controller.reset,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(appText(context, 'بدء حلقة جديدة', 'Start a new round')),
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(appText(context, 'سجل تسبيحاتي اليوم', 'My remembrance log today'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        StreamBuilder<List<TasbihLog>>(
+          stream: logs,
+          builder: (context, snapshot) {
+            final rows = snapshot.data ?? [];
+            final total = rows.fold<int>(0, (sum, row) => sum + row.count);
+            if (rows.isEmpty) {
+              return const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('ابدأ التسبيح وسيظهر سجلك هنا بإذن الله.')));
+            }
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(appText(context, 'إجمالي تسبيحات اليوم', 'Total remembrances today'), style: Theme.of(context).textTheme.titleMedium)),
+                        Text(_localizedNumber(context, total), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: AppColors.emerald)),
+                      ],
+                    ),
+                    const Divider(height: 20),
+                    ...rows.map((row) {
+                      final ratio = (row.count / 100).clamp(0.0, 1.0);
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(children: [
+                              Expanded(child: Text(row.phraseText)),
+                              Text(_localizedNumber(context, row.count), style: const TextStyle(fontWeight: FontWeight.bold)),
+                            ]),
+                            const SizedBox(height: 6),
+                            LinearProgressIndicator(value: ratio, minHeight: 5, borderRadius: BorderRadius.circular(8)),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _TasbihBeadsPainter extends CustomPainter {
+  const _TasbihBeadsPainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final beadPaint = Paint()..color = AppColors.softGold;
+    final activePaint = Paint()..color = Colors.white;
+    final linePaint = Paint()
+      ..color = AppColors.softGold.withValues(alpha: .65)
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    final rect = Rect.fromLTWH(8, 2, size.width - 16, size.height * 1.8);
+    canvas.drawArc(rect, 3.35, 2.72, false, linePaint);
+    const count = 27;
+    final activeIndex = ((progress.clamp(0.0, 1.0)) * count).floor().clamp(0, count - 1);
+    for (var i = 0; i < count; i++) {
+      final angle = 3.35 + (2.72 * i / (count - 1));
+      final x = size.width / 2 + (size.width * .46) * math.cos(angle);
+      final y = size.height * .82 + (size.height * .78) * math.sin(angle);
+      canvas.drawCircle(Offset(x, y), i == activeIndex ? 5.5 : 4, i == activeIndex ? activePaint : beadPaint);
+    }
+  }
+
+
+  @override
+  bool shouldRepaint(covariant _TasbihBeadsPainter oldDelegate) => oldDelegate.progress != progress;
+}

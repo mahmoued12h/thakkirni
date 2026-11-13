@@ -1,0 +1,43 @@
+import 'package:flutter/foundation.dart';
+
+enum PrayerName { fajr, sunrise, dhuhr, asr, maghrib, isha }
+
+@immutable
+class PrayerEvent {
+  const PrayerEvent({required this.name, required this.time, required this.isPrayer});
+
+  final PrayerName name;
+  final DateTime time;
+  final bool isPrayer;
+
+  String get arabicName => switch (name) {
+        PrayerName.fajr => 'الفجر',
+        PrayerName.sunrise => 'الشروق',
+        PrayerName.dhuhr => 'الظهر',
+        PrayerName.asr => 'العصر',
+        PrayerName.maghrib => 'المغرب',
+        PrayerName.isha => 'العشاء',
+      };
+}
+
+@immutable
+class PrayerSchedule {
+  const PrayerSchedule({
+    required this.events,
+    required this.nextPrayer,
+    required this.coordinatesLabel,
+    required this.latitude,
+    required this.longitude,
+    required this.calculatedAt,
+  });
+
+  final List<PrayerEvent> events;
+  final PrayerEvent nextPrayer;
+  final String coordinatesLabel;
+  final double latitude;
+  final double longitude;
+  final DateTime calculatedAt;
+
+  DateTime get sunrise => events.firstWhere((e) => e.name == PrayerName.sunrise).time;
+  DateTime get sunset => events.firstWhere((e) => e.name == PrayerName.maghrib).time;
+}
