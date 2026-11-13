@@ -58,18 +58,26 @@ replace("lib/features/prayers/data/adhan_audio_service.dart",
         "        final id = _idBase + dayOffset * 10 + prayerIndex * 2;\n"
         "        await _notifications.cancel(id);")
 # Merge the duplicate Quran reader initState callbacks into one lifecycle method.
+# The optional tafsir service must never gate session logging or reader-position restore.
 quran = ROOT / "lib/features/quran/presentation/quran_screen.dart"
 source = quran.read_text(encoding="utf-8")
-# Tafsir sync is optional and must not prevent Quran reading or session logging.
-source = rep = source.replace(
-    "      if (service == null) return;\n      try {",
-    "      if (service != null) {\n      try {", 1,
-)
-source = source.replace(
-    "      } catch (_) {\n        // Previously synced tafsir remains readable while offline or when the\n        // upstream service is temporarily unavailable.\n      }",
-    "      } catch (_) {\n        // Previously synced tafsir remains readable while offline or when the\n        // upstream service is temporarily unavailable.\n      }\n      }", 1,
-)
-duplicate = """  @override
+service_init = """  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final service = ref.read(quranTafsirServiceProvider);
+      if (service == null) return;
+      try {
+        await service.syncSelectedIfDue();
+      } catch (_) {
+        // Previously synced tafsir remains readable while offline or when the
+        // upstream service is temporarily unavailable.
+      }
+    });
+  }
+
+"""
+position_init = """  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -82,18 +90,26 @@ duplicate = """  @override
   }
 
 """
-if source.count(duplicate) == 1:
-    source = source.replace(duplicate, "", 1)
-    marker = """      }
+combined_init = """  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final service = ref.read(quranTafsirServiceProvider);
+      if (service != null) {
+        try {
+          await service.syncSelectedIfDue();
+        } catch (_) {
+          // Previously synced tafsir remains readable while offline or when the
+          // upstream service is temporarily unavailable.
+        }
       }
-    });
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();"""
-    replacement = """      }
-      await _recordQuranSession();
+      if (!mounted) return;
+      try {
+        await _recordQuranSession();
+      } catch (_) {
+        // A local statistics write must not prevent the Quran reader opening.
+      }
+      if (!mounted) return;
       final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);
       if (!mounted || ayah?.pageNumber == null) return;
       final page = ayah!.pageNumber!;
@@ -102,14 +118,14 @@ if source.count(duplicate) == 1:
     });
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();"""
-    if marker not in source:
-        raise SystemExit("Quran reader lifecycle merge marker not found")
-    source = source.replace(marker, replacement, 1)
-    quran.write_text(source, encoding="utf-8")
-elif source.count("void initState()") > 1:
-    raise SystemExit("Unexpected Quran reader initState structure; refusing unsafe patch")
-print("Merged duplicate Quran reader initState callbacks.")
+"""
+if source.count(service_init) == 1 and source.count(position_init) == 1:
+    source = source.replace(service_init + position_init, combined_init, 1)
+elif source.count("void initState()") == 1 and "_recordQuranSession();" in source and "if (service != null)" in source:
+    print("Quran reader lifecycle already merged; preserving it.")
+else:
+    raise SystemExit("Unexpected Quran reader lifecycle structure; refusing unsafe merge")
+quran.write_text(source, encoding="utf-8")
+print("Merged Quran reader lifecycle with independent session logging and page restore.")
+
 print("Applied validated compiler and analyzer warning fixes.")
