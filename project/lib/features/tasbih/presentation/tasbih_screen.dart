@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
@@ -28,11 +29,15 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   StreamSubscription<AccelerometerEvent>? _accelerometerSubscription;
   DateTime _lastShake = DateTime.fromMillisecondsSinceEpoch(0);
   bool _appResumed = true;
+  bool _shakeEnabled = true;
+
+  static const _shakePreferenceKey = 'tasbih_shake_enabled';
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadShakePreference();
     _syncShakeListener();
   }
 
@@ -48,8 +53,22 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     _syncShakeListener();
   }
 
+  Future<void> _loadShakePreference() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true);
+    _syncShakeListener();
+  }
+
+  Future<void> _setShakeEnabled(bool enabled) async {
+    setState(() => _shakeEnabled = enabled);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_shakePreferenceKey, enabled);
+    _syncShakeListener();
+  }
+
   void _syncShakeListener() {
-    final shouldListen = widget.isActive && _appResumed;
+    final shouldListen = widget.isActive && _appResumed && _shakeEnabled;
     if (!shouldListen) {
       _accelerometerSubscription?.cancel();
       _accelerometerSubscription = null;
@@ -219,6 +238,29 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                       ],
                     );
                   },
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .09),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: _shakeEnabled,
+                    onChanged: _setShakeEnabled,
+                    activeColor: AppColors.softGold,
+                    title: Text(
+                      appText(context, 'العد بهز الهاتف', 'Count by shaking'),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      appText(context, 'يمكنك إيقافه والعد باللمس فقط', 'Turn this off to use tap counting only'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                    secondary: const Icon(Icons.vibration_rounded, color: AppColors.softGold),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 CustomPaint(
