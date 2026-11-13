@@ -152,26 +152,44 @@ jobs:
         working-directory: project
         run: flutter pub get
 
-      - name: Align file_picker Android compile SDK with API 36
+      - name: Align Flutter plugin Android compile SDK with API 36
         working-directory: project
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          matches = list(Path.home().joinpath(".pub-cache/hosted/pub.dev").glob("file_picker-*/android/build.gradle"))
-          if not matches:
-              raise SystemExit("Could not locate the resolved file_picker Android Gradle file.")
+          plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
+          if not plugin_root.is_dir():
+              raise SystemExit("Resolved pub.dev package cache was not found.")
+
+          declaration = re.compile(
+              r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(\\d+)(\\s*(?:\\#.*|//.*)?$)"
+          )
           patched = []
-          for path in matches:
-              source = path.read_text(encoding="utf-8")
-              updated, count = re.subn(r"(?m)^(\s*compileSdk(?:Version)?\s+)34(\s*)$", r"\g<1>36\g<2>", source)
-              if count:
-                  path.write_text(updated, encoding="utf-8")
-                  patched.append(str(path))
+          inspected = 0
+          for package in plugin_root.iterdir():
+              android = package / "android"
+              if not android.is_dir():
+                  continue
+              for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
+                  inspected += 1
+                  source = gradle_file.read_text(encoding="utf-8")
+                  def upgrade(match):
+                      version = int(match.group(2))
+                      if version < 36:
+                          return f"{match.group(1)}36{match.group(3)}"
+                      return match.group(0)
+                  updated, count = declaration.subn(upgrade, source)
+                  if updated != source:
+                      gradle_file.write_text(updated, encoding="utf-8")
+                      patched.append(str(gradle_file))
+          if not inspected:
+              raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
           if not patched:
-              raise SystemExit("file_picker compileSdk 34 declaration was not found; refusing an unverified patch.")
-          print("\n".join(patched))
+              raise SystemExit("No outdated numeric plugin compileSdk declarations were found; refusing an unverified build.")
+          print("Updated plugin compileSdk declarations to API 36:")
+          print("\\n".join(patched))
           PY
 
       - name: Preserve resolved dependency lockfile
