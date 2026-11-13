@@ -246,8 +246,8 @@ class QuranReaderScreen extends ConsumerStatefulWidget {
 class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   double _fontSize = 27;
   bool _saved = false;
-  bool _didInitialScroll = false;
-  final GlobalKey _initialAyahKey = GlobalKey();
+  int _currentPage = 1;
+  final PageController _pageController = PageController();
 
   @override
   void initState() {
@@ -262,6 +262,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         // upstream service is temporarily unavailable.
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   Future<void> _showTafsir(
@@ -350,67 +356,166 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     ref.watch(quranTafsirServiceProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text('سورة ${widget.chapterNumber}'),
+        title: Text('المصحف الشريف · صفحة $_currentPage'),
         actions: [
+          IconButton(
+            tooltip: 'الصفحة السابقة',
+            onPressed: _currentPage > 1 ? () => _pageController.previousPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+          IconButton(
+            tooltip: 'الصفحة التالية',
+            onPressed: _currentPage < 604 ? () => _pageController.nextPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
+            icon: const Icon(Icons.chevron_left),
+          ),
           IconButton(tooltip: appText(context, 'تصغير الخط', 'Decrease font size'), onPressed: () => setState(() => _fontSize = (_fontSize - 2).clamp(18, 42).toDouble()), icon: const Icon(Icons.text_decrease)),
           IconButton(tooltip: appText(context, 'تكبير الخط', 'Increase font size'), onPressed: () => setState(() => _fontSize = (_fontSize + 2).clamp(18, 42).toDouble()), icon: const Icon(Icons.text_increase)),
         ],
       ),
-      body: FutureBuilder(
-        future: repository.getChapterAyahs(widget.chapterNumber),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          final ayahs = snapshot.data ?? [];
-          if (!_didInitialScroll && ayahs.isNotEmpty) {
-            _didInitialScroll = true;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              final target = _initialAyahKey.currentContext;
-              if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 350), alignment: 0.15);
-            });
-          }
-          if (ayahs.isEmpty) return const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('لا توجد بيانات قرآنية موثقة لهذه السورة على الجهاز.')));
-          return ListView(padding: const EdgeInsets.all(20), children: [
-            for (final ayah in ayahs)
-              Card(
-                key: ayah.verseKey == widget.initialVerseKey ? _initialAyahKey : null,
-                child: InkWell(
-                  onTap: () async {
-                    await repository.saveReadingPosition(verseKey: ayah.verseKey, pageNumber: ayah.pageNumber);
-                    if (mounted) setState(() => _saved = true);
-                  },
-                  child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(ayah.textUthmani, textAlign: TextAlign.justify, style: TextStyle(fontSize: _fontSize, height: 2.0)),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Text('﴿${ayah.ayahNumber}﴾', style: Theme.of(context).textTheme.labelLarge),
-                      const Spacer(),
-                      if (ayah.pageNumber != null || ayah.juzNumber != null)
-                        Text(
-                          [
-                            if (ayah.pageNumber != null) 'صفحة ${ayah.pageNumber}',
-                            if (ayah.juzNumber != null) 'جزء ${ayah.juzNumber}',
-                          ].join(' · '),
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      IconButton(tooltip: appText(context, 'حفظ موضع القراءة', 'Save reading position'), onPressed: () async {
-                        await repository.saveReadingPosition(verseKey: ayah.verseKey, pageNumber: ayah.pageNumber);
-                        if (mounted) setState(() => _saved = true);
-                      }, icon: const Icon(Icons.bookmark_add_outlined)),
-                      IconButton(tooltip: appText(context, 'إضافة علامة مرجعية', 'Add bookmark'), onPressed: () async {
-                        await repository.addBookmark(surahNumber: ayah.chapterNumber, ayahNumber: ayah.ayahNumber);
-                        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ العلامة المرجعية')));
-                      }, icon: const Icon(Icons.push_pin_outlined)),
-                      IconButton(tooltip: appText(context, 'التفسير', 'Tafsir'), onPressed: () => _showTafsir(context, repository, ayah.verseKey, widget.chapterNumber), icon: const Icon(Icons.menu_book_outlined)),
-                    ]),
-                  ]),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Row(
+              children: [
+                const Text('رقم الصفحة'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Slider(
+                    value: _currentPage.toDouble(),
+                    min: 1,
+                    max: 604,
+                    divisions: 603,
+                    label: '$_currentPage',
+                    onChanged: (value) => _pageController.jumpToPage(value.round() - 1),
                   ),
                 ),
-              ),
-            if (_saved) const Padding(padding: EdgeInsets.all(12), child: Text('تم حفظ موضع القراءة')),
-          ]);
-        },
+                SizedBox(width: 42, child: Text('$_currentPage / 604', textAlign: TextAlign.center)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: PageView.builder(
+              controller: _pageController,
+              reverse: true,
+              itemCount: 604,
+              onPageChanged: (index) async {
+                final page = index + 1;
+                setState(() => _currentPage = page);
+                final ayahs = await repository.getPageAyahs(page);
+                if (ayahs.isNotEmpty) {
+                  await repository.saveReadingPosition(verseKey: ayahs.first.verseKey, pageNumber: page);
+                }
+              },
+              itemBuilder: (context, index) {
+                final pageNumber = index + 1;
+                return FutureBuilder(
+                  future: repository.getPageAyahs(pageNumber),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError) {
+                      return const Center(child: Text('تعذر تحميل صفحة المصحف من التخزين المحلي.'));
+                    }
+                    final ayahs = snapshot.data ?? [];
+                    if (ayahs.isEmpty) {
+                      return const Center(child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('صفحات المصحف غير متاحة قبل اعتماد النص والبيانات الوصفية.'),
+                      ));
+                    }
+                    final first = ayahs.first;
+                    final last = ayahs.last;
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Text('سورة ${first.chapterNumber}', style: Theme.of(context).textTheme.labelMedium)),
+                                  Text('الجزء ${first.juzNumber ?? '—'}', style: Theme.of(context).textTheme.labelMedium),
+                                  Expanded(child: Text('سورة ${last.chapterNumber}', textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelMedium)),
+                                ],
+                              ),
+                            ),
+                            Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
+                            Expanded(
+                              child: ListView(
+                                padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+                                children: [
+                                  for (final ayah in ayahs)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 12),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                          Text(
+                                            ayah.textUthmani,
+                                            textAlign: TextAlign.justify,
+                                            textDirection: TextDirection.rtl,
+                                            style: TextStyle(fontSize: _fontSize, height: 2.0),
+                                          ),
+                                          Row(
+                                            children: [
+                                              Text('${ayah.chapterNumber}:${ayah.ayahNumber}', style: Theme.of(context).textTheme.labelSmall),
+                                              const Spacer(),
+                                              IconButton(
+                                                tooltip: 'حفظ موضع القراءة',
+                                                visualDensity: VisualDensity.compact,
+                                                onPressed: () async {
+                                                  await repository.saveReadingPosition(verseKey: ayah.verseKey, pageNumber: pageNumber);
+                                                  if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ موضع القراءة')));
+                                                },
+                                                icon: const Icon(Icons.bookmark_add_outlined),
+                                              ),
+                                              IconButton(
+                                                tooltip: 'إضافة علامة مرجعية',
+                                                visualDensity: VisualDensity.compact,
+                                                onPressed: () async {
+                                                  await repository.addBookmark(surahNumber: ayah.chapterNumber, ayahNumber: ayah.ayahNumber);
+                                                  if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ العلامة المرجعية')));
+                                                },
+                                                icon: const Icon(Icons.push_pin_outlined),
+                                              ),
+                                              IconButton(
+                                                tooltip: 'التفسير',
+                                                visualDensity: VisualDensity.compact,
+                                                onPressed: () => _showTafsir(context, repository, ayah.verseKey, ayah.chapterNumber),
+                                                icon: const Icon(Icons.menu_book_outlined),
+                                              ),
+                                            ],
+                                          ),
+                                          if (ayah != ayahs.last) Divider(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45)),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                              child: Text('$_currentPage', style: Theme.of(context).textTheme.labelMedium),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
