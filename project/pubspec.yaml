@@ -53,5 +53,10 @@ flutter:
   assets:
     - assets/svg/
     - assets/data/
+    - assets/data/Hafs_20/
     - assets/audio/
-  # Add licensed Amiri / KFGQPC font files here after verifying redistribution rights.
+  fonts:
+    - family: Hafs20
+      fonts:
+        - asset: assets/fonts/Hafs_20.ttf
+  # Hafs20 is bundled and checksum-verified; do not apply it to another text edition.
