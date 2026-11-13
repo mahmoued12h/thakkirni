@@ -43,7 +43,7 @@ class NightPrayerNotificationService {
   await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestExactAlarmsPermission();
   _initialized=true;
  }
- Future<bool> enabled() async=>(await SharedPreferences.getInstance()).getBool(_enabled)??true;
+ Future<bool> enabled() async=>(await SharedPreferences.getInstance()).getBool(_enabled)??false;
  Future<void> setEnabled(bool v) async=>(await SharedPreferences.getInstance()).setBool(_enabled,v);
  Future<NightPrayerReminder> reminderKind() async {
   final p=await SharedPreferences.getInstance();
@@ -143,4 +143,43 @@ if "NightPrayerCard" not in s:
  s=s.replace("import 'adhan_settings_card.dart';","import 'adhan_settings_card.dart';\nimport 'night_prayer_card.dart';",1)
  s=s.replace("          const AdhanSettingsCard(),","          const NightPrayerCard(),\n          const SizedBox(height: 12),\n          const AdhanSettingsCard(),",1)
  screen.write_text(s,encoding="utf-8")
-print("Night prayer card and reminder service installed")
+
+test = root / "test/features/prayers/night_prayer_window_test.dart"
+test.parent.mkdir(parents=True, exist_ok=True)
+test.write_text(r'''import 'package:flutter_test/flutter_test.dart';
+import 'package:thakkirni/features/prayers/data/night_prayer_service.dart';
+import 'package:thakkirni/features/prayers/domain/prayer_schedule.dart';
+
+void main() {
+  group('NightPrayerWindow', () {
+    test('calculates the last third from sunset to next Fajr', () {
+      final today = DateTime.now();
+      final sunset = DateTime(today.year, today.month, today.day, 18);
+      final isha = DateTime(today.year, today.month, today.day, 19, 30);
+      final fajr = DateTime(today.year, today.month, today.day + 1, 4, 30);
+      final nextSunset = DateTime(today.year, today.month, today.day + 1, 18);
+      final nextIsha = DateTime(today.year, today.month, today.day + 1, 19, 30);
+      PrayerSchedule schedule(DateTime f, DateTime m, DateTime i) => PrayerSchedule(
+        events: [
+          PrayerEvent(name: PrayerName.fajr, time: f, isPrayer: true),
+          PrayerEvent(name: PrayerName.maghrib, time: m, isPrayer: true),
+          PrayerEvent(name: PrayerName.isha, time: i, isPrayer: true),
+        ],
+        nextPrayer: PrayerEvent(name: PrayerName.fajr, time: f, isPrayer: true),
+        coordinatesLabel: 'test', latitude: 30, longitude: 31, calculatedAt: today,
+      );
+      final result = NightPrayerWindow.calculate(
+        today: schedule(DateTime(today.year, today.month, today.day, 4, 30), sunset, isha),
+        tomorrow: schedule(fajr, nextSunset, nextIsha),
+      );
+      expect(result, isNotNull);
+      expect(result!.maghrib, sunset);
+      expect(result.fajr, fajr);
+      expect(result.thirdLastStart, fajr.subtract(Duration(milliseconds: fajr.difference(sunset).inMilliseconds ~/ 3)));
+      expect(result.isha, isha);
+    });
+  });
+}
+''', encoding="utf-8")
+
+print("Night prayer card, reminder service and calculation test installed")
