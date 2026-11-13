@@ -42,7 +42,12 @@
     "scholarly_editorial_review": "required",
     "publisher_identity_and_source_url": "not_established_from_archive",
     "redistribution_license_for_fonts_and_csv": "not_verified",
-    "reference_edition_exact_match": "not_verified"
+    "reference_edition_exact_match": "not_verified",
+    "font_eula_inspected_in_ttf": "passed",
+    "font_eula_inspected_in_woff2": "passed",
+    "font_redistribution_permission": "embedded EULA grants free use, copy and distribution subject to restrictions",
+    "csv_redistribution_license": "not_verified",
+    "official_page_line_layout": "not_in_incoming_bundle"
   },
   "existing_app_content": {
     "source": "Tanzil Project",
@@ -51,5 +56,29 @@
     "review_required_before_app_activation": true,
     "instruction": "Do not replace or activate the existing Quran bundle with this incoming CSV until exact text comparison, license review, font rendering tests, and named editorial review are complete."
   },
-  "integration_decision": "Keep app publication gate closed. CSV schema and structural integrity are documented, but source identity, redistribution rights, exact verse-by-verse equivalence, font glyph coverage/rendering, and a reliable 604-page/page-line mapping remain unverified. Do not add these files to runtime assets or apply the font to the existing Tanzil text."
+  "integration_decision": "Hafs 20 source attribution documented and embedded EULA verified in both font files. Keep app publication gate closed until CSV redistribution basis, publisher-byte verification, exact verse comparison, page/line layout acquisition, rendering QA, and named editorial review are complete.",
+  "source_review": {
+    "quranenc_documentation": "https://quranenc.com/ar/home/api",
+    "official_kfgqpc_developer_portal": "https://qurancomplex.gov.sa/quran-dev/",
+    "quranenc_identifies_archive_as": "Uthmanic Hafs v20; TTF + WOFF2 + matching 6236-ayah CSV",
+    "source_attribution": "documented",
+    "exact_publisher_archive_checksum": "not_published_in_reviewed_docs",
+    "archive_byte_for_byte_match_to_fresh_publisher_download": "not_verified",
+    "csv_redistribution_terms": "not_explicitly_verified",
+    "font_license": "Embedded KFGQPC EULA inspected in both TTF and WOFF2; free use/copy/distribution permitted subject to restrictions",
+    "font_eula_file": "assets/data/HAFS_20_FONT_EULA.txt",
+    "font_eula_restrictions": [
+      "No sale",
+      "No modification or alteration",
+      "No translation",
+      "No reverse engineering/decompilation/disassembly",
+      "Provided as-is without warranty"
+    ],
+    "official_kfgqpc_page_layout_source": "https://qurancomplex.gov.sa/quran-dev/",
+    "page_layout_in_incoming_archive": false,
+    "official_madinah_page_usage_terms": "https://dm.qurancomplex.gov.sa/rights/",
+    "official_kfgqpc_separate_unicode_release_sha256": "227E6B1564D980F2BD09C2C35EBFB0330AC268C79A7C247CD1AB665BC635F245",
+    "incoming_ttf_sha256_differs_from_that_separate_release": true,
+    "note": "Do not use the separate KFGQPC portal checksum to validate this QuranEnc Hafs_20 archive."
+  }
 }
