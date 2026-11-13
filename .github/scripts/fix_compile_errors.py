@@ -11,9 +11,9 @@ def replace(path, old, new, expected=1):
     if count == 0:
         print(f"{path}: source no longer matches this legacy patch; skipping for archive compatibility.")
         return
-    if count != expected:
-        raise SystemExit(f"{path}: expected {expected} occurrence(s), found {count}: {old!r}")
-    p.write_text(s.replace(old, new, 1), encoding="utf-8")
+    if count > expected:
+        raise SystemExit(f"{path}: expected at most {expected} occurrence(s), found {count}: {old!r}")
+    p.write_text(s.replace(old, new), encoding="utf-8")
 
 replace("lib/features/tasbih/presentation/tasbih_controller.dart",
         "  const TasbihState({this.phrase = defaultDhikrPhrases.first, this.count = 0, this.milestone = 0});",
