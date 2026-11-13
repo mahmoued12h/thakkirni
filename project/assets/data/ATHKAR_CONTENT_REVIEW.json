@@ -90,6 +90,19 @@
       }
     ],
     "publication_decision": "not_approved_for_public_release",
-    "reason": "The repository does not contain the complete Arabic text payload for these seed entries to compare, a named qualified reviewer, a specified printed/digital Arabic edition, or signed editorial approval. Do not promote statuses to approved based only on online reference existence."
+    "reason": "The project owner selected official Al-Azhar Egyptian sources as the preferred institutional reference. Existing entries still lack exact item-specific Al-Azhar citations and qualified editorial sign-off; keep all entries pending and do not publish.",
+    "policy_decision_date": "2026-11-14"
+  },
+  "source_policy": {
+    "institutional_priority": "Al-Azhar Al-Sharif official Egyptian publications",
+    "preferred_institutions": [
+      "مجمع البحوث الإسلامية",
+      "مركز الأزهر العالمي للفتوى الإلكترونية"
+    ],
+    "policy_document": "docs/RELIGIOUS_SOURCES_POLICY.md#7-project-owner-decision--egypt-first-source-hierarchy-2026-11-14",
+    "al_azhar_reference_required_for_institutional_attribution": true,
+    "primary_hadith_collection_reference_still_required": true,
+    "missing_exact_al_azhar_reference_action": "keep_pending_editorial_review",
+    "note": "No Al-Azhar citation is assigned to an entry unless an exact, relevant official publication has been located and checked."
   }
 }
