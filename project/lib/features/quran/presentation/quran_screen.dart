@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/app_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/parser.dart' show parseFragment;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/quran_repository.dart';
 import '../domain/quran_tafsir_resource.dart';
@@ -111,6 +112,19 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 )).toList()),
           loading: () => const LinearProgressIndicator(),
           error: (_, __) => const Text('تعذر تحميل العلامات المرجعية.'),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('مصدر نص القرآن'),
+            subtitle: const Text('مشروع تنزيل · النص العثماني الإصدار 1.1 · رخصة CC BY 3.0'),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => launchUrl(
+              Uri.parse('https://tanzil.net'),
+              mode: LaunchMode.externalApplication,
+            ),
+          ),
         ),
       ],
     );
