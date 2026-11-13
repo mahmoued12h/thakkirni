@@ -65,3 +65,23 @@ The project owner selected Tanzil for the verbatim digital Qur'an text and offic
 - **No blanket endorsement:** this is the project's source-selection policy, not an endorsement, partnership, certification, or approval by Al-Azhar or any other institution.
 
 Every content record should distinguish `primary_text_source`, `al_azhar_reference` (nullable unless an exact relevant publication is located), `edition`, `source_url`, `retrieved_at`, `reviewer`, `reviewed_at`, and `review_status`. Existing pending records remain pending until exact text comparison and qualified editorial sign-off are documented.
+
+
+## 8. Project owner decision — King Fahd Complex primary Qur'an source (2026-11-14)
+
+The project owner has selected the King Fahd Glorious Qur'an Printing Complex (مجمع الملك فهد لطباعة المصحف الشريف) as the primary institutional source for the application's Qur'an text, specifically the Hafs 'an Asim narration.
+
+Official developer platform: https://qurancomplex.gov.sa/quran-dev/
+
+Official platform documentation identifies developer-ready Qur'an data formats including XML, JSON, SQL, CSV, Excel, HTML5 and TXT. The platform describes the data as Uthmanic-script text aligned with the Madinah Mushaf. The Hafs Unicode Uthmanic data package exposes verse-level text and metadata including surah number/name, ayah number, page, juz, line positions, and Uthmanic Unicode text. The platform also distinguishes the smart-device verse-text font/package from full-page Madinah Mushaf page artwork; do not claim that verse-level data reproduces complete printed page layout.
+
+Migration and release rules:
+- Treat the existing Tanzil Uthmani v1.1 files as legacy comparison material only. Do not delete them until the replacement has been downloaded, validated, and integrated.
+- Do not silently relabel Tanzil content as King Fahd content, and do not change the Tanzil manifest's publisher, edition, checksums, or review flags.
+- Acquire the official Hafs developer package directly from the King Fahd platform. Preserve the original archive and README/license notices unchanged; record the exact package name, version/update date, download URL, retrieval time, and all publisher-provided hashes.
+- Parse the official package using its documented schema. Verify all 114 surahs, all 6,236 ayahs, each surah's exact verse count and sequence, unique verse keys, non-empty Uthmanic text, and the complete page/juz/line metadata where supplied.
+- Verify publisher-provided file hashes before parsing. Generate a separate local SHA-256 inventory for every retained asset. A locally generated hash is an integrity fingerprint, not a publisher attestation.
+- Compare every ayah text byte-for-byte/code-point-for-code-point against the acquired official package after parsing, and record differences against the legacy Tanzil copy without using Tanzil as the authority.
+- Run automated tests and inspect representative rendered pages/ayahs on Android, including diacritics, Quranic marks, fonts, line breaks, and offline behavior.
+- Do not set `editor_reviewed`, `reviewer`, or `verificationStatus=verified` merely because the download hash and structural tests pass. Those fields require a documented qualified editorial review of the exact package and its rendered output.
+- Until the official package is acquired and the complete validation suite passes, keep the Quran unavailable for public reading and report the migration as pending. No Al-Azhar endorsement or partnership is implied by selecting the King Fahd Complex as the source.
