@@ -30,10 +30,10 @@ def normalize_hunk_counts(patch_text: str) -> str:
     lines = patch_text.splitlines(keepends=True)
     output = []
     i = 0
-    hunk_re = re.compile(r"^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@(.*)$")
+    hunk_re = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
     while i < len(lines):
         line = lines[i]
-        match = hunk_re.match(line.rstrip("\\n"))
+        match = hunk_re.match(line.rstrip("\n"))
         if not match:
             output.append(line)
             i += 1
@@ -46,17 +46,16 @@ def normalize_hunk_counts(patch_text: str) -> str:
                 old_count += 1
             if item.startswith((" ", "+")):
                 new_count += 1
-            if item.startswith("\\\\ No newline"):
+            if item.startswith("\\ No newline"):
                 pass
             elif not item.startswith((" ", "+", "-")):
                 raise SystemExit(f"Unexpected unified-diff line: {item!r}")
             j += 1
         old_start, _, new_start, _, suffix = match.groups()
-        output.append(f"@@ -{old_start},{old_count} +{new_start},{new_count} @@{suffix}\\n")
+        output.append(f"@@ -{old_start},{old_count} +{new_start},{new_count} @@{suffix}\n")
         output.extend(lines[i + 1:j])
         i = j
     return "".join(output)
-
 def apply_patch(patch_text: str) -> None:
     patch_text = normalize_hunk_counts(patch_text)
     subprocess.run(
