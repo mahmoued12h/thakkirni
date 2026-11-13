@@ -20,7 +20,15 @@
       "last_id": 6236,
       "sequential_ids": true,
       "empty_ayah_texts": 0,
-      "duplicate_surah_ayah_keys": 0
+      "duplicate_surah_ayah_keys": 0,
+      "columns": [
+        "id",
+        "sura",
+        "aya",
+        "uthmani"
+      ],
+      "encoding": "UTF-8 with optional BOM",
+      "sample_text_shape": "Uthmani text with Quranic diacritics and small-letter marks; preserve code points exactly"
     }
   },
   "checks": {
@@ -31,7 +39,10 @@
     "font_to_text_glyph_compatibility": "not_verified",
     "page_and_line_mapping_604_pages": "not_in_bundle",
     "visual_page_comparison": "not_performed",
-    "scholarly_editorial_review": "required"
+    "scholarly_editorial_review": "required",
+    "publisher_identity_and_source_url": "not_established_from_archive",
+    "redistribution_license_for_fonts_and_csv": "not_verified",
+    "reference_edition_exact_match": "not_verified"
   },
   "existing_app_content": {
     "source": "Tanzil Project",
@@ -40,5 +51,5 @@
     "review_required_before_app_activation": true,
     "instruction": "Do not replace or activate the existing Quran bundle with this incoming CSV until exact text comparison, license review, font rendering tests, and named editorial review are complete."
   },
-  "integration_decision": "Keep the current app publication gate closed. The incoming bundle does not include page images or a 604-page/page-line mapping and cannot by itself provide the Madinah Mushaf page layout."
+  "integration_decision": "Keep app publication gate closed. CSV schema and structural integrity are documented, but source identity, redistribution rights, exact verse-by-verse equivalence, font glyph coverage/rendering, and a reliable 604-page/page-line mapping remain unverified. Do not add these files to runtime assets or apply the font to the existing Tanzil text."
 }
