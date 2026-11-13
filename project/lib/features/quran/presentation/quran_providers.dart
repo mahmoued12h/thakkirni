@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
-import '../data/quran_audio_service.dart';
 import '../data/quran_content_gateway.dart';
 import '../data/quran_content_sync_service.dart';
 import '../data/quran_repository.dart';
@@ -39,16 +38,6 @@ final quranContentSyncServiceProvider = Provider.autoDispose<QuranContentSyncSer
     database: ref.watch(appDatabaseProvider),
     gateway: gateway,
   );
-});
-
-final quranAudioServiceProvider = Provider.autoDispose<QuranAudioService>((ref) {
-  final gateway = ref.watch(quranContentGatewayProvider);
-  final service = QuranAudioService(
-    database: ref.watch(appDatabaseProvider),
-    gateway: gateway,
-  );
-  ref.onDispose(() => service.dispose());
-  return service;
 });
 
 final quranTafsirServiceProvider = Provider.autoDispose<QuranTafsirService?>((ref) {
