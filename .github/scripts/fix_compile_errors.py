@@ -121,7 +121,10 @@ combined_init = """  @override
 """
 if source.count(service_init) == 1 and source.count(position_init) == 1:
     source = source.replace(service_init + position_init, combined_init, 1)
-elif source.count("void initState()") == 1 and "_recordQuranSession();" in source and "if (service != null)" in source:
+elif (source.count("void initState()") == 1
+      and "getAyahByVerseKey(widget.initialVerseKey)" in source
+      and "service.syncSelectedIfDue()" in source
+      and "if (service != null)" in source):
     print("Quran reader lifecycle already merged; preserving it.")
 else:
     raise SystemExit("Unexpected Quran reader lifecycle structure; refusing unsafe merge")
