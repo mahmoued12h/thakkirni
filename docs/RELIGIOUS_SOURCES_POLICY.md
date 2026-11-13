@@ -52,3 +52,16 @@ Only explicitly reviewed and approved items may be published. Pending, draft, in
 - Egyptian Ministry of Awqaf, “Takhrij of Hadith: its origin and importance”: https://awkafonline.gov.eg/content-sections/112/6623/
 
 This document records source-selection and review rules; it is not a claim that any institution has certified Thakkirni.
+
+
+## 7. Project owner decision — Egypt-first source hierarchy (2026-11-14)
+
+The project owner selected Tanzil for the verbatim digital Qur'an text and official Egyptian Al-Azhar sources as the preferred institutional reference for religious editorial material.
+
+- **Qur'an digital text:** retain the exact Tanzil Uthmani source file and its license/notice, byte-level and canonical checksums, and corpus validation. Tanzil is a digital text source only; it must never be described as an Al-Azhar certification. Before public activation, compare the complete text and selected riwayah/edition against a Mushaf reviewed or issued through Al-Azhar's Islamic Research Academy (مجمع البحوث الإسلامية), where an authoritative matching master is available. Record the exact reviewed edition and evidence.
+- **Adhkar and du'a:** prioritize directly relevant official publications from Al-Azhar Al-Sharif, especially the Islamic Research Academy (مجمع البحوث الإسلامية) and Al-Azhar Global Fatwa Center (مركز الأزهر العالمي للفتوى الإلكترونية). Store the exact official page/publication URL, title, publication or retrieval date, and exact wording supported by it. A general Al-Azhar page is not evidence for a particular dhikr.
+- **Hadith text and attribution:** retain the named primary hadith collection and its edition/numbering as the textual reference. Use Al-Azhar institutional material for corroboration and editorial guidance when it addresses the exact narration. Do not claim Al-Azhar supplied a hadith wording, narrator, or grading unless the cited Al-Azhar source explicitly does so. If no exact Al-Azhar source is found, keep the item pending rather than inventing an institutional citation.
+- **Other Egyptian official references:** Egyptian Dar al-Ifta and the Ministry of Awqaf may be recorded as supplementary official sources when directly relevant, but they do not replace the owner's selected Al-Azhar-first preference.
+- **No blanket endorsement:** this is the project's source-selection policy, not an endorsement, partnership, certification, or approval by Al-Azhar or any other institution.
+
+Every content record should distinguish `primary_text_source`, `al_azhar_reference` (nullable unless an exact relevant publication is located), `edition`, `source_url`, `retrieved_at`, `reviewer`, `reviewed_at`, and `review_status`. Existing pending records remain pending until exact text comparison and qualified editorial sign-off are documented.
