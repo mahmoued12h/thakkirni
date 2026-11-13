@@ -25,7 +25,40 @@ def sections(patch_path: str, selected: set[str]) -> str:
         raise SystemExit(f"{patch_path}: no selected patch sections")
     return "".join(chosen)
 
+def normalize_hunk_counts(patch_text: str) -> str:
+    """Recalculate unified-diff hunk lengths; source patches may have stale counts."""
+    lines = patch_text.splitlines(keepends=True)
+    output = []
+    i = 0
+    hunk_re = re.compile(r"^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@(.*)$")
+    while i < len(lines):
+        line = lines[i]
+        match = hunk_re.match(line.rstrip("\\n"))
+        if not match:
+            output.append(line)
+            i += 1
+            continue
+        j = i + 1
+        old_count = new_count = 0
+        while j < len(lines) and not lines[j].startswith(("@@ ", "diff --git ")):
+            item = lines[j]
+            if item.startswith((" ", "-")):
+                old_count += 1
+            if item.startswith((" ", "+")):
+                new_count += 1
+            if item.startswith("\\\\ No newline"):
+                pass
+            elif not item.startswith((" ", "+", "-")):
+                raise SystemExit(f"Unexpected unified-diff line: {item!r}")
+            j += 1
+        old_start, _, new_start, _, suffix = match.groups()
+        output.append(f"@@ -{old_start},{old_count} +{new_start},{new_count} @@{suffix}\\n")
+        output.extend(lines[i + 1:j])
+        i = j
+    return "".join(output)
+
 def apply_patch(patch_text: str) -> None:
+    patch_text = normalize_hunk_counts(patch_text)
     subprocess.run(
         ["git", "apply", "--whitespace=nowarn", "-"],
         cwd=ROOT,
