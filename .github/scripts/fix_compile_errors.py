@@ -83,6 +83,7 @@ if source.count(duplicate) == 1:
   void dispose() {
     _pageController.dispose();"""
     replacement = """      }
+      await _recordQuranSession();
       final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);
       if (!mounted || ayah?.pageNumber == null) return;
       final page = ayah!.pageNumber!;

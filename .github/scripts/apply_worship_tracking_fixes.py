@@ -146,7 +146,7 @@ if "_recordQuranSession" not in s:
 '''
  s=s.replace("  Future<void> _showTafsir(",methods+"\n  Future<void> _showTafsir(",1)
  needle="final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);"
- s=s.replace(needle,"await _recordQuranSession();\n      "+needle,1)
+ # Session logging is attached after duplicate initState blocks are merged.
  s=s.replace("setState(() => _currentPage = page);\n                final ayahs = await repository.getPageAyahs(page);","setState(() => _currentPage = page);\n                await _recordQuranPage();\n                final ayahs = await repository.getPageAyahs(page);",1)
  quran.write_text(s)
 print("Worship tracking fixes applied")

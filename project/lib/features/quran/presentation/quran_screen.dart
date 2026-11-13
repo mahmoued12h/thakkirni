@@ -245,7 +245,6 @@ class QuranReaderScreen extends ConsumerStatefulWidget {
 
 class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   double _fontSize = 27;
-  bool _saved = false;
   int _currentPage = 1;
   final PageController _pageController = PageController();
 
