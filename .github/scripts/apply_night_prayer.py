@@ -51,9 +51,9 @@ class NightPrayerNotificationService {
  }
  Future<void> setReminderKind(NightPrayerReminder v) async=>(await SharedPreferences.getInstance()).setString(_kind,v.name);
  Future<int> beforeFajrMinutes() async=>(await SharedPreferences.getInstance()).getInt(_before)??30;
- Future<void> setBeforeFajrMinutes(int v) async=>(await SharedPreferences.getInstance()).setInt(_before,v.clamp(5,180));
+ Future<void> setBeforeFajrMinutes(int v) async=>(await SharedPreferences.getInstance()).setInt(_before,v.clamp(5,180).toInt());
  Future<int> qiyamTarget() async=>(await SharedPreferences.getInstance()).getInt(_target)??8;
- Future<void> setQiyamTarget(int v) async=>(await SharedPreferences.getInstance()).setInt(_target,v.clamp(2,40));
+ Future<void> setQiyamTarget(int v) async=>(await SharedPreferences.getInstance()).setInt(_target,v.clamp(2,40).toInt());
  Future<int> witrChoice() async=>(await SharedPreferences.getInstance()).getInt(_witr)??1;
  Future<void> setWitrChoice(int v) async=>(await SharedPreferences.getInstance()).setInt(_witr,v);
  Future<void> cancel() async {await initialize();for(var i=0;i<_days;i++){await _plugin.cancel(_id+i);}}
