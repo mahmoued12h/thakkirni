@@ -94,6 +94,8 @@ jobs:
         working-directory: project
         run: |
           flutter create --platforms=android .
+          # flutter create may scaffold a sample test that does not match this app.
+          rm -f test/widget_test.dart
 
       - name: Enable Android core library desugaring
         working-directory: project
