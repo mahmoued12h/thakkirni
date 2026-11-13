@@ -108,5 +108,29 @@ elif "'Your name'" in s or '"Your name"' in s:
     print("Profile name setting is already present; skipping.")
 else:
     raise SystemExit(f"settings insertion anchor expected once or already patched, found {s.count(anchor)}")
+# Normalize duplicate imports and declarations left by earlier non-idempotent runs.
+lines = s.splitlines(keepends=True)
+seen_imports = set()
+normalized = []
+for line in lines:
+    stripped = line.strip()
+    if stripped.startswith("import ") and stripped.endswith(";"):
+        if stripped in seen_imports:
+            continue
+        seen_imports.add(stripped)
+    normalized.append(line)
+s = "".join(normalized)
+
+profile_declaration = "    final profileName = ref.watch(profileNameProvider);"
+while s.count(profile_declaration) > 1:
+    pos = s.find(profile_declaration, s.find(profile_declaration) + len(profile_declaration))
+    s = s[:pos] + s[pos + len(profile_declaration):]
+
+# The settings card may have been inserted more than once by prior CI runs.
+while s.count(insert) > 1:
+    first = s.find(insert)
+    second = s.find(insert, first + len(insert))
+    s = s[:second] + s[second + len(insert):]
+
 settings.write_text(s, encoding="utf-8")
-print("Added locally persisted user profile name, editable from Settings, and personalized home greeting.")
+print("Added locally persisted user profile name, editable from Settings, and personalized home greeting; duplicate imports/declarations/cards normalized.")
