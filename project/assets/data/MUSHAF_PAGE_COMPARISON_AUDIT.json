@@ -147,5 +147,50 @@
   "app_rendering_review": {
     "current_reader": "PageView items are rendered from a ListView of whole ayah Text widgets with adjustable font size and line height. The page view does not consume page-specific line_start/line_end, fixed 15-line positions, or scanned page artwork.",
     "conclusion": "Current implementation is a paginated verse text reader, not a page-faithful 604-page Madinah Mushaf facsimile."
+  },
+  "competitor_review": {
+    "methodology": "Reviewed official Google Play listings and public feature descriptions; app UI screenshots and APK contents were not downloaded or reverse engineered. Comparison is about page-rendering model and advertised capabilities, not pixel-by-pixel inspection of competitor screens.",
+    "apps": [
+      {
+        "name": "Quran for Android - Quran.com",
+        "package_id": "com.quran.labs.androidquran",
+        "google_play": "https://play.google.com/store/apps/details?id=com.quran.labs.androidquran",
+        "downloads": "50M+",
+        "rating": "4.7",
+        "reviews": "617K",
+        "page_display": "High-resolution Madani-compliant page images",
+        "evidence": "Google Play listing states crystal-clear Madani-compliant images.",
+        "comparison": "Page image rendering provides stronger visual fidelity than our current flowing ayah widgets."
+      },
+      {
+        "name": "Quran Majeed",
+        "package_id": "com.pakdata.QuranMajeed",
+        "google_play": "https://play.google.com/store/apps/details?id=com.pakdata.QuranMajeed",
+        "downloads": "10M+",
+        "rating": "4.7",
+        "reviews": "1.12M",
+        "page_display": "High-resolution Arabic Quran display; multiple Uthmanic/Mushaf/Indo-Pak scripts and zoom",
+        "evidence": "Google Play listing describes high-resolution complete Quran and script options; does not explicitly certify a Madinah page-image facsimile.",
+        "comparison": "Strong reading and customization features; exact page-facsimile equivalence is not established from listing alone."
+      },
+      {
+        "name": "Ayah",
+        "package_id": "com.ayah",
+        "google_play": "https://play.google.com/store/apps/details?id=com.ayah",
+        "downloads": "10M+ (public store-comparison source)",
+        "rating": "4.6 (public store-comparison source)",
+        "reviews": "148K (public store-comparison source)",
+        "page_display": "Page-faithful 604-page mode not established from reviewed Google Play evidence",
+        "evidence": "Google Play listing and store-comparison data were consulted; no verified page-image/page-line implementation details obtained.",
+        "comparison": "Do not claim its page rendering is equivalent without direct screenshot/device verification."
+      }
+    ],
+    "limitations": [
+      "The competitor listings are not visual inspections of every page.",
+      "No page-by-page screenshot comparison of the three competitor apps was performed.",
+      "Only our own page-start metadata was compared programmatically to the KFGQPC v18 candidate.",
+      "The KFGQPC v18 mapping is from a community-maintained mirror and differs from Tanzil metadata on 25 page starts; no mapping was silently substituted."
+    ],
+    "recommendation": "For a page-perfect Madinah Mushaf, use verified official KFGQPC page images/PDF/page assets with exact edition/version and page rights, as Quran for Android explicitly advertises Madani-compliant page images. Do not attempt to imitate page artwork by rendering full ayahs in a ListView."
   }
 }
