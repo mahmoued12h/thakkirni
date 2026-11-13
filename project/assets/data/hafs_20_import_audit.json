@@ -47,7 +47,8 @@
     "font_eula_inspected_in_woff2": "passed",
     "font_redistribution_permission": "embedded EULA grants free use, copy and distribution subject to restrictions",
     "csv_redistribution_license": "not_verified",
-    "official_page_line_layout": "not_in_incoming_bundle"
+    "official_page_line_layout": "not_in_incoming_bundle",
+    "page_layout_source": "Tanzil metadata distributed alongside current Tanzil Uthmani v1.1 text selected as matching source; 604 page boundaries, 114 surahs and 30 juz structurally validated"
   },
   "existing_app_content": {
     "source": "Tanzil Project",
@@ -56,7 +57,7 @@
     "review_required_before_app_activation": true,
     "instruction": "Do not replace or activate the existing Quran bundle with this incoming CSV until exact text comparison, license review, font rendering tests, and named editorial review are complete."
   },
-  "integration_decision": "A complete 604-page/15-line verse mapping candidate has been added and structurally validated, with its community-mirror provenance disclosed. It is not yet authenticated directly against the publisher, compared verse-by-verse with incoming Hafs v20 text, or visually reviewed. Keep Quran publication gate closed pending those checks and named editorial approval.",
+  "integration_decision": "Keep Tanzil Uthmani v1.1 text and its matching Tanzil metadata together as the current source of truth for verse text and page boundaries. Do not use the KFGQPC v18 community mirror as the app's page map. The incoming QuranEnc Hafs v20 package remains unactivated pending exact publisher provenance, CSV redistribution terms, complete text comparison, paired-font rendering checks, and named editorial approval.",
   "source_review": {
     "quranenc_documentation": "https://quranenc.com/ar/home/api",
     "official_kfgqpc_developer_portal": "https://qurancomplex.gov.sa/quran-dev/",
@@ -97,6 +98,7 @@
     "direct_publisher_download": "not_performed",
     "exact_text_comparison_with_incoming_hafs20_csv": "not_completed",
     "visual_page_comparison": "not_performed",
-    "activation": "review_candidate_only"
+    "activation": "not_adopted",
+    "reason": "The external Hafs v18 mapping came from a community-maintained mirror, is not directly authenticated with the publisher, and is not proven compatible with the app's Tanzil Uthmani v1.1 text."
   }
 }
