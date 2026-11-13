@@ -149,49 +149,67 @@
     "conclusion": "Current implementation is a paginated verse text reader, not a page-faithful 604-page Madinah Mushaf facsimile."
   },
   "competitor_review": {
-    "methodology": "Reviewed official Google Play listings and public feature descriptions; app UI screenshots and APK contents were not downloaded or reverse engineered. Comparison is about page-rendering model and advertised capabilities, not pixel-by-pixel inspection of competitor screens. Ratings/download figures are volatile snapshots and not used to select Quran text or page-boundary authority. App listings cannot establish the accuracy of religious text.",
+    "methodology": "Reviewed official Google Play listings on 2026-11-14. Store download/review counts are volatile popularity signals, not evidence of Quran text accuracy or page-layout authority. This was not a pixel-by-pixel audit of all 604 competitor pages.",
     "apps": [
       {
-        "name": "Quran for Android - Quran.com",
+        "name": "Quran for Android",
         "package_id": "com.quran.labs.androidquran",
         "google_play": "https://play.google.com/store/apps/details?id=com.quran.labs.androidquran",
+        "publisher": "Quran.com / Quran Foundation",
         "downloads": "50M+",
         "rating": "4.7",
         "reviews": "617K",
-        "page_display": "High-resolution Madani-compliant page images",
-        "evidence": "Google Play listing states crystal-clear Madani-compliant images.",
-        "comparison": "Page image rendering provides stronger visual fidelity than our current flowing ayah widgets."
+        "advertised_reader_features": [
+          "Crystal-clear Madani-compliant page images",
+          "Ayah bookmarking and tagging",
+          "More than 15 recitations with highlighting",
+          "Search",
+          "Translations and tafsir"
+        ],
+        "page_fidelity_evidence": "The Play listing explicitly advertises Madani-compliant page images.",
+        "open_source": "Google Play Arabic listing describes the app as open source."
       },
       {
         "name": "Quran Majeed",
         "package_id": "com.pakdata.QuranMajeed",
         "google_play": "https://play.google.com/store/apps/details?id=com.pakdata.QuranMajeed",
+        "publisher": "Pakdata",
         "downloads": "10M+",
         "rating": "4.7",
         "reviews": "1.12M",
-        "page_display": "High-resolution Arabic Quran display; multiple Uthmanic/Mushaf/Indo-Pak scripts and zoom",
-        "evidence": "Google Play listing describes high-resolution complete Quran and script options; does not explicitly certify a Madinah page-image facsimile.",
-        "comparison": "Strong reading and customization features; exact page-facsimile equivalence is not established from listing alone."
+        "advertised_reader_features": [
+          "Offline Quran",
+          "Uthmanic, Mushaf and Indo-Pak scripts",
+          "High-resolution Arabic display",
+          "Translations and recitations",
+          "Tafsir"
+        ],
+        "page_fidelity_evidence": "The Play listing advertises high-resolution text and multiple scripts; it does not explicitly establish a page-image facsimile of the Madinah Mushaf."
       },
       {
-        "name": "Ayah",
+        "name": "Ayah: Quran App",
         "package_id": "com.ayah",
         "google_play": "https://play.google.com/store/apps/details?id=com.ayah",
+        "publisher": "Ayah App",
         "downloads": "10M+",
         "rating": "4.6",
         "reviews": "148K",
-        "page_display": "Clear Uthmani text, page-number navigation; a 604-page page-image facsimile is not explicitly established by the listing",
-        "evidence": "Google Play listing advertises original Uthmani text, page jump, search, recitation, and khatmah tracking; no explicit 604-page Madinah page-image claim.",
-        "comparison": "Do not claim its page rendering is equivalent without direct screenshot/device verification."
+        "advertised_reader_features": [
+          "Original Uthmani font",
+          "Search and page-number jump",
+          "Gapless recitation and repetitions",
+          "Khatmah tracking",
+          "Favorites and notes"
+        ],
+        "page_fidelity_evidence": "The Play listing describes Uthmani text and page-number navigation, but does not explicitly establish a 604-page page-image facsimile."
       }
     ],
     "limitations": [
-      "The competitor listings are not visual inspections of every page.",
-      "No page-by-page screenshot comparison of the three competitor apps was performed.",
-      "Only our own page-start metadata was compared programmatically to the KFGQPC v18 candidate.",
-      "The KFGQPC v18 mapping is from a community-maintained mirror and differs from Tanzil metadata on 25 page starts; no mapping was silently substituted."
+      "Google Play descriptions are publisher-supplied feature claims, not independent certification of Quran text correctness.",
+      "No competitor APKs were reverse engineered and no 604-page screenshot comparison was performed.",
+      "Only the current app's metadata and code were directly inspected in this task."
     ],
-    "recommendation": "Do not choose Quran text or page boundaries based on competitor popularity. Keep the app's matching Tanzil text+metadata as source of truth. If a page-faithful KFGQPC Madinah facsimile is later required, obtain the exact edition's page assets and written reuse terms directly from KFGQPC, or integrate Quran Foundation's explicitly selected Mushaf API with its authentication, caching and terms handled correctly."
+    "recommendation": "Keep the matching Tanzil Uthmani v1.1 text+metadata together as the current offline source. For an exact King Fahd Madinah page layout, the Quran Foundation Pages Lookup API explicitly identifies KFGQPC Hafs as Mushaf ID 5 and provides word-level page_number and line_number; its API requires x-auth-token and x-client-id, so integrate it only after configuring credentials securely and caching/verifying the complete mapping. Do not use the unauthenticated community mirror as a production source."
   },
   "adopted_source_decision": {
     "text": "Tanzil Uthmani Version 1.1",
