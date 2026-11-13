@@ -16,7 +16,6 @@ class NightPrayerWindow {
  const NightPrayerWindow({required this.isha,required this.maghrib,required this.fajr,required this.thirdLastStart});
  final DateTime isha,maghrib,fajr,thirdLastStart;
  static NightPrayerWindow? calculate({required PrayerSchedule today,required PrayerSchedule tomorrow}) {
-  final now=DateTime.now();
   final maghrib=today.events.firstWhere((e)=>e.name==PrayerName.maghrib).time;
   final isha=today.events.firstWhere((e)=>e.name==PrayerName.isha).time;
   final tomorrowFajr=tomorrow.events.firstWhere((e)=>e.name==PrayerName.fajr).time;
@@ -31,6 +30,7 @@ class NightPrayerWindow {
 class NightPrayerNotificationService {
  static const _enabled='night_prayer_reminder_enabled',_kind='night_prayer_reminder_kind',_before='night_prayer_before_fajr_minutes',_target='night_prayer_qiyam_target',_witr='night_prayer_witr_choice';
  static const int _id=43101;
+ static const int _days=3;
  final FlutterLocalNotificationsPlugin _plugin=FlutterLocalNotificationsPlugin();
  bool _initialized=false;
  Future<void> initialize() async {
@@ -56,23 +56,31 @@ class NightPrayerNotificationService {
  Future<void> setQiyamTarget(int v) async=>(await SharedPreferences.getInstance()).setInt(_target,v.clamp(2,40));
  Future<int> witrChoice() async=>(await SharedPreferences.getInstance()).getInt(_witr)??1;
  Future<void> setWitrChoice(int v) async=>(await SharedPreferences.getInstance()).setInt(_witr,v);
- Future<void> cancel() async {await initialize();await _plugin.cancel(_id);}
- Future<void> reschedule({required PrayerSchedule today,required PrayerSchedule tomorrow}) async {
-  await initialize();await _plugin.cancel(_id);
+ Future<void> cancel() async {await initialize();for(var i=0;i<_days;i++){await _plugin.cancel(_id+i);}}
+ Future<void> rescheduleUpcoming({required DeviceCoordinates coordinates,required Madhab madhab,required PrayerCalculationService calculationService}) async {
+  await initialize();await cancel();
   if(!await enabled())return;
-  final window=NightPrayerWindow.calculate(today:today,tomorrow:tomorrow);
-  if(window==null)return;
   final kind=await reminderKind();
   if(kind==NightPrayerReminder.off)return;
-  final DateTime at=switch(kind){
-   NightPrayerReminder.thirdLast=>window.thirdLastStart,
-   NightPrayerReminder.ishaStart=>window.isha,
-   NightPrayerReminder.beforeFajr=>window.fajr.subtract(Duration(minutes:await beforeFajrMinutes())),
-   NightPrayerReminder.off=>window.thirdLastStart,
-  };
-  if(!at.isAfter(DateTime.now()))return;
+  final before=await beforeFajrMinutes();
   const details=NotificationDetails(android:AndroidNotificationDetails('thakkirni_night_prayer','قيام الليل والوتر',channelDescription:'تذكير اختياري وهادئ بقيام الليل',importance:Importance.defaultImportance,priority:Priority.defaultPriority),iOS:DarwinNotificationDetails());
-  await _plugin.zonedSchedule(_id,'موعد هادئ لقيام الليل','إن رغبت، هذا وقت مناسب للقيام والوتر.',tz.TZDateTime.from(at,tz.local),details,androidScheduleMode:AndroidScheduleMode.exactAllowWhileIdle,payload:'night_prayer',uiLocalNotificationDateInterpretation:UILocalNotificationDateInterpretation.absoluteTime);
+  final now=DateTime.now();
+  for(var offset=0;offset<_days;offset++){
+   final date=DateTime(now.year,now.month,now.day+offset);
+   final next=DateTime(date.year,date.month,date.day+1);
+   final today=calculationService.calculate(coordinates:coordinates,date:date,madhab:madhab);
+   final tomorrow=calculationService.calculate(coordinates:coordinates,date:next,madhab:madhab);
+   final window=NightPrayerWindow.calculate(today:today,tomorrow:tomorrow);
+   if(window==null)continue;
+   final DateTime at=switch(kind){
+    NightPrayerReminder.thirdLast=>window.thirdLastStart,
+    NightPrayerReminder.ishaStart=>window.isha,
+    NightPrayerReminder.beforeFajr=>window.fajr.subtract(Duration(minutes:before)),
+    NightPrayerReminder.off=>window.thirdLastStart,
+   };
+   if(!at.isAfter(now))continue;
+   await _plugin.zonedSchedule(_id+offset,'موعد هادئ لقيام الليل','إن رغبت، هذا وقت مناسب للقيام والوتر.',tz.TZDateTime.from(at,tz.local),details,androidScheduleMode:AndroidScheduleMode.exactAllowWhileIdle,payload:'night_prayer',uiLocalNotificationDateInterpretation:UILocalNotificationDateInterpretation.absoluteTime);
+  }
  }
 }
 '''
@@ -102,7 +110,7 @@ class _NightPrayerCardState extends ConsumerState<NightPrayerCard>{
   try{
    final today=await ref.read(prayerScheduleProvider.future);
    final tomorrow=ref.read(prayerCalculationServiceProvider).calculate(coordinates:DeviceCoordinates(latitude:today.latitude,longitude:today.longitude),date:DateTime(DateTime.now().year,DateTime.now().month,DateTime.now().day+1),madhab:ref.read(madhabProvider));
-   await ref.read(nightPrayerServiceProvider).reschedule(today:today,tomorrow:tomorrow);
+   await ref.read(nightPrayerServiceProvider).rescheduleUpcoming(coordinates:DeviceCoordinates(latitude:today.latitude,longitude:today.longitude),madhab:ref.read(madhabProvider),calculationService:ref.read(prayerCalculationServiceProvider));
   }catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تعذر حساب موعد قيام الليل. تحقق من الموقع ومواقيت الصلاة.')));}
  }
  String _clock(DateTime d)=>d.hour.toString().padLeft(2,'0')+':'+d.minute.toString().padLeft(2,'0');
