@@ -38,9 +38,13 @@ new_athkar = """stream: (db.select(db.athkarCatalog)
 old_hadith = "stream: db.select(db.hadithCatalog).watch(),"
 new_hadith = """stream: (db.select(db.hadithCatalog)
                       ..where((row) => row.verificationStatus.equals('approved'))).watch(),"""
-if s.count(old_athkar) != 1 or s.count(old_hadith) != 1:
-    raise SystemExit("Could not uniquely locate religious content streams; refusing unsafe partial patch")
-s = s.replace(old_athkar, new_athkar).replace(old_hadith, new_hadith)
+if s.count(old_athkar) == 1 and s.count(old_hadith) == 1:
+    s = s.replace(old_athkar, new_athkar).replace(old_hadith, new_hadith)
+elif s.count("verificationStatus.equals('approved')") == 2:
+    print("Religious UI streams are already restricted to approved content; skipping.")
+else:
+    candidates = [line.strip() for line in s.splitlines() if "stream:" in line or "athkarCatalog" in line or "hadithCatalog" in line]
+    raise SystemExit("Could not safely identify religious content streams. Candidates: " + repr(candidates[:30]))
 # Make the notice explicit: only reviewed/approved material is publishable.
 s = s.replace(
     "المحتوى التجريبي يحمل مصدره ومرجعه، لكنه ينتظر المطابقة على الطبعة المعتمدة والمراجعة العلمية قبل اعتماده للنشر.",
