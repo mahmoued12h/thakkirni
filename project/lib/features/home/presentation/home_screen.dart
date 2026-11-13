@@ -5,7 +5,6 @@ import '../../../core/profile/profile_controller.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
-import 'spiritual_companion_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onNavigate});
@@ -91,8 +90,6 @@ class HomeScreen extends ConsumerWidget {
             _ShortcutCard(icon: Icons.access_time_rounded, title: appText(context, 'مواقيت الصلاة', 'Prayer times'), subtitle: appText(context, 'مواقيت وتنبيهات الصلاة', 'Prayer times and alerts'), onTap: () => onNavigate(4)),
           ],
         ),
-        const SizedBox(height: 22),
-        const SpiritualCompanionCard(),
       ],
     );
   }
