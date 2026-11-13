@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
@@ -14,6 +13,7 @@ import '../../../core/theme/thakkirni_theme.dart';
 import '../../../core/localization/app_strings.dart';
 import '../domain/dhikr_phrase.dart';
 import 'tasbih_controller.dart';
+import '../domain/shake_detector.dart';
 
 class TasbihScreen extends ConsumerStatefulWidget {
   const TasbihScreen({super.key, this.isActive = true});
@@ -24,10 +24,8 @@ class TasbihScreen extends ConsumerStatefulWidget {
 
 class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBindingObserver {
   static const _uuid = Uuid();
-  static const double _shakeThreshold = 18.0;
-  static const Duration _shakeDebounce = Duration(milliseconds: 850);
   StreamSubscription<AccelerometerEvent>? _accelerometerSubscription;
-  DateTime _lastShake = DateTime.fromMillisecondsSinceEpoch(0);
+  final _shakeDetector = ShakeDetector();
   bool _appResumed = true;
   bool _shakeEnabled = true;
 
@@ -75,7 +73,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
       return;
     }
     if (_accelerometerSubscription != null) return;
-    _accelerometerSubscription = accelerometerEvents.listen(
+    _accelerometerSubscription = accelerometerEventStream().listen(
       _onAccelerometer,
       onError: (Object _) {
         _accelerometerSubscription?.cancel();
@@ -86,10 +84,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   }
 
   void _onAccelerometer(AccelerometerEvent event) {
-    final magnitude = math.sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
-    final now = DateTime.now();
-    if (magnitude < _shakeThreshold || now.difference(_lastShake) < _shakeDebounce) return;
-    _lastShake = now;
+    if (!_shakeDetector.shouldCount(
+      x: event.x,
+      y: event.y,
+      z: event.z,
+      at: DateTime.now(),
+    )) return;
     ref.read(tasbihControllerProvider.notifier).increment();
   }
 
