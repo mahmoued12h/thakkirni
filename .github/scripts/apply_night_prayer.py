@@ -251,6 +251,57 @@ class NightPrayerHomeCard extends ConsumerWidget {
 '''
  hs=hs.replace("import '../../prayers/presentation/night_prayer_card.dart';","import '../../prayers/data/night_prayer_service.dart';\nimport '../../prayers/data/location_service.dart';",1)
  hs=hs.replace("import '../../prayers/domain/prayer_schedule.dart';","",1)
+ # Replace the old static location placeholder with the live next-prayer summary.
+ hs=hs.replace("        _PrayerCard(),","        _PrayerCard(onTap: () => onNavigate(4)),",1)
+ start=hs.index("class _PrayerCard extends StatelessWidget")
+ end=hs.index("\nclass NightPrayerHomeCard",start)
+ prayer_card=r"""
+class _PrayerCard extends ConsumerWidget {
+  const _PrayerCard({this.onTap});
+  final VoidCallback? onTap;
+  String _time(DateTime value) {
+    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+    final period = value.hour < 12 ? 'ص' : 'م';
+    return '${hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')} $period';
+  }
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(prayerScheduleProvider);
+    return Card(
+      color: AppColors.darkCard,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
+              const SizedBox(width: 8),
+              Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+              const Icon(Icons.chevron_left, color: Colors.white70),
+            ]),
+            const SizedBox(height: 10),
+            schedule.when(
+              loading: () => const Text('جارٍ تحديد موقعك وحساب المواقيت…', style: TextStyle(color: Colors.white70)),
+              error: (_, __) => Text(appText(context, 'اسمح باستخدام الموقع لعرض الصلاة القادمة', 'Allow location access to show the next prayer'),
+                  style: const TextStyle(color: Colors.white70)),
+              data: (value) => Row(children: [
+                Expanded(child: Text('الصلاة القادمة: ${value.nextPrayer.arabicName}',
+                    style: const TextStyle(color: Colors.white70))),
+                Text(_time(value.nextPrayer.time),
+                    style: const TextStyle(color: AppColors.iceBlue, fontSize: 25, fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+"""
+ hs=hs[:start]+prayer_card+hs[end:]
  home.write_text(hs,encoding="utf-8")
 
 print("Night prayer card, reminder service and calculation test installed")
