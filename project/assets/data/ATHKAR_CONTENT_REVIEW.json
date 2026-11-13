@@ -52,5 +52,44 @@
       "source_url": "https://sunnah.com/bukhari:527",
       "status": "pending_editorial_review"
     }
-  ]
+  ],
+  "review_audit": {
+    "checked_utc": "2026-11-13",
+    "audit_scope": "Reference existence, Arabic matn displayed by primary digital hadith source where available, narrator attribution, and source numbering. This is source verification, not independent scholarly/editorial approval or a printed-edition collation.",
+    "status": "source_checked_pending_qualified_editorial_signoff",
+    "sources": [
+      {
+        "id": "sayyid_istighfar_morning",
+        "result": "reference confirmed; exact Arabic matn available on source page; morning/day and night use supported by same narration; do not publish until bundled text is byte-for-byte compared and reviewed.",
+        "url": "https://sunnah.com/bukhari:6306"
+      },
+      {
+        "id": "sayyid_istighfar_evening",
+        "result": "same narration as morning; source wording explicitly mentions day and night; category mapping is supported.",
+        "url": "https://sunnah.com/bukhari:6306"
+      },
+      {
+        "id": "subhan_allah_morning_100",
+        "result": "reference confirms saying Subhan Allah wa bihamdihi 100 times morning and evening; source does not supply tashkeel for all app variants; exact bundled text still needs comparison.",
+        "url": "https://sunnah.com/muslim:2692"
+      },
+      {
+        "id": "subhan_allah_evening_100",
+        "result": "same narration supports morning and evening; exact bundled text still needs comparison.",
+        "url": "https://sunnah.com/muslim:2692"
+      },
+      {
+        "id": "dhikr_two_words",
+        "result": "Bukhari 6406 and Muslim 2694 are corroborating narrations; Arabic order differs between the two records. Keep source-specific matn rather than combine or normalize the wording. Narrator Abu Hurairah confirmed.",
+        "url": "https://sunnah.com/bukhari:6406"
+      },
+      {
+        "id": "prayer_on_time",
+        "result": "Bukhari 527 and Muslim 85a both report prayer at its appointed time. Bukhari's displayed chain identifies Abu Amr al-Shaybani transmitting from the owner of the house; Muslim 85a explicitly names Abdullah ibn Masud. Record narrator carefully per edition and source rather than attributing Bukhari wording solely by inference.",
+        "url": "https://sunnah.com/bukhari:527"
+      }
+    ],
+    "publication_decision": "not_approved_for_public_release",
+    "reason": "The repository does not contain the complete Arabic text payload for these seed entries to compare, a named qualified reviewer, a specified printed/digital Arabic edition, or signed editorial approval. Do not promote statuses to approved based only on online reference existence."
+  }
 }
