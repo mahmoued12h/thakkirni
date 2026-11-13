@@ -56,6 +56,20 @@ else:
     raise SystemExit(f"home greeting anchor expected once or already patched, found {s.count(old)}")
 home.write_text(s, encoding="utf-8")
 
+# Earlier executions duplicated these imports; keep one copy in each edited file.
+for edited_path in (home,):
+    lines = edited_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    seen = set()
+    cleaned = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("import ") and stripped.endswith(";"):
+            if stripped in seen:
+                continue
+            seen.add(stripped)
+        cleaned.append(line)
+    edited_path.write_text("".join(cleaned), encoding="utf-8")
+
 settings = root / "lib/features/home/presentation/settings_screen.dart"
 s = settings.read_text(encoding="utf-8")
 s = s.replace("import 'package:flutter/material.dart';", "import 'package:flutter/material.dart';\nimport '../../../core/profile/profile_controller.dart';", 1)
