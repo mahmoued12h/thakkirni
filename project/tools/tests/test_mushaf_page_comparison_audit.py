@@ -1,5 +1,5 @@
 import json
-import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,15 +20,13 @@ def test_cross_edition_differences_are_not_misreported_as_app_errors():
 
 def test_app_uses_complete_matching_tanzil_page_metadata():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    xml = METADATA.read_text(encoding="utf-8")
-    pages = re.findall(r'<page\\b[^>]*index="(\\d+)"[^>]*sura="(\\d+)"[^>]*aya="(\\d+)"[^>]*/>', xml)
-    juz = re.findall(r'<juz\\b[^>]*index="(\\d+)"[^>]*sura="(\\d+)"[^>]*aya="(\\d+)"[^>]*/>', xml)
+    root = ET.parse(METADATA).getroot()
+    pages = [int(node.attrib["index"]) for node in root.iter("page")]
+    juz = [int(node.attrib["index"]) for node in root.iter("juz")]
     assert manifest["source"] == "Tanzil Project"
     assert manifest["edition"] == "Uthmani, Version 1.1"
-    assert len(pages) == 604
-    assert [int(row[0]) for row in pages] == list(range(1, 605))
-    assert len(juz) == 30
-    assert [int(row[0]) for row in juz] == list(range(1, 31))
+    assert pages == list(range(1, 605))
+    assert juz == list(range(1, 31))
 
 
 def test_competitor_review_does_not_claim_unverified_page_facsimiles():
