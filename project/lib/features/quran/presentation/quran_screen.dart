@@ -151,60 +151,26 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
 
   Widget _emptyVerifiedContent(BuildContext context) => Card(
     color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.verified_user_outlined), SizedBox(width: 8), Text('المصحف الموثق غير مثبت بعد', style: TextStyle(fontWeight: FontWeight.bold))]),
-        const SizedBox(height: 8),
-        const Text('لن نعرض نصًا قرآنيًا تجريبيًا. جهّز ملف Tanzil Uthmani الكامل، ثم أجرِ المراجعة التحريرية قبل إتاحته للقراءة.'),
-        const SizedBox(height: 10),
-        FilledButton.icon(
-          onPressed: _installQuranBundle,
-          icon: const Icon(Icons.sync_rounded),
-          label: const Text('تثبيت حزمة المصحف من ملفات التطبيق'),
-        ),
-        const SizedBox(height: 6),
-        const Text('المصدر: Tanzil Project · Uthmani v1.1 · CC BY 3.0', style: TextStyle(fontSize: 12)),
-        TextButton(
-          onPressed: () => _showTanzilAttribution(context),
-          child: const Text('عرض شروط المصدر'),
-        ),
-      ]),
+    child: const Padding(
+      padding: EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.verified_user_outlined),
+            SizedBox(width: 8),
+            Expanded(child: Text('مصحف حفص المعتمد قيد التجهيز', style: TextStyle(fontWeight: FontWeight.bold))),
+          ]),
+          SizedBox(height: 8),
+          Text(
+            'سيُتاح المصحف بعد دمج حزمة حفص الرسمية من مجمع الملك فهد لطباعة المصحف الشريف، '
+            'والتحقق من النص والصفحات والبيانات الوصفية، ثم استكمال المراجعة التحريرية. '
+            'لن نعرض نصًا تجريبيًا أو نستبدل المصدر المعتمد بملفات قديمة.',
+          ),
+        ],
+      ),
     ),
   );
-
-  Future<void> _installQuranBundle() async {
-    try {
-      await ref.read(quranRepositoryProvider).installBundledTanzilQuran();
-      if (!mounted) return;
-      ref.invalidate(quranChaptersProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم استيراد الحزمة. لن يظهر المصحف حتى اعتماد المراجعة التحريرية في بيان المصدر.')),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ملفات المصحف غير موجودة أو غير صالحة. نفّذ أداة تنزيل Tanzil أولًا ثم أعد بناء التطبيق.')),
-      );
-    }
-  }
-
-  void _showTanzilAttribution(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('مصدر نص المصحف'),
-        content: const SingleChildScrollView(child: Text(
-          'Tanzil Quran Text (Uthmani, Version 1.1)\n'
-          'Copyright (C) 2007-2021 Tanzil Project\n'
-          'License: Creative Commons Attribution 3.0\n\n'
-          'يسمح بنسخ النص وتوزيعه حرفيًا، ولا يسمح بتغيير النص. يجب ذكر المصدر والإبقاء على إشعار الحقوق ورابط tanzil.net لمتابعة التحديثات.\n\n'
-          'https://tanzil.net/docs/Text_License',
-        )),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
-      ),
-    );
-  }
 
   int _pagesPerDay(int days) => days <= 0 ? 0 : (604 / days).ceil();
 
