@@ -173,6 +173,27 @@ class CustomDhikrPhrases extends Table {
   Set<Column> get primaryKey => {phraseId};
 }
 
+class NightPrayerLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get dateKey => text()();
+  IntColumn get qiyamRakaat => integer().withDefault(const Constant(0))();
+  IntColumn get witrRakaat => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  List<Set<Column>> get uniqueKeys => [{dateKey}];
+}
+
+class QuranDailyLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get dateKey => text()();
+  IntColumn get readingSessions => integer().withDefault(const Constant(0))();
+  IntColumn get pagesRead => integer().withDefault(const Constant(0))();
+  IntColumn get khatmahCompletions => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  List<Set<Column>> get uniqueKeys => [{dateKey}];
+}
+
 class AppSettings extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
@@ -180,11 +201,11 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [TasbihLogs, AthkarProgress, Bookmarks, AppSettings, QuranChapters, QuranAyahs, QuranTafsirEntries, ContentSourceRegistry, QuranReadingPositions, QuranAudioCache, LocalQuranAudioFiles, AthkarCatalog, HadithCatalog, CustomDhikrPhrases, TasbihSessionStates])
+@DriftDatabase(tables: [TasbihLogs, AthkarProgress, Bookmarks, AppSettings, QuranChapters, QuranAyahs, QuranTafsirEntries, ContentSourceRegistry, QuranReadingPositions, QuranAudioCache, LocalQuranAudioFiles, AthkarCatalog, HadithCatalog, CustomDhikrPhrases, TasbihSessionStates, NightPrayerLogs, QuranDailyLogs])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
