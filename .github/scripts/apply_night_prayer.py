@@ -2,7 +2,8 @@ from pathlib import Path
 root=Path("project")
 d=root/"lib/features/prayers/data"
 d.mkdir(parents=True,exist_ok=True)
-service=r'''import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+service=r'''import 'package:adhan_dart/adhan_dart.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -39,12 +40,10 @@ class NightPrayerNotificationService {
   try { final zone = await FlutterTimezone.getLocalTimezone(); tz.setLocalLocation(tz.getLocation(zone)); } catch (_) { tz.setLocalLocation(tz.getLocation('Africa/Cairo')); }
   const settings=InitializationSettings(android:AndroidInitializationSettings('@mipmap/ic_launcher'),iOS:DarwinInitializationSettings());
   await _plugin.initialize(settings);
-  await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-  await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestExactAlarmsPermission();
   _initialized=true;
  }
  Future<bool> enabled() async=>(await SharedPreferences.getInstance()).getBool(_enabled)??false;
- Future<void> setEnabled(bool v) async { final p=await SharedPreferences.getInstance(); await p.setBool(_enabled,v); }
+ Future<void> setEnabled(bool v) async { final p=await SharedPreferences.getInstance(); await p.setBool(_enabled,v); if(v){ final android=_plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>(); await android?.requestNotificationsPermission(); await android?.requestExactAlarmsPermission(); } }
  Future<NightPrayerReminder> reminderKind() async {
   final p=await SharedPreferences.getInstance();
   return NightPrayerReminder.values.firstWhere((v)=>v.name==(p.getString(_kind)??'thirdLast'),orElse:()=>NightPrayerReminder.thirdLast);
@@ -121,7 +120,15 @@ class _NightPrayerCardState extends ConsumerState<NightPrayerCard>{
    Row(children:[const Icon(Icons.nights_stay_rounded),const SizedBox(width:8),Expanded(child:Text('قيام الليل والوتر',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold))),Switch(value:_enabled,onChanged:(v)async{setState(()=>_enabled=v);await ref.read(nightPrayerServiceProvider).setEnabled(v);await _reschedule();})]),
    const Text('نافذة القيام تبدأ بعد العشاء وتنتهي عند الفجر. الثلث الأخير محسوب من المغرب إلى الفجر.'),
    schedule.when(loading:()=>const LinearProgressIndicator(),error:(_,__)=>const Text('فعّل الموقع لحساب الموعد.'),data:(today){
-    final w=NightPrayerWindow.calculate(today:today,tomorrow:tomorrow);
+    final now=DateTime.now();
+    final coordinates=DeviceCoordinates(latitude:today.latitude,longitude:today.longitude);
+    final todayFajr=today.events.firstWhere((e)=>e.name==PrayerName.fajr).time;
+    final bool beforeFajr=now.isBefore(todayFajr);
+    final previousDate=DateTime(now.year,now.month,now.day-1);
+    final tomorrowDate=DateTime(now.year,now.month,now.day+1);
+    final previous=beforeFajr?ref.read(prayerCalculationServiceProvider).calculate(coordinates:coordinates,date:previousDate,madhab:ref.read(madhabProvider)):today;
+    final next=beforeFajr?today:ref.read(prayerCalculationServiceProvider).calculate(coordinates:coordinates,date:tomorrowDate,madhab:ref.read(madhabProvider));
+    final w=NightPrayerWindow.calculate(today:previous,tomorrow:next);
     if(w==null)return const Text('تعذر حساب نافذة الليل من المواقيت الحالية.');
     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
      const SizedBox(height:8),_line('بداية القيام بعد العشاء',_clock(w.isha)),_line('بداية الثلث الأخير',_clock(w.thirdLastStart)),_line('الفجر',_clock(w.fajr)),
