@@ -92,7 +92,7 @@ if "WorshipReportsScreen" not in s:
 q=root/"lib/features/quran/presentation/quran_screen.dart"; s=q.read_text()
 if "recordQuranSession" not in s:
  s="import 'package:drift/drift.dart' as drift;\n"+s
- s=s.replace("    super.initState();\n    WidgetsBinding.instance.addPostFrameCallback((_) async {\n      final service = ref.read(quranTafsirServiceProvider);","    super.initState();\n    WidgetsBinding.instance.addPostFrameCallback((_) async {\n      await _recordQuranSession();\n      final service = ref.read(quranTafsirServiceProvider);",1)
+ s=s.replace("    super.initState();\n    WidgetsBinding.instance.addPostFrameCallback((_) async {\n      final service = ref.read(quranTafsirServiceProvider);","    super.initState();\n    WidgetsBinding.instance.addPostFrameCallback((_) async {\n      final service = ref.read(quranTafsirServiceProvider);",1)
  method="""
   Future<void> _recordQuranSession() async {
     final db=ref.read(quranRepositoryProvider).db,n=DateTime.now();
