@@ -36,6 +36,7 @@ dependencies:
   crypto: ^3.0.6
   xml: ^6.5.0
   html: ^0.15.5
+  url_launcher: ^6.3.1
   connectivity_plus: ^6.1.2
   shared_preferences: ^2.3.5
   timezone: ^0.10.0
