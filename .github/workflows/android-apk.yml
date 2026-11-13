@@ -31,6 +31,7 @@ jobs:
           cp -a extracted/thakkirni/. project/
           mkdir -p project/assets/audio
           python3 .github/scripts/prepare_source.py
+          python3 .github/scripts/apply_worship_tracking.py
           python3 .github/scripts/add_profile_name.py
           python3 .github/scripts/fix_compile_errors.py
           python3 .github/scripts/apply_visual_identity.py
