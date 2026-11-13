@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "comparison_complete_review_only",
-  "scope": "Compare page-start verse keys for current app page metadata against KFGQPC Hafs v18 developer mapping candidate. This is a metadata comparison, not visual proof of a page facsimile.",
+  "status": "corrected_source_decision_review_only",
+  "scope": "Corrected interpretation of current app's Tanzil Uthmani v1.1 page boundaries versus an external KFGQPC Hafs v18 community-mirror candidate.",
   "current_app_source": {
     "publisher": "Tanzil Project",
     "edition": "Uthmani Version 1.1",
@@ -143,13 +143,13 @@
       "kfgqpc_v18_start": "100:6"
     }
   ],
-  "interpretation": "The metadata sources disagree on page-start verse keys for listed pages. This is not proof that either source is wrong; editions/layouts may differ. Do not replace current mapping until exact target edition is confirmed by KFGQPC and visually reviewed.",
+  "interpretation": "The 25 differences are cross-source/cross-edition metadata differences, NOT confirmed errors in the app. A page boundary must be evaluated against the exact Mushaf edition and text it belongs to. The KFGQPC v18 mirror is not an authenticated publisher download and is not adopted. The app should retain the matching Tanzil Uthmani v1.1 text and Tanzil metadata together until a verified exact-target KFGQPC release is obtained.",
   "app_rendering_review": {
     "current_reader": "PageView items are rendered from a ListView of whole ayah Text widgets with adjustable font size and line height. The page view does not consume page-specific line_start/line_end, fixed 15-line positions, or scanned page artwork.",
     "conclusion": "Current implementation is a paginated verse text reader, not a page-faithful 604-page Madinah Mushaf facsimile."
   },
   "competitor_review": {
-    "methodology": "Reviewed official Google Play listings and public feature descriptions; app UI screenshots and APK contents were not downloaded or reverse engineered. Comparison is about page-rendering model and advertised capabilities, not pixel-by-pixel inspection of competitor screens.",
+    "methodology": "Reviewed official Google Play listings and public feature descriptions; app UI screenshots and APK contents were not downloaded or reverse engineered. Comparison is about page-rendering model and advertised capabilities, not pixel-by-pixel inspection of competitor screens. Ratings/download figures are volatile snapshots and not used to select Quran text or page-boundary authority. App listings cannot establish the accuracy of religious text.",
     "apps": [
       {
         "name": "Quran for Android - Quran.com",
@@ -191,6 +191,19 @@
       "Only our own page-start metadata was compared programmatically to the KFGQPC v18 candidate.",
       "The KFGQPC v18 mapping is from a community-maintained mirror and differs from Tanzil metadata on 25 page starts; no mapping was silently substituted."
     ],
-    "recommendation": "For a page-perfect Madinah Mushaf, use verified official KFGQPC page images/PDF/page assets with exact edition/version and page rights, as Quran for Android explicitly advertises Madani-compliant page images. Do not attempt to imitate page artwork by rendering full ayahs in a ListView."
+    "recommendation": "Do not choose Quran text or page boundaries based on competitor popularity. Keep the app's matching Tanzil text+metadata as source of truth. If a page-faithful KFGQPC Madinah facsimile is later required, obtain the exact edition's page assets and written reuse terms directly from KFGQPC, or integrate Quran Foundation's explicitly selected Mushaf API with its authentication, caching and terms handled correctly."
+  },
+  "adopted_source_decision": {
+    "text": "Tanzil Uthmani Version 1.1",
+    "page_boundaries": "The page boundaries in the matching Tanzil Quran metadata XML distributed with the same bundle",
+    "license": "Verbatim redistribution only; do not modify Quran text; attribute Tanzil and link to tanzil.net",
+    "page_mapping_validation": {
+      "surahs": 114,
+      "pages": 604,
+      "juz": 30,
+      "ordered_page_ids": true
+    },
+    "why": "Publisher-hosted resource, explicit app-use and redistribution terms for the text, and a matching text+metadata edition already bundled together in the app.",
+    "not_claimed": "This selection establishes internally consistent page navigation for this Tanzil edition; it does not make the current ListView renderer a pixel-identical Madinah Mushaf page facsimile."
   }
 }
