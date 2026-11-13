@@ -250,6 +250,7 @@ class NightPrayerHomeCard extends ConsumerWidget {
 }
 '''
  hs=hs.replace("import '../../prayers/presentation/night_prayer_card.dart';","import '../../prayers/data/night_prayer_service.dart';\nimport '../../prayers/data/location_service.dart';",1)
+ hs=hs.replace("import '../../prayers/data/location_service.dart';","import '../../prayers/data/location_service.dart';\nimport '../../prayers/domain/prayer_schedule.dart';",1)
  hs=hs.replace("import '../../prayers/domain/prayer_schedule.dart';","",1)
  # Replace the old static location placeholder with the live next-prayer summary.
  hs=hs.replace("        _PrayerCard(),","        _PrayerCard(onTap: () => onNavigate(4)),",1)
