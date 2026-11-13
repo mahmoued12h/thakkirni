@@ -280,16 +280,16 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                       height: 184,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.gold,
-                        border: Border.all(color: AppColors.softGold, width: 8),
-                        boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .28), blurRadius: 25)],
+                        color: AppColors.darkCard,
+                        border: Border.all(color: AppColors.iceBlue, width: 4),
+                        boxShadow: [BoxShadow(color: AppColors.iceBlue.withValues(alpha: .18), blurRadius: 24)],
                       ),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(_localizedNumber(context, state.count), style: const TextStyle(color: AppColors.emerald, fontSize: 54, fontWeight: FontWeight.bold)),
-                            Text(appText(context, 'اضغط للتسبيح', 'Tap to count'), style: TextStyle(color: AppColors.emerald)),
+                            Text(_localizedNumber(context, state.count), style: const TextStyle(color: AppColors.iceBlue, fontSize: 54, fontWeight: FontWeight.bold)),
+                            Text(appText(context, 'اضغط للتسبيح', 'Tap to count'), style: TextStyle(color: AppColors.iceBlue)),
                           ],
                         ),
                       ),
