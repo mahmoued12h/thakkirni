@@ -23,7 +23,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final pages = [const HomeScreen(), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen()];
+    final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen()];
     final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla, s.calendar, s.settings];
     const icons = [Icons.home_rounded, Icons.fingerprint_rounded, Icons.menu_book_rounded, Icons.wb_twilight_rounded, Icons.mosque_rounded, Icons.explore_rounded, Icons.calendar_month_rounded, Icons.settings_rounded];
 
