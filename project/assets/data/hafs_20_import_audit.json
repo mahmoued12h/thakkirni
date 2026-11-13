@@ -1,0 +1,44 @@
+{
+  "bundle": "Hafs_20.zip",
+  "edition_label": "Hafs 20",
+  "status": "received_and_structurally_audited_not_activated",
+  "files": {
+    "Hafs_20.ttf": {
+      "bytes": 293344,
+      "sha256": "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a"
+    },
+    "Hafs_20.woff2": {
+      "bytes": 105580,
+      "sha256": "678895d64d7633016ab299e3f59ea0df52270b160aa6bf1211dd1ac6b32b5337"
+    },
+    "Quran_text.csv": {
+      "bytes": 1449812,
+      "sha256": "b8a49f903ade78a444c918d584f26ca184b5446720419a1d80b71a29573b3310",
+      "rows": 6236,
+      "surahs": 114,
+      "first_id": 1,
+      "last_id": 6236,
+      "sequential_ids": true,
+      "empty_ayah_texts": 0,
+      "duplicate_surah_ayah_keys": 0
+    }
+  },
+  "checks": {
+    "structural_csv_validation": "passed",
+    "all_114_surahs_present": true,
+    "expected_ayah_count_6236": true,
+    "publisher_text_checksum_match": "not_verified",
+    "font_to_text_glyph_compatibility": "not_verified",
+    "page_and_line_mapping_604_pages": "not_in_bundle",
+    "visual_page_comparison": "not_performed",
+    "scholarly_editorial_review": "required"
+  },
+  "existing_app_content": {
+    "source": "Tanzil Project",
+    "edition": "Uthmani Version 1.1",
+    "manifest": "assets/data/tanzil_manifest.json",
+    "review_required_before_app_activation": true,
+    "instruction": "Do not replace or activate the existing Quran bundle with this incoming CSV until exact text comparison, license review, font rendering tests, and named editorial review are complete."
+  },
+  "integration_decision": "Keep the current app publication gate closed. The incoming bundle does not include page images or a 604-page/page-line mapping and cannot by itself provide the Madinah Mushaf page layout."
+}
