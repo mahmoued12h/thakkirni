@@ -32,9 +32,9 @@ The TTF's embedded OpenType name-table records 0 and 13 were inspected directly.
 The embedded EULA expressly grants, free of cost, rights to **Use, Copy, Distribute** the font software. It prohibits selling, modifying, altering, translating, reverse engineering, decompiling, disassembling, reproducing, or attempting to discover source code. It also supplies the font "AS IS" and disclaims warranties.
 
 Practical decision:
-- The supplied TTF carries a machine-readable redistribution permission. Preserve it byte-for-byte; do not subset, convert, rename internally, modify or repackage the font data.
-- Keep a copy of the embedded EULA in the project notices before bundling the TTF.
-- The WOFF2 is not needed by the Android app. Its conversion/provenance has not been separately verified against the font licence; do not bundle it in the Android app.
+- The supplied TTF **and WOFF2** both contain the same KFGQPC EULA in their embedded OpenType name tables. Both formats carry the same machine-readable permission to use, copy and distribute the font software, subject to the stated restrictions. The WOFF2 is the website format; it is not needed by the Android app.
+- Preserve both font files byte-for-byte; do not subset, modify, translate, reverse engineer or repackage their font data.
+- A verbatim copy of the embedded EULA is preserved in `HAFS_20_FONT_EULA.txt`.
 - Font rendering/glyph coverage still needs visual testing with the exact CSV strings on supported Android devices.
 
 Font owner source: https://fonts.qurancomplex.gov.sa/
@@ -53,7 +53,7 @@ The portal's developer-data description lists fields including:
 - `aya_text_emlaey`
 - surah and ayah identifiers and juz.
 
-The same portal describes a separate Unicode Uthmanic Hafs font/data release and publishes a SHA-256 fingerprint for that release: `227E6B1564D980F2BD09C2C35EBFB0330AC268C79A7C247CD1AB665BC635F245`. The supplied `Hafs_20.ttf` SHA-256 is `27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a`, so it is **not** byte-identical to that separately documented portal release. Do not conflate the two releases or use the portal's digest as validation for this file.
+The official portal describes its own separate Unicode Uthmanic Hafs developer package and a publisher checksum. The supplied `Hafs_20.ttf` has a different SHA-256 from that portal package's published fingerprint, so these are **not demonstrated to be the same release**. The portal's checksum must not be used to validate the QuranEnc v20 font.
 
 Official Madinah Mushaf digital-copy usage terms:
 https://dm.qurancomplex.gov.sa/rights/
@@ -100,4 +100,4 @@ SHA-256:
 
 ## Final integration status
 
-`Hafs_20` is **source-attributed and the TTF licence is inspected**, but the text's redistribution basis, byte-level publisher verification, authoritative verse comparison, page layout, rendering QA and editorial approval are incomplete. Keep the app's Quran publish gate closed. Do not replace the existing Tanzil content, and do not describe this archive as the complete Madinah page layout.
+`Hafs_20` is **source-attributed and both font files' embedded licences are inspected**, but the text's redistribution basis, byte-level publisher verification, authoritative verse comparison, page layout, rendering QA and editorial approval are incomplete. Keep the app's Quran publish gate closed. Do not replace the existing Tanzil content, and do not describe this archive as the complete Madinah page layout.
