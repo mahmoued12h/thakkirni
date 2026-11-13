@@ -57,4 +57,48 @@ replace("lib/features/prayers/data/adhan_audio_service.dart",
         "      for (var prayerIndex = 0; prayerIndex < _prayerCount; prayerIndex++) {\n"
         "        final id = _idBase + dayOffset * 10 + prayerIndex * 2;\n"
         "        await _notifications.cancel(id);")
+# Merge the duplicate Quran reader initState callbacks into one lifecycle method.
+quran = ROOT / "lib/features/quran/presentation/quran_screen.dart"
+source = quran.read_text(encoding="utf-8")
+duplicate = """  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);
+      if (!mounted || ayah?.pageNumber == null) return;
+      final page = ayah!.pageNumber!;
+      setState(() => _currentPage = page);
+      _pageController.jumpToPage(page - 1);
+    });
+  }
+
+"""
+if source.count(duplicate) == 1:
+    source = source.replace(duplicate, "", 1)
+    marker = """      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();"""
+    replacement = """      }
+      final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);
+      if (!mounted || ayah?.pageNumber == null) return;
+      final page = ayah!.pageNumber!;
+      setState(() => _currentPage = page);
+      _pageController.jumpToPage(page - 1);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();"""
+    if marker not in source:
+        raise SystemExit("Quran reader lifecycle merge marker not found")
+    source = source.replace(marker, replacement, 1)
+    quran.write_text(source, encoding="utf-8")
+elif source.count("void initState()") > 1:
+    raise SystemExit("Unexpected Quran reader initState structure; refusing unsafe patch")
+print("Merged duplicate Quran reader initState callbacks.")
 print("Applied validated compiler and analyzer warning fixes.")
