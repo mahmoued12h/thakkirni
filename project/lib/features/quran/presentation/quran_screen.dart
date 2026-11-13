@@ -265,6 +265,18 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);
+      if (!mounted || ayah?.pageNumber == null) return;
+      final page = ayah!.pageNumber!;
+      setState(() => _currentPage = page);
+      _pageController.jumpToPage(page - 1);
+    });
+  }
+
+  @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
