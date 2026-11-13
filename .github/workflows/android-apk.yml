@@ -23,10 +23,10 @@ jobs:
       - name: Verify and extract Flutter source
         run: |
           set -euo pipefail
-          test -f thakkirni_stage7_arabic_english.zip
-          unzip -t thakkirni_stage7_arabic_english.zip
+          test -f thakkirni_stage7_arabic_english_fixed.zip
+          unzip -t thakkirni_stage7_arabic_english_fixed.zip
           mkdir -p project
-          unzip -q thakkirni_stage7_arabic_english.zip -d extracted
+          unzip -q thakkirni_stage7_arabic_english_fixed.zip -d extracted
           test -d extracted/thakkirni
           cp -a extracted/thakkirni/. project/
           mkdir -p project/assets/audio
