@@ -90,7 +90,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final colors = theme.colorScheme;
     final bearing = _bearing;
     final heading = _heading;
-    final difference = bearing != null && heading != null ? headingDifference(heading, bearing) : null;
+    final difference = bearing != null && heading != null ? headingDifference(bearing, heading) : null;
     final ready = !_loading && _error == null && bearing != null && heading != null;
 
     return ListView(
