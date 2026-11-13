@@ -252,26 +252,22 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final service = ref.read(quranTafsirServiceProvider);
-      if (service == null) return;
-      try {
-        await service.syncSelectedIfDue();
-      } catch (_) {
-        // Previously synced tafsir remains readable while offline or when the
-        // upstream service is temporarily unavailable.
-      }
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Restore the requested verse/page first. Tafsir is optional and must not block reading.
       final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey(widget.initialVerseKey);
-      if (!mounted || ayah?.pageNumber == null) return;
-      final page = ayah!.pageNumber!;
-      setState(() => _currentPage = page);
-      _pageController.jumpToPage(page - 1);
+      if (!mounted) return;
+      if (ayah?.pageNumber != null) {
+        final page = ayah!.pageNumber!;
+        setState(() => _currentPage = page);
+        _pageController.jumpToPage(page - 1);
+      }
+      final service = ref.read(quranTafsirServiceProvider);
+      if (service != null) {
+        try {
+          await service.syncSelectedIfDue();
+        } catch (_) {
+          // Keep the last successful offline copy available.
+        }
+      }
     });
   }
 
