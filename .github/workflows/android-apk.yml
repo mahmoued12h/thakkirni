@@ -137,6 +137,33 @@ jobs:
         working-directory: project
         run: flutter pub get
 
+      - name: Align file_picker Android compile SDK with API 36
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          matches = list(Path.home().joinpath(".pub-cache/hosted/pub.dev").glob("file_picker-*/android/build.gradle"))
+          if not matches:
+              raise SystemExit("Could not locate the resolved file_picker Android Gradle file.")
+          patched = []
+          for path in matches:
+              source = path.read_text(encoding="utf-8")
+              updated, count = re.subn(
+                  r"(?m)^(\\s*compileSdk(?:Version)?\\s+)34(\\s*)$",
+                  r"\\g<1>36\\g<2>",
+                  source,
+              )
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+                  patched.append(str(path))
+          if not patched:
+              raise SystemExit("file_picker compileSdk 34 declaration was not found; refusing an unverified patch.")
+          print("Updated file_picker compileSdk to 36:")
+          print("\\n".join(patched))
+          PY
+
       - name: Preserve resolved dependency lockfile
         uses: actions/upload-artifact@v4
         with:
