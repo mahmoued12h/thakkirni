@@ -151,8 +151,8 @@ jobs:
           for path in matches:
               source = path.read_text(encoding="utf-8")
               updated, count = re.subn(
-                  r"(?m)^(\\s*compileSdk(?:Version)?\\s+)34(\\s*)$",
-                  r"\\g<1>36\\g<2>",
+                  r"(?m)^(\s*compileSdk(?:Version)?\s+)34(\s*)$",
+                  r"\g<1>36\g<2>",
                   source,
               )
               if count:
