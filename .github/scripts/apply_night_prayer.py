@@ -223,12 +223,19 @@ class NightPrayerHomeCard extends ConsumerWidget {
             loading: () => const Text('جارٍ حساب موعد الليلة…'),
             error: (_, __) => const Text('افتح مواقيت الصلاة لتحديد الموقع'),
             data: (today) {
-              final tomorrow = ref.read(prayerCalculationServiceProvider).calculate(
-                coordinates: DeviceCoordinates(latitude: today.latitude, longitude: today.longitude),
-                date: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day + 1),
-                madhab: ref.read(madhabProvider),
-              );
-              final window = NightPrayerWindow.calculate(today: today, tomorrow: tomorrow);
+              final now = DateTime.now();
+              final coordinates = DeviceCoordinates(latitude: today.latitude, longitude: today.longitude);
+              final todayFajr = today.events.firstWhere((event) => event.name == PrayerName.fajr).time;
+              final beforeFajr = now.isBefore(todayFajr);
+              final previousDate = DateTime(now.year, now.month, now.day - 1);
+              final tomorrowDate = DateTime(now.year, now.month, now.day + 1);
+              final startSchedule = beforeFajr
+                  ? ref.read(prayerCalculationServiceProvider).calculate(coordinates: coordinates, date: previousDate, madhab: ref.read(madhabProvider))
+                  : today;
+              final endSchedule = beforeFajr
+                  ? today
+                  : ref.read(prayerCalculationServiceProvider).calculate(coordinates: coordinates, date: tomorrowDate, madhab: ref.read(madhabProvider));
+              final window = NightPrayerWindow.calculate(today: startSchedule, tomorrow: endSchedule);
               if (window == null) return const Text('تعذر حساب الموعد حاليًا');
               final h = window.thirdLastStart.hour.toString().padLeft(2, '0');
               final m = window.thirdLastStart.minute.toString().padLeft(2, '0');

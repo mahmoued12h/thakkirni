@@ -60,6 +60,15 @@ replace("lib/features/prayers/data/adhan_audio_service.dart",
 # Merge the duplicate Quran reader initState callbacks into one lifecycle method.
 quran = ROOT / "lib/features/quran/presentation/quran_screen.dart"
 source = quran.read_text(encoding="utf-8")
+# Tafsir sync is optional and must not prevent Quran reading or session logging.
+source = rep = source.replace(
+    "      if (service == null) return;\n      try {",
+    "      if (service != null) {\n      try {", 1,
+)
+source = source.replace(
+    "      } catch (_) {\n        // Previously synced tafsir remains readable while offline or when the\n        // upstream service is temporarily unavailable.\n      }",
+    "      } catch (_) {\n        // Previously synced tafsir remains readable while offline or when the\n        // upstream service is temporarily unavailable.\n      }\n      }", 1,
+)
 duplicate = """  @override
   void initState() {
     super.initState();
@@ -76,6 +85,7 @@ duplicate = """  @override
 if source.count(duplicate) == 1:
     source = source.replace(duplicate, "", 1)
     marker = """      }
+      }
     });
   }
 
