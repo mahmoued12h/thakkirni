@@ -48,9 +48,12 @@ new = """Text(
                     : 'Welcome, $profileName. \${greeting()}'),
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.emerald),
           ),"""
-if s.count(old) != 1:
-    raise SystemExit(f"home greeting anchor expected once, found {s.count(old)}")
-s = s.replace(old, new, 1)
+if s.count(old) == 1:
+    s = s.replace(old, new, 1)
+elif "profileName == null" in s and "Welcome, $profileName" in s:
+    print("Home profile greeting is already present; skipping.")
+else:
+    raise SystemExit(f"home greeting anchor expected once or already patched, found {s.count(old)}")
 home.write_text(s, encoding="utf-8")
 
 settings = root / "lib/features/home/presentation/settings_screen.dart"
@@ -99,8 +102,11 @@ insert = """        const SizedBox(height: 8),
         ),
         const SizedBox(height: 8),
         Text(strings.chooseLanguage,"""
-if s.count(anchor) != 1:
-    raise SystemExit(f"settings insertion anchor expected once, found {s.count(anchor)}")
-s = s.replace(anchor, insert, 1)
+if s.count(anchor) == 1:
+    s = s.replace(anchor, insert, 1)
+elif "'Your name'" in s or '"Your name"' in s:
+    print("Profile name setting is already present; skipping.")
+else:
+    raise SystemExit(f"settings insertion anchor expected once or already patched, found {s.count(anchor)}")
 settings.write_text(s, encoding="utf-8")
 print("Added locally persisted user profile name, editable from Settings, and personalized home greeting.")
