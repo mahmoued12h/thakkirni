@@ -4,6 +4,7 @@ d=root/"lib/features/prayers/data"
 d.mkdir(parents=True,exist_ok=True)
 service=r'''import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import '../domain/prayer_schedule.dart';
@@ -19,9 +20,8 @@ class NightPrayerWindow {
   final maghrib=today.events.firstWhere((e)=>e.name==PrayerName.maghrib).time;
   final isha=today.events.firstWhere((e)=>e.name==PrayerName.isha).time;
   final tomorrowFajr=tomorrow.events.firstWhere((e)=>e.name==PrayerName.fajr).time;
-  final todayFajr=today.events.firstWhere((e)=>e.name==PrayerName.fajr).time;
-  final fajr=now.isBefore(maghrib)?todayFajr:tomorrowFajr;
-  final nightStart=now.isBefore(maghrib)?maghrib.subtract(const Duration(days:1)):maghrib;
+  final fajr=tomorrowFajr;
+  final nightStart=maghrib;
   final duration=fajr.difference(nightStart);
   if(duration<=Duration.zero||isha.isAfter(fajr))return null;
   final third=fajr.subtract(Duration(milliseconds:duration.inMilliseconds~/3));
@@ -36,6 +36,7 @@ class NightPrayerNotificationService {
  Future<void> initialize() async {
   if(_initialized)return;
   tz_data.initializeTimeZones();
+  try { final zone = await FlutterTimezone.getLocalTimezone(); tz.setLocalLocation(tz.getLocation(zone)); } catch (_) { tz.setLocalLocation(tz.getLocation('Africa/Cairo')); }
   const settings=InitializationSettings(android:AndroidInitializationSettings('@mipmap/ic_launcher'),iOS:DarwinInitializationSettings());
   await _plugin.initialize(settings);
   await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
@@ -95,7 +96,7 @@ class _NightPrayerCardState extends ConsumerState<NightPrayerCard>{
  Future<void> _load() async {
   final s=ref.read(nightPrayerServiceProvider);
   try{await s.initialize();_enabled=await s.enabled();_kind=await s.reminderKind();_target=await s.qiyamTarget();_witr=await s.witrChoice();_before=await s.beforeFajrMinutes();}
-  finally{if(mounted)setState(()=>_loading=false);}
+  finally{if(mounted){setState(()=>_loading=false);await _reschedule();}}
  }
  Future<void> _reschedule() async {
   try{
