@@ -177,11 +177,11 @@
         "name": "Ayah",
         "package_id": "com.ayah",
         "google_play": "https://play.google.com/store/apps/details?id=com.ayah",
-        "downloads": "10M+ (public store-comparison source)",
-        "rating": "4.6 (public store-comparison source)",
-        "reviews": "148K (public store-comparison source)",
-        "page_display": "Page-faithful 604-page mode not established from reviewed Google Play evidence",
-        "evidence": "Google Play listing and store-comparison data were consulted; no verified page-image/page-line implementation details obtained.",
+        "downloads": "10M+",
+        "rating": "4.6",
+        "reviews": "148K",
+        "page_display": "Clear Uthmani text, page-number navigation; a 604-page page-image facsimile is not explicitly established by the listing",
+        "evidence": "Google Play listing advertises original Uthmani text, page jump, search, recitation, and khatmah tracking; no explicit 604-page Madinah page-image claim.",
         "comparison": "Do not claim its page rendering is equivalent without direct screenshot/device verification."
       }
     ],
