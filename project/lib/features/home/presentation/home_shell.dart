@@ -24,8 +24,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen()];
-    final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla, s.calendar, s.settings];
-    const icons = [Icons.home_rounded, Icons.fingerprint_rounded, Icons.menu_book_rounded, Icons.wb_twilight_rounded, Icons.mosque_rounded, Icons.explore_rounded, Icons.calendar_month_rounded, Icons.settings_rounded];
+    const tabIndexes = [2, 1, 3, 0];
+    final labels = [s.quran, s.tasbih, s.athkar, s.home];
+    const icons = [Icons.menu_book_rounded, Icons.fingerprint_rounded, Icons.wb_twilight_rounded, Icons.home_rounded];
+    final selectedTab = tabIndexes.indexOf(index) < 0 ? 3 : tabIndexes.indexOf(index);
 
     return Scaffold(
       body: SafeArea(child: Column(children: [
@@ -45,10 +47,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(28),
           child: NavigationBar(
-            selectedIndex: index,
+            selectedIndex: selectedTab,
             height: 72,
-            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-            onDestinationSelected: (value) => setState(() => index = value),
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            onDestinationSelected: (value) => setState(() => index = tabIndexes[value]),
             destinations: List.generate(labels.length, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
           ),
         ),
