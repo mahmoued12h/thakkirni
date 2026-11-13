@@ -10,7 +10,11 @@
       "category": "morning",
       "reference": "Sahih al-Bukhari 6306",
       "source_url": "https://sunnah.com/bukhari:6306",
-      "status": "pending_editorial_review"
+      "status": "pending_editorial_review",
+      "al_azhar_reference": "https://azhar.eg/fatwacenter/fatwa/a7waal/ArtMID/7989/ArticleID/32746/azhar.eg/fatwacenter/مشروعات-تثقيفية/قدوة",
+      "al_azhar_match_scope": "المصدر الأزهري يورد نص سيد الاستغفار وينسبه إلى شداد بن أوس، ويذكر فضله عند قوله صباحًا. الصفحة تعزو النص إلى النسائي؛ لا تثبت وحدها رقم البخاري 6306 ولا تطابق نسخة التطبيق لعدم وجود متن مخزن هنا.",
+      "text_payload_in_app": "not_found_in_repository_seed",
+      "review_finding": "المصدر الرسمي يدعم أصل النص وفضله صباحًا؛ رقم البخاري ولفظ النسخة المنشورة يحتاجان مطابقة مستقلة."
     },
     {
       "id": "sayyid_istighfar_evening",
@@ -18,7 +22,11 @@
       "category": "evening",
       "reference": "Sahih al-Bukhari 6306",
       "source_url": "https://sunnah.com/bukhari:6306",
-      "status": "pending_editorial_review"
+      "status": "pending_editorial_review",
+      "al_azhar_reference": "https://azhar.eg/fatwacenter/fatwa/a7waal/ArtMID/7989/ArticleID/32746/azhar.eg/fatwacenter/مشروعات-تثقيفية/قدوة",
+      "al_azhar_match_scope": "المصدر الأزهري يورد النص نفسه ويذكر قوله حين يمسي؛ الصفحة تعزوه إلى النسائي ولا تثبت وحدها رقم البخاري 6306.",
+      "text_payload_in_app": "not_found_in_repository_seed",
+      "review_finding": "دلالة الصباح والمساء موجودة في النص الأزهري؛ يلزم فحص متن التطبيق قبل اعتماده."
     },
     {
       "id": "subhan_allah_morning_100",
@@ -26,7 +34,11 @@
       "category": "morning",
       "reference": "Sahih Muslim 2692",
       "source_url": "https://sunnah.com/muslim:2692",
-      "status": "pending_editorial_review"
+      "status": "pending_editorial_review",
+      "al_azhar_reference": null,
+      "al_azhar_match_scope": "لم أعثر في البحث الحالي على نشر أزهري رسمي يثبت هذا الذكر بهذا العدد صباحًا.",
+      "text_payload_in_app": "not_found_in_repository_seed",
+      "review_finding": "مرجع مسلم 2692 مذكور في سجل المراجعة، لكن لا يوجد متن التطبيق هنا ولا توثيق أزهري محدد لهذا العدد؛ يبقى معلّقًا."
     },
     {
       "id": "subhan_allah_evening_100",
@@ -34,7 +46,11 @@
       "category": "evening",
       "reference": "Sahih Muslim 2692",
       "source_url": "https://sunnah.com/muslim:2692",
-      "status": "pending_editorial_review"
+      "status": "pending_editorial_review",
+      "al_azhar_reference": null,
+      "al_azhar_match_scope": "لم أعثر في البحث الحالي على نشر أزهري رسمي يثبت هذا الذكر بهذا العدد مساءً.",
+      "text_payload_in_app": "not_found_in_repository_seed",
+      "review_finding": "مرجع مسلم 2692 مذكور في سجل المراجعة، لكن لا يوجد متن التطبيق هنا ولا توثيق أزهري محدد لهذا العدد؛ يبقى معلّقًا."
     },
     {
       "id": "dhikr_two_words",
@@ -42,7 +58,11 @@
       "narrator": "Abu Hurairah",
       "reference": "Sahih al-Bukhari 6406; Sahih Muslim 2694",
       "source_url": "https://sunnah.com/bukhari:6406",
-      "status": "pending_editorial_review"
+      "status": "pending_editorial_review",
+      "al_azhar_reference": "https://azhar.eg/fatwacenter/fatwa/a7waal/ArtMID/7989/ArticleID/32746/azhar.eg/fatwacenter/مشروعات-تثقيفية/قدوة",
+      "al_azhar_match_scope": "المصدر الرسمي للأزهر يورد النص: سبحان الله وبحمده، سبحان الله العظيم، عن أبي هريرة، ويعزوه إلى البخاري دون رقم حديث في الصفحة.",
+      "text_payload_in_app": "not_found_in_athkar_catalog; related_tasbih_phrase_exists",
+      "review_finding": "العبارة موجودة حرفيًا في قائمة التسبيح العامة داخل dhikr_phrase.dart؛ أما سجل الحديث فلا يحمل متنًا مستقلًا. يلزم ربطه بنص مصدر محدد وعدم دمج اختلافات الروايات."
     },
     {
       "id": "prayer_on_time",
@@ -50,13 +70,17 @@
       "narrator": "Abdullah ibn Masud",
       "reference": "Sahih al-Bukhari 527; Sahih Muslim 85",
       "source_url": "https://sunnah.com/bukhari:527",
-      "status": "pending_editorial_review"
+      "status": "pending_editorial_review",
+      "al_azhar_reference": "https://service.azhar.eg/Services/FatawaBank/226/",
+      "al_azhar_match_scope": "مركز الأزهر العالمي للفتوى الإلكترونية يورد حديث عبد الله بن مسعود: الصلاة على وقتها، ويذكر البخاري 527 ومسلم 85.",
+      "text_payload_in_app": "not_found_in_repository_seed",
+      "review_finding": "المرجع والراوي والتخريج مؤيدة مباشرة من المصدر الأزهري؛ لا يوجد متن محفوظ في كتالوج الأذكار للمقارنة الحرفية."
     }
   ],
   "review_audit": {
-    "checked_utc": "2026-11-13",
-    "audit_scope": "Reference existence, Arabic matn displayed by primary digital hadith source where available, narrator attribution, and source numbering. This is source verification, not independent scholarly/editorial approval or a printed-edition collation.",
-    "status": "source_checked_pending_qualified_editorial_signoff",
+    "checked_utc": "2026-11-14",
+    "audit_scope": "Repository code and Arabic UI tasbih strings inspected; official Al-Azhar publications checked for exact relevant wording where located. This does not substitute for comparing absent catalog payloads or qualified final editorial sign-off.",
+    "status": "partial_source_and_code_audit_pending_payload_and_editorial_signoff",
     "sources": [
       {
         "id": "sayyid_istighfar_morning",
@@ -90,7 +114,7 @@
       }
     ],
     "publication_decision": "not_approved_for_public_release",
-    "reason": "The project owner selected official Al-Azhar Egyptian sources as the preferred institutional reference. Existing entries still lack exact item-specific Al-Azhar citations and qualified editorial sign-off; keep all entries pending and do not publish.",
+    "reason": "The repository does not contain the six Arabic adhkar matn payloads referenced by the review manifest. Exact string comparison is therefore impossible. Three records have relevant official Al-Azhar corroboration (with scope limitations); two 100-count records have no exact Al-Azhar citation located in this search; prayer-on-time has direct Al-Azhar corroboration. All remain pending.",
     "policy_decision_date": "2026-11-14"
   },
   "source_policy": {
@@ -104,5 +128,57 @@
     "primary_hadith_collection_reference_still_required": true,
     "missing_exact_al_azhar_reference_action": "keep_pending_editorial_review",
     "note": "No Al-Azhar citation is assigned to an entry unless an exact, relevant official publication has been located and checked."
+  },
+  "code_text_audit": {
+    "checked_utc": "2026-11-14",
+    "files_checked": [
+      "project/lib/features/athkar/data/athkar_content_seed.dart",
+      "project/lib/features/tasbih/domain/dhikr_phrase.dart"
+    ],
+    "findings": [
+      "athkar_content_seed.dart لا يحتوي نصوص أذكار؛ ينفذ حذف السجلات ذات حالة pending_editorial_review من ثلاثة جداول.",
+      "ATHKAR_CONTENT_REVIEW.json يحتوي ستة معرفات ومراجع، لكنه لا يحتوي حقول متن عربي أو تشكيل؛ لذلك لا يمكن إجراء مطابقة حرفية لمتون هذه السجلات.",
+      "قائمة التسبيح العامة تحتوي: سبحان الله؛ الحمد لله؛ الله أكبر؛ اللهم صل وسلم على نبينا محمد؛ أستغفر الله وأتوب إليه؛ سبحان الله وبحمده سبحان الله العظيم.",
+      "الأعداد الافتراضية 33 و100 هي أهداف عداد واجهة في DhikrPhrase وليست بحد ذاتها إثباتًا أن كل عبارة ورد لها هذا العدد في السنة. يجب عرضها كهدف قابل للتعديل لا كنسبة حديثية ما لم يوثق دليل العدد."
+    ],
+    "tasbih_phrase_review": [
+      {
+        "id": "subhanallah",
+        "text": "سبحان الله",
+        "target": 33,
+        "classification": "ذكر عام؛ العدد هدف واجهة لا توثيق لعدد مخصوص"
+      },
+      {
+        "id": "alhamdulillah",
+        "text": "الحمد لله",
+        "target": 33,
+        "classification": "ذكر عام؛ العدد هدف واجهة لا توثيق لعدد مخصوص"
+      },
+      {
+        "id": "allahuakbar",
+        "text": "الله أكبر",
+        "target": 33,
+        "classification": "ذكر عام؛ العدد هدف واجهة لا توثيق لعدد مخصوص"
+      },
+      {
+        "id": "salawat",
+        "text": "اللهم صل وسلم على نبينا محمد",
+        "target": 100,
+        "classification": "صيغة صلاة عامة؛ العدد هدف واجهة لا توثيق لعدد مخصوص"
+      },
+      {
+        "id": "istighfar",
+        "text": "أستغفر الله وأتوب إليه",
+        "target": 100,
+        "classification": "صيغة استغفار عامة؛ العدد هدف واجهة لا توثيق لعدد مخصوص"
+      },
+      {
+        "id": "tasbih_azim",
+        "text": "سبحان الله وبحمده سبحان الله العظيم",
+        "target": 100,
+        "classification": "ورد نص الحديث في مصدر الأزهر عن أبي هريرة؛ لا ينبغي الخلط بين فضيلة الحديث وبين تعيين عدده بمائة في هذا العداد"
+      }
+    ],
+    "limitations": "لم أعثر في شجرة المصدر على نصوص الأذكار الستة نفسها في كتالوج قابل للمقارنة. لا يُسمح بتغيير أي سجل إلى verified أو approved بناءً على هذه المراجعة الجزئية."
   }
 }
