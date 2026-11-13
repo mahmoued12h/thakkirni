@@ -31,6 +31,7 @@ jobs:
           cp -a extracted/thakkirni/. project/
           mkdir -p project/assets/audio
           python3 .github/scripts/prepare_source.py
+          python3 .github/scripts/apply_stage7_features.py
           python3 .github/scripts/add_profile_name.py
           python3 .github/scripts/fix_compile_errors.py
           python3 .github/scripts/enforce_religious_content_gate.py
@@ -82,6 +83,9 @@ jobs:
         run: |
           flutter create --platforms=android .
           if [ ! -f ../extracted/thakkirni/test/widget_test.dart ]; then rm -f test/widget_test.dart; fi
+
+      - name: Pin compatible Android Gradle toolchain
+        run: python3 .github/scripts/pin_android_gradle.py
 
       - name: Enable Android core library desugaring
         working-directory: project
