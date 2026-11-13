@@ -1,0 +1,673 @@
+# سجل مراجعة صفحات مصحف المدينة — حفص عن عاصم
+
+**الحالة العامة: لم تبدأ المراجعة — لا توجد صفحات معتمدة في هذا السجل.**
+
+هذا السجل مخصص لتوثيق مراجعة النسخة الرسمية من صفحات مصحف المدينة برواية حفص عن عاصم بعد استلام ملفات الصفحات الأصلية من مجمع الملك فهد لطباعة المصحف الشريف والتحقق من مصدرها وإصدارها وترخيصها. وجود 604 صفحة متوقعة لا يعني أن صور الصفحات أو ملفاتها متاحة أو أنها تمت مراجعتها.
+
+## بيانات النسخة المطلوبة قبل بدء المراجعة
+
+| الحقل | القيمة |
+|---|---|
+| الجهة الناشرة | مجمع الملك فهد لطباعة المصحف الشريف |
+| الرواية | حفص عن عاصم |
+| الإصدار/الطبعة | غير مثبتة — تنتظر ملف الحزمة الرسمي وبياناته |
+| مصدر الملفات المباشر | غير مستلم بعد |
+| تاريخ الاستلام | لم يتم |
+| الترخيص/إذن إعادة الاستخدام | لم يتم التحقق |
+| بصمة SHA-256 للحزمة | لم تُحسب |
+| إجمالي الصفحات المتوقع | 604 |
+| المراجع الفني | لم يعيّن |
+| المراجع الشرعي/المصحفي المؤهل | لم يعيّن |
+| قرار الاعتماد | **معلّق — ممنوع النشر** |
+
+## منهجية المراجعة صفحةً صفحة
+
+لكل صفحة، يجب حفظ ومراجعة ما يلي:
+
+1. رقم الصفحة في ملف المصدر ورقمها المطبوع داخل المصحف.
+2. بصمة SHA-256 لملف الصفحة الأصلي، دون تعديل.
+3. بداية الصفحة ونهايتها: السورة والآية، ومطابقة ذلك لفهرس النسخة نفسها.
+4. مطابقة ترتيب الآيات والرسم العثماني والضبط والحركات وعلامات الوقف والسجدة وأرقام الأجزاء والأحزاب حيث تظهر.
+5. فحص عدم سقوط أو تكرار أو قص أي سطر أو كلمة أو علامة من حواف الصفحة.
+6. مقارنة مرئية دقيقة مع مرجع رسمي من **الإصدار نفسه**، وليس صورة من رواية أو طبعة مختلفة.
+7. فحص وضوح العرض والتكبير والاتجاه وعدم تشويه أو قص النص على أجهزة Android.
+8. تسجيل الفروقات مع موضعها ولقطة/دليل المقارنة، ثم إيقاف اعتماد الصفحة حتى حل كل فرق.
+9. توقيع المراجع الفني والمراجع المصحفي المؤهل على الصفحة والإصدار المحدد.
+
+لا تكفي مطابقة OCR أو عدد الآيات أو بيانات الصفحات وحدها لاعتماد الرسم والضبط. لا يُسمح بتصحيح ملف الصفحة يدويًا؛ عند وجود اختلاف يجب الرجوع إلى ملف الناشر الأصلي.
+
+## حالات المراجعة
+
+- `not_received`: ملف الصفحة غير مستلم.
+- `pending`: مستلم لكن لم يراجع.
+- `technical_checked`: فحص تقني فقط؛ ليس اعتمادًا مصحفيًا.
+- `needs_correction`: اختلاف أو مشكلة؛ ممنوع النشر.
+- `editorially_reviewed`: تمت مراجعة الصفحة من مراجع مصحفي مؤهل مع تسجيل الدليل.
+- `approved_for_release`: اكتملت مراجعة الصفحة الفنية والمصحفية وحقوق الاستخدام، واعتمدت ضمن إصدار محدد.
+
+لا يجوز الانتقال إلى `approved_for_release` دون اسم المراجع المؤهل وتاريخ المراجعة ودليل المقارنة وبصمة الملف.
+
+## سجل الصفحات
+
+كل الصفحات التالية حالتها `not_received` حتى استلام حزمة الصفحات الرسمية. لا تعني القائمة أن الصفحات موجودة أو أنها فُحصت.
+
+| الصفحة | حالة الملف | الحالة الفنية | المراجعة المصحفية | بصمة الملف | الملاحظات |
+|---:|---|---|---|---|---|
+| 1 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 2 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 3 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 4 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 5 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 6 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 7 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 8 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 9 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 10 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 11 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 12 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 13 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 14 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 15 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 16 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 17 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 18 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 19 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 20 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 21 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 22 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 23 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 24 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 25 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 26 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 27 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 28 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 29 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 30 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 31 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 32 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 33 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 34 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 35 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 36 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 37 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 38 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 39 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 40 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 41 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 42 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 43 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 44 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 45 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 46 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 47 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 48 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 49 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 50 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 51 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 52 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 53 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 54 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 55 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 56 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 57 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 58 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 59 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 60 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 61 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 62 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 63 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 64 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 65 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 66 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 67 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 68 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 69 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 70 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 71 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 72 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 73 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 74 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 75 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 76 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 77 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 78 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 79 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 80 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 81 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 82 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 83 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 84 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 85 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 86 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 87 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 88 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 89 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 90 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 91 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 92 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 93 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 94 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 95 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 96 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 97 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 98 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 99 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 100 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 101 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 102 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 103 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 104 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 105 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 106 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 107 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 108 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 109 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 110 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 111 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 112 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 113 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 114 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 115 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 116 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 117 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 118 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 119 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 120 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 121 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 122 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 123 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 124 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 125 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 126 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 127 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 128 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 129 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 130 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 131 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 132 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 133 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 134 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 135 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 136 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 137 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 138 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 139 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 140 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 141 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 142 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 143 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 144 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 145 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 146 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 147 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 148 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 149 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 150 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 151 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 152 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 153 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 154 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 155 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 156 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 157 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 158 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 159 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 160 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 161 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 162 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 163 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 164 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 165 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 166 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 167 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 168 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 169 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 170 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 171 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 172 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 173 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 174 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 175 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 176 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 177 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 178 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 179 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 180 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 181 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 182 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 183 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 184 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 185 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 186 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 187 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 188 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 189 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 190 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 191 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 192 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 193 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 194 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 195 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 196 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 197 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 198 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 199 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 200 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 201 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 202 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 203 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 204 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 205 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 206 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 207 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 208 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 209 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 210 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 211 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 212 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 213 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 214 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 215 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 216 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 217 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 218 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 219 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 220 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 221 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 222 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 223 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 224 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 225 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 226 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 227 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 228 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 229 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 230 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 231 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 232 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 233 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 234 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 235 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 236 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 237 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 238 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 239 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 240 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 241 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 242 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 243 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 244 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 245 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 246 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 247 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 248 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 249 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 250 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 251 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 252 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 253 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 254 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 255 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 256 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 257 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 258 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 259 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 260 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 261 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 262 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 263 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 264 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 265 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 266 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 267 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 268 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 269 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 270 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 271 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 272 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 273 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 274 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 275 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 276 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 277 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 278 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 279 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 280 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 281 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 282 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 283 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 284 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 285 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 286 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 287 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 288 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 289 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 290 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 291 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 292 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 293 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 294 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 295 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 296 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 297 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 298 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 299 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 300 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 301 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 302 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 303 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 304 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 305 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 306 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 307 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 308 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 309 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 310 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 311 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 312 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 313 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 314 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 315 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 316 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 317 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 318 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 319 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 320 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 321 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 322 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 323 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 324 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 325 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 326 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 327 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 328 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 329 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 330 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 331 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 332 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 333 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 334 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 335 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 336 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 337 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 338 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 339 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 340 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 341 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 342 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 343 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 344 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 345 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 346 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 347 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 348 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 349 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 350 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 351 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 352 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 353 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 354 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 355 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 356 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 357 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 358 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 359 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 360 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 361 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 362 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 363 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 364 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 365 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 366 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 367 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 368 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 369 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 370 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 371 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 372 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 373 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 374 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 375 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 376 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 377 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 378 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 379 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 380 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 381 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 382 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 383 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 384 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 385 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 386 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 387 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 388 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 389 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 390 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 391 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 392 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 393 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 394 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 395 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 396 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 397 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 398 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 399 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 400 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 401 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 402 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 403 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 404 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 405 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 406 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 407 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 408 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 409 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 410 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 411 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 412 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 413 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 414 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 415 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 416 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 417 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 418 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 419 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 420 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 421 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 422 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 423 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 424 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 425 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 426 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 427 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 428 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 429 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 430 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 431 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 432 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 433 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 434 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 435 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 436 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 437 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 438 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 439 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 440 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 441 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 442 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 443 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 444 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 445 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 446 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 447 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 448 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 449 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 450 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 451 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 452 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 453 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 454 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 455 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 456 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 457 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 458 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 459 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 460 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 461 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 462 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 463 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 464 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 465 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 466 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 467 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 468 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 469 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 470 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 471 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 472 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 473 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 474 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 475 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 476 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 477 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 478 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 479 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 480 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 481 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 482 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 483 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 484 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 485 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 486 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 487 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 488 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 489 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 490 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 491 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 492 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 493 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 494 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 495 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 496 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 497 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 498 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 499 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 500 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 501 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 502 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 503 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 504 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 505 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 506 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 507 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 508 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 509 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 510 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 511 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 512 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 513 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 514 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 515 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 516 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 517 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 518 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 519 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 520 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 521 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 522 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 523 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 524 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 525 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 526 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 527 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 528 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 529 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 530 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 531 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 532 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 533 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 534 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 535 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 536 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 537 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 538 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 539 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 540 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 541 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 542 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 543 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 544 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 545 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 546 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 547 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 548 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 549 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 550 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 551 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 552 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 553 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 554 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 555 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 556 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 557 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 558 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 559 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 560 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 561 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 562 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 563 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 564 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 565 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 566 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 567 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 568 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 569 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 570 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 571 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 572 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 573 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 574 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 575 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 576 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 577 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 578 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 579 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 580 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 581 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 582 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 583 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 584 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 585 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 586 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 587 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 588 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 589 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 590 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 591 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 592 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 593 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 594 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 595 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 596 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 597 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 598 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 599 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 600 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 601 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 602 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 603 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+| 604 | not_received | pending | pending | — | لم تُستلم صفحة المصدر الرسمية |
+
+## بوابة اعتماد النسخة كاملة
+
+لا يُعتمد المصحف كاملًا ولا يُفعّل في التطبيق حتى:
+
+- استلام الحزمة الرسمية كاملة وبيانات الطبعة والترخيص.
+- التحقق من سلامة جميع الملفات وبصماتها.
+- التأكد من وجود 604 صفحة كاملة بالترتيب، ومطابقة بدايات/نهايات الصفحات للبيانات الرسمية للطبعة نفسها.
+- إتمام مراجعة كل صفحة وتوثيقها وفق المنهجية أعلاه.
+- إغلاق جميع الملاحظات والفروقات.
+- توقيع المراجع المصحفي المؤهل والمراجع الفني على سجل الإصدار.
+- اجتياز اختبار العرض دون اتصال على أجهزة فعلية.
+
+**قرار هذا السجل عند إنشائه: معلّق. لا توجد أي صفحة معتمدة بعد.**
