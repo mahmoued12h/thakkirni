@@ -242,7 +242,7 @@ class NightPrayerHomeCard extends ConsumerWidget {
   }
 }
 '''
- hs=hs.replace("import '../../prayers/presentation/night_prayer_card.dart';","import '../../prayers/presentation/night_prayer_card.dart';\\nimport '../../prayers/data/night_prayer_service.dart';",1)
+ hs=hs.replace("import '../../prayers/presentation/night_prayer_card.dart';","import '../../prayers/presentation/night_prayer_card.dart';\nimport '../../prayers/data/night_prayer_service.dart';\nimport '../../prayers/data/location_service.dart';\nimport '../../prayers/domain/prayer_schedule.dart';",1)
  home.write_text(hs,encoding="utf-8")
 
 print("Night prayer card, reminder service and calculation test installed")
