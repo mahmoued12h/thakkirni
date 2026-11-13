@@ -20,16 +20,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify and extract Flutter source
+      - name: Prepare canonical checked-in Flutter source
         run: |
           set -euo pipefail
-          test -f thakkirni_stage7_arabic_english_fixed.zip
-          unzip -t thakkirni_stage7_arabic_english_fixed.zip
-          mkdir -p project
-          unzip -q thakkirni_stage7_arabic_english_fixed.zip -d extracted
-          test -d extracted/thakkirni
-          cp -a extracted/thakkirni/. project/
-          mkdir -p project/assets/audio
+          test -f project/pubspec.yaml
+          test -f project/lib/main.dart
           python3 .github/scripts/prepare_source.py
           python3 .github/scripts/apply_worship_tracking.py
           python3 .github/scripts/apply_worship_tracking_fixes.py
@@ -41,7 +36,6 @@ jobs:
           python3 .github/scripts/remove_unreviewed_home_content.py
           python3 - <<'PY'
           from pathlib import Path
-
           script = Path("project/tools/fetch_tanzil_quran.py")
           source = script.read_text(encoding="utf-8")
           if "import urllib.parse" in source and "urllib.parse.urlencode" in source:
@@ -58,8 +52,7 @@ jobs:
           if len(filtered) != len(lines):
               path.write_text("".join(filtered), encoding="utf-8")
           PY
-
-      - name: Upload extracted Flutter source for review
+      - name: Upload canonical Flutter source for review
         uses: actions/upload-artifact@v4
         with:
           name: thakkirni-extracted-source
@@ -101,7 +94,6 @@ jobs:
         working-directory: project
         run: |
           flutter create --platforms=android .
-          if [ ! -f ../extracted/thakkirni/test/widget_test.dart ]; then rm -f test/widget_test.dart; fi
 
       - name: Enable Android core library desugaring
         working-directory: project
