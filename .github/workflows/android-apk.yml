@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: thakkirni-android-${{ github.ref }}
@@ -23,7 +23,11 @@ jobs:
       - name: Verify and extract Flutter source
         run: |
           set -euo pipefail
-          test -f thakkirni_stage7_arabic_english_fixed.zip
+          if [ -f project/.thakkirni-canonical-source ]; then
+            echo "Using the canonical Flutter source tracked in the repository."
+          else
+            echo "One-time migration: preparing the archived source into the canonical project tree."
+            test -f thakkirni_stage7_arabic_english_fixed.zip
           unzip -t thakkirni_stage7_arabic_english_fixed.zip
           mkdir -p project
           unzip -q thakkirni_stage7_arabic_english_fixed.zip -d extracted
@@ -54,6 +58,30 @@ jobs:
               print("No matching urllib shadowing pattern; leaving source unchanged.")
           PY
           python3 project/tools/fetch_tanzil_quran.py
+          # Apply the one known source cleanup before making this tree canonical.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("project/lib/features/athkar/data/athkar_content_seed.dart")
+          source = path.read_text(encoding="utf-8")
+          source = source.replace("import 'package:drift/drift.dart';\\n", "")
+          path.write_text(source, encoding="utf-8")
+          PY
+            touch project/.thakkirni-canonical-source
+          fi
+
+      - name: Commit canonical Flutter source once
+        run: |
+          set -euo pipefail
+          if [ -f project/.thakkirni-canonical-source ] && ! git ls-files --error-unmatch project/.thakkirni-canonical-source >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f project
+            git commit -m "Add canonical Thakkirni Flutter source"
+            git push origin HEAD:main
+            echo "Canonical Flutter source committed. The next workflow run will build directly from it."
+          else
+            echo "Canonical Flutter source already tracked; no migration commit needed."
+          fi
 
       - name: Upload extracted Flutter source for review
         uses: actions/upload-artifact@v4
@@ -183,24 +211,6 @@ jobs:
       - name: Run tests
         working-directory: project
         run: flutter test
-
-      - name: Remove confirmed unused import
-        working-directory: project
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("lib/features/athkar/data/athkar_content_seed.dart")
-          source = path.read_text(encoding="utf-8")
-          lines = source.splitlines(keepends=True)
-          filtered = [line for line in lines
-                      if line.strip() != "import 'package:drift/drift.dart';"]
-          if len(filtered) != len(lines):
-              path.write_text("".join(filtered), encoding="utf-8")
-              print("Removed the confirmed unused Drift import.")
-          else:
-              print("Unused Drift import is already absent.")
-          PY
 
       - name: Analyze source (warnings and errors remain blocking)
         working-directory: project
