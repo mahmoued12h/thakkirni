@@ -30,6 +30,23 @@ class QuranRepository {
         .get();
   }
 
+  Future<QuranAyah?> getAyahByVerseKey(String verseKey) async {
+    if (!await hasPublishableQuran) return null;
+    return (db.select(db.quranAyahs)
+          ..where((ayah) => ayah.verseKey.equals(verseKey)))
+        .getSingleOrNull();
+  }
+
+  Future<List<QuranAyah>> getPageAyahs(int pageNumber) async {
+    if (pageNumber < 1 || pageNumber > 604 || !await hasPublishableQuran) {
+      return const [];
+    }
+    return (db.select(db.quranAyahs)
+          ..where((ayah) => ayah.pageNumber.equals(pageNumber))
+          ..orderBy([(ayah) => OrderingTerm.asc(ayah.id)]))
+        .get();
+  }
+
   Future<List<QuranAyah>> search(String query, {int limit = 100}) async {
     final normalized = normalizeArabicSearch(query);
     if (normalized.isEmpty || !await hasPublishableQuran) return const [];
