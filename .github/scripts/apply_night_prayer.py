@@ -44,18 +44,18 @@ class NightPrayerNotificationService {
   _initialized=true;
  }
  Future<bool> enabled() async=>(await SharedPreferences.getInstance()).getBool(_enabled)??false;
- Future<void> setEnabled(bool v) async=>(await SharedPreferences.getInstance()).setBool(_enabled,v);
+ Future<void> setEnabled(bool v) async { final p=await SharedPreferences.getInstance(); await p.setBool(_enabled,v); }
  Future<NightPrayerReminder> reminderKind() async {
   final p=await SharedPreferences.getInstance();
   return NightPrayerReminder.values.firstWhere((v)=>v.name==(p.getString(_kind)??'thirdLast'),orElse:()=>NightPrayerReminder.thirdLast);
  }
- Future<void> setReminderKind(NightPrayerReminder v) async=>(await SharedPreferences.getInstance()).setString(_kind,v.name);
+ Future<void> setReminderKind(NightPrayerReminder v) async { final p=await SharedPreferences.getInstance(); await p.setString(_kind,v.name); }
  Future<int> beforeFajrMinutes() async=>(await SharedPreferences.getInstance()).getInt(_before)??30;
- Future<void> setBeforeFajrMinutes(int v) async=>(await SharedPreferences.getInstance()).setInt(_before,v.clamp(5,180).toInt());
+ Future<void> setBeforeFajrMinutes(int v) async { final p=await SharedPreferences.getInstance(); await p.setInt(_before,v.clamp(5,180).toInt()); }
  Future<int> qiyamTarget() async=>(await SharedPreferences.getInstance()).getInt(_target)??8;
- Future<void> setQiyamTarget(int v) async=>(await SharedPreferences.getInstance()).setInt(_target,v.clamp(2,40).toInt());
+ Future<void> setQiyamTarget(int v) async { final p=await SharedPreferences.getInstance(); await p.setInt(_target,v.clamp(2,40).toInt()); }
  Future<int> witrChoice() async=>(await SharedPreferences.getInstance()).getInt(_witr)??1;
- Future<void> setWitrChoice(int v) async=>(await SharedPreferences.getInstance()).setInt(_witr,v);
+ Future<void> setWitrChoice(int v) async { final p=await SharedPreferences.getInstance(); await p.setInt(_witr,v); }
  Future<void> cancel() async {await initialize();for(var i=0;i<_days;i++){await _plugin.cancel(_id+i);}}
  Future<void> rescheduleUpcoming({required DeviceCoordinates coordinates,required Madhab madhab,required PrayerCalculationService calculationService}) async {
   await initialize();await cancel();
