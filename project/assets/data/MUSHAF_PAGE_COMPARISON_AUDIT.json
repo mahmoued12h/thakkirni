@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "status": "comparison_complete_review_only",
+  "scope": "Compare page-start verse keys for current app page metadata against KFGQPC Hafs v18 developer mapping candidate. This is a metadata comparison, not visual proof of a page facsimile.",
+  "current_app_source": {
+    "publisher": "Tanzil Project",
+    "edition": "Uthmani Version 1.1",
+    "file": "tanzil_quran_metadata.xml"
+  },
+  "reference_source": {
+    "publisher": "King Fahd Glorious Quran Printing Complex (KFGQPC)",
+    "edition": "Hafs v18",
+    "file": "kfgqpc_hafs_v18_page_line_map_review_candidate.json",
+    "provenance": "community-maintained mirror; not direct publisher download"
+  },
+  "total_pages_compared": 604,
+  "exact_start_matches": 579,
+  "start_mismatches": 25,
+  "mismatches": [
+    {
+      "page": 121,
+      "tanzil_start": "5:77",
+      "kfgqpc_v18_start": "5:78"
+    },
+    {
+      "page": 122,
+      "tanzil_start": "5:83",
+      "kfgqpc_v18_start": "5:84"
+    },
+    {
+      "page": 123,
+      "tanzil_start": "5:90",
+      "kfgqpc_v18_start": "5:91"
+    },
+    {
+      "page": 145,
+      "tanzil_start": "6:132",
+      "kfgqpc_v18_start": "6:131"
+    },
+    {
+      "page": 532,
+      "tanzil_start": "55:17",
+      "kfgqpc_v18_start": "55:19"
+    },
+    {
+      "page": 533,
+      "tanzil_start": "55:41",
+      "kfgqpc_v18_start": "55:42"
+    },
+    {
+      "page": 534,
+      "tanzil_start": "55:68",
+      "kfgqpc_v18_start": "55:70"
+    },
+    {
+      "page": 565,
+      "tanzil_start": "68:16",
+      "kfgqpc_v18_start": "68:17"
+    },
+    {
+      "page": 568,
+      "tanzil_start": "69:35",
+      "kfgqpc_v18_start": "69:36"
+    },
+    {
+      "page": 570,
+      "tanzil_start": "70:40",
+      "kfgqpc_v18_start": "70:41"
+    },
+    {
+      "page": 576,
+      "tanzil_start": "74:18",
+      "kfgqpc_v18_start": "74:19"
+    },
+    {
+      "page": 584,
+      "tanzil_start": "79:16",
+      "kfgqpc_v18_start": "79:17"
+    },
+    {
+      "page": 586,
+      "tanzil_start": "81:1",
+      "kfgqpc_v18_start": "80:41"
+    },
+    {
+      "page": 588,
+      "tanzil_start": "83:7",
+      "kfgqpc_v18_start": "83:5"
+    },
+    {
+      "page": 589,
+      "tanzil_start": "83:35",
+      "kfgqpc_v18_start": "83:34"
+    },
+    {
+      "page": 590,
+      "tanzil_start": "85:1",
+      "kfgqpc_v18_start": "84:25"
+    },
+    {
+      "page": 592,
+      "tanzil_start": "87:16",
+      "kfgqpc_v18_start": "87:11"
+    },
+    {
+      "page": 593,
+      "tanzil_start": "89:1",
+      "kfgqpc_v18_start": "88:23"
+    },
+    {
+      "page": 594,
+      "tanzil_start": "89:24",
+      "kfgqpc_v18_start": "89:23"
+    },
+    {
+      "page": 595,
+      "tanzil_start": "91:1",
+      "kfgqpc_v18_start": "90:19"
+    },
+    {
+      "page": 596,
+      "tanzil_start": "92:15",
+      "kfgqpc_v18_start": "92:10"
+    },
+    {
+      "page": 597,
+      "tanzil_start": "95:1",
+      "kfgqpc_v18_start": "94:3"
+    },
+    {
+      "page": 598,
+      "tanzil_start": "97:1",
+      "kfgqpc_v18_start": "96:13"
+    },
+    {
+      "page": 599,
+      "tanzil_start": "98:8",
+      "kfgqpc_v18_start": "98:6"
+    },
+    {
+      "page": 600,
+      "tanzil_start": "100:10",
+      "kfgqpc_v18_start": "100:6"
+    }
+  ],
+  "interpretation": "The metadata sources disagree on page-start verse keys for listed pages. This is not proof that either source is wrong; editions/layouts may differ. Do not replace current mapping until exact target edition is confirmed by KFGQPC and visually reviewed.",
+  "app_rendering_review": {
+    "current_reader": "PageView items are rendered from a ListView of whole ayah Text widgets with adjustable font size and line height. The page view does not consume page-specific line_start/line_end, fixed 15-line positions, or scanned page artwork.",
+    "conclusion": "Current implementation is a paginated verse text reader, not a page-faithful 604-page Madinah Mushaf facsimile."
+  }
+}
