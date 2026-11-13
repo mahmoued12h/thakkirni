@@ -357,6 +357,75 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   String _plainTafsirText(String htmlText) => parseFragment(htmlText).text ?? htmlText;
 
+  Future<void> _showPageJumpDialog() async {
+    final controller = TextEditingController(text: '$_currentPage');
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('الانتقال إلى صفحة'),
+        content: TextField(controller: controller, autofocus: true, keyboardType: TextInputType.number, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'رقم الصفحة', helperText: 'أدخل رقمًا من ١ إلى ٦٠٤')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(onPressed: () { final page = int.tryParse(controller.text.trim()); if (page != null && page >= 1 && page <= 604) Navigator.pop(dialogContext, page); }, child: const Text('انتقال')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (selected == null || !mounted) return;
+    _pageController.jumpToPage(selected - 1);
+  }
+
+  Future<void> _showSurahIndex() async {
+    final chapters = await ref.read(quranChaptersProvider.future);
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, showDragHandle: true,
+      builder: (sheetContext) => SafeArea(child: SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * 0.72,
+        child: ListView.builder(
+          itemCount: chapters.length,
+          itemBuilder: (context, index) {
+            final chapter = chapters[index];
+            return ListTile(
+              leading: CircleAvatar(child: Text('${chapter.chapterNumber}')),
+              title: Text(chapter.arabicName, textDirection: TextDirection.rtl),
+              subtitle: Text('${chapter.versesCount} آية · ${chapter.revelationPlace == 'makkah' ? 'مكية' : 'مدنية'}'),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+                final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey('${chapter.chapterNumber}:1');
+                if (!mounted || ayah?.pageNumber == null) return;
+                _pageController.jumpToPage(ayah!.pageNumber! - 1);
+              },
+            );
+          },
+        ),
+      )),
+    );
+  }
+
+  Future<void> _showSavedBookmarks() async {
+    final bookmarks = await ref.read(quranRepositoryProvider).watchBookmarks().first;
+    if (!mounted) return;
+    if (bookmarks.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا توجد علامات مرجعية محفوظة بعد.'))); return; }
+    await showModalBottomSheet<void>(
+      context: context, showDragHandle: true,
+      builder: (sheetContext) => SafeArea(child: ListView(
+        shrinkWrap: true,
+        children: bookmarks.map((bookmark) => ListTile(
+          leading: const Icon(Icons.bookmark_outline),
+          title: Text('سورة ${bookmark.surahNumber} · آية ${bookmark.ayahNumber}'),
+          subtitle: bookmark.label == null ? null : Text(bookmark.label!),
+          onTap: () async {
+            Navigator.pop(sheetContext);
+            final ayah = await ref.read(quranRepositoryProvider).getAyahByVerseKey('${bookmark.surahNumber}:${bookmark.ayahNumber}');
+            if (!mounted || ayah?.pageNumber == null) return;
+            _pageController.jumpToPage(ayah!.pageNumber! - 1);
+          },
+        )).toList(),
+      )),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final repository = ref.watch(quranRepositoryProvider);
@@ -365,6 +434,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       appBar: AppBar(
         title: Text('المصحف الشريف · صفحة $_currentPage'),
         actions: [
+          IconButton(tooltip: 'الفهرس', onPressed: _showSurahIndex, icon: const Icon(Icons.list_alt_rounded)),
+          IconButton(tooltip: 'العلامات المرجعية', onPressed: _showSavedBookmarks, icon: const Icon(Icons.bookmarks_outlined)),
+          IconButton(tooltip: 'الانتقال إلى صفحة', onPressed: _showPageJumpDialog, icon: const Icon(Icons.find_in_page_outlined)),
           IconButton(
             tooltip: 'الصفحة السابقة',
             onPressed: _currentPage > 1 ? () => _pageController.previousPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
