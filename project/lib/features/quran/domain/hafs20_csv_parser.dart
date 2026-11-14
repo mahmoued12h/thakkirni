@@ -92,7 +92,8 @@ class Hafs20AyahCsvParser {
     }
     for (var surah = 1; surah <= 114; surah++) {
       final surahRecords = records.where((record) => record.surah == surah);
-      final expectedAyah = expectedSurahCounts[surah - 1];\n      if (surahRecords.length != expectedAyah) {\n        throw FormatException('Unexpected ayah count for surah $surah.');\n      }
+      final expectedAyah = expectedSurahCounts[surah - 1];
+      if (surahRecords.length != expectedAyah) {\n        throw FormatException('Unexpected ayah count for surah $surah.');\n      }
       if (expectedAyah == 0) {
         throw FormatException('Missing surah $surah in Hafs 20 CSV.');
       }
