@@ -23,3 +23,19 @@ def test_manifest_ids_are_unique():
     data = json.loads(MANIFEST.read_text(encoding='utf-8'))
     ids = [item['id'] for item in data['entries']]
     assert len(ids) == len(set(ids))
+
+
+CANDIDATES = ROOT / 'assets' / 'data' / 'ADHKAR_DUA_HADITH_CANDIDATES.json'
+
+
+def test_candidate_content_is_traceable_and_not_approved():
+    data = json.loads(CANDIDATES.read_text(encoding='utf-8'))
+    assert data['release_status'] == 'pending_editorial_review'
+    ids = [item['id'] for item in data['candidates']]
+    assert len(ids) == len(set(ids))
+    for item in data['candidates']:
+        assert item['arabic_text'].strip()
+        assert item['source_reference'].strip()
+        assert item['source_url'].startswith('https://')
+        assert item['review_status'] == 'pending_editorial_review'
+        assert 'required_checks' in item
