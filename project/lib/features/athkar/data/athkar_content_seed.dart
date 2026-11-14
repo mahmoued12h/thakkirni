@@ -5,92 +5,95 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 
-/// Installs only the source-checked publication batch bundled with the app.
-///
-/// Installation is idempotent and non-destructive: existing rows (including
-/// pending editorial work) are never overwritten or deleted.
+/// Installs source-checked publication batches bundled with the app.
+/// Idempotent and non-destructive: existing rows are never overwritten/deleted.
 class AthkarContentSeed {
   const AthkarContentSeed._();
 
+  static const _batchPaths = [
+    'assets/data/approved_religious_content_batch_001.json',
+    'assets/data/approved_religious_content_batch_002.json',
+  ];
+
   static Future<void> install(AppDatabase db) async {
-    final raw = await rootBundle.loadString(
-      'assets/data/approved_religious_content_batch_001.json',
-    );
-    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    for (final path in _batchPaths) {
+      final raw = await rootBundle.loadString(path);
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
 
-    await db.transaction(() async {
-      final now = DateTime.now();
+      await db.transaction(() async {
+        final now = DateTime.now();
 
-      for (final source in decoded['sources'] as List<dynamic>) {
-        final item = source as Map<String, dynamic>;
-        final sourceId = item['source_id'] as String;
-        final existing = await (db.select(db.contentSourceRegistry)
-              ..where((row) => row.sourceId.equals(sourceId)))
-            .getSingleOrNull();
-        if (existing != null) continue;
+        for (final source in decoded['sources'] as List<dynamic>) {
+          final item = source as Map<String, dynamic>;
+          final sourceId = item['source_id'] as String;
+          final existing = await (db.select(db.contentSourceRegistry)
+                ..where((row) => row.sourceId.equals(sourceId)))
+              .getSingleOrNull();
+          if (existing != null) continue;
 
-        await db.into(db.contentSourceRegistry).insert(
-          ContentSourceRegistryCompanion.insert(
-            sourceId: sourceId,
-            contentType: item['content_type'] as String,
-            publisher: item['publisher'] as String,
-            edition: item['edition'] as String,
-            license: item['license'] as String,
-            sourceUrl: item['source_url'] as String,
-            sha256: item['sha256'] as String,
-            verificationStatus: item['verification_status'] as String,
-            retrievedAt: now,
-            verifiedAt: Value(now),
-            reviewer: Value(item['reviewer'] as String?),
-            notes: Value(item['notes'] as String?),
-          ),
-        );
-      }
+          await db.into(db.contentSourceRegistry).insert(
+            ContentSourceRegistryCompanion.insert(
+              sourceId: sourceId,
+              contentType: item['content_type'] as String,
+              publisher: item['publisher'] as String,
+              edition: item['edition'] as String,
+              license: item['license'] as String,
+              sourceUrl: item['source_url'] as String,
+              sha256: item['sha256'] as String,
+              verificationStatus: item['verification_status'] as String,
+              retrievedAt: now,
+              verifiedAt: Value(now),
+              reviewer: Value(item['reviewer'] as String?),
+              notes: Value(item['notes'] as String?),
+            ),
+          );
+        }
 
-      for (final record in decoded['athkar'] as List<dynamic>) {
-        final item = record as Map<String, dynamic>;
-        final itemId = item['item_id'] as String;
-        final existing = await (db.select(db.athkarCatalog)
-              ..where((row) => row.itemId.equals(itemId)))
-            .getSingleOrNull();
-        if (existing != null) continue;
+        for (final record in decoded['athkar'] as List<dynamic>) {
+          final item = record as Map<String, dynamic>;
+          final itemId = item['item_id'] as String;
+          final existing = await (db.select(db.athkarCatalog)
+                ..where((row) => row.itemId.equals(itemId)))
+              .getSingleOrNull();
+          if (existing != null) continue;
 
-        await db.into(db.athkarCatalog).insert(
-          AthkarCatalogCompanion.insert(
-            itemId: itemId,
-            category: item['category'] as String,
-            title: item['title'] as String,
-            arabicText: item['arabic_text'] as String,
-            repeatCount: Value(item['repeat_count'] as int),
-            virtue: Value(item['virtue'] as String?),
-            sourceReference: item['source_reference'] as String,
-            sourceId: item['source_id'] as String,
-            verificationStatus: 'approved',
-          ),
-        );
-      }
+          await db.into(db.athkarCatalog).insert(
+            AthkarCatalogCompanion.insert(
+              itemId: itemId,
+              category: item['category'] as String,
+              title: item['title'] as String,
+              arabicText: item['arabic_text'] as String,
+              repeatCount: Value(item['repeat_count'] as int),
+              virtue: Value(item['virtue'] as String?),
+              sourceReference: item['source_reference'] as String,
+              sourceId: item['source_id'] as String,
+              verificationStatus: 'approved',
+            ),
+          );
+        }
 
-      for (final record in decoded['hadiths'] as List<dynamic>) {
-        final item = record as Map<String, dynamic>;
-        final hadithId = item['hadith_id'] as String;
-        final existing = await (db.select(db.hadithCatalog)
-              ..where((row) => row.hadithId.equals(hadithId)))
-            .getSingleOrNull();
-        if (existing != null) continue;
+        for (final record in decoded['hadiths'] as List<dynamic>) {
+          final item = record as Map<String, dynamic>;
+          final hadithId = item['hadith_id'] as String;
+          final existing = await (db.select(db.hadithCatalog)
+                ..where((row) => row.hadithId.equals(hadithId)))
+              .getSingleOrNull();
+          if (existing != null) continue;
 
-        await db.into(db.hadithCatalog).insert(
-          HadithCatalogCompanion.insert(
-            hadithId: hadithId,
-            arabicText: item['arabic_text'] as String,
-            narrator: item['narrator'] as String,
-            collectionReference: item['collection_reference'] as String,
-            grade: item['grade'] as String,
-            topic: item['topic'] as String,
-            sourceId: item['source_id'] as String,
-            verificationStatus: 'approved',
-          ),
-        );
-      }
-    });
+          await db.into(db.hadithCatalog).insert(
+            HadithCatalogCompanion.insert(
+              hadithId: hadithId,
+              arabicText: item['arabic_text'] as String,
+              narrator: item['narrator'] as String,
+              collectionReference: item['collection_reference'] as String,
+              grade: item['grade'] as String,
+              topic: item['topic'] as String,
+              sourceId: item['source_id'] as String,
+              verificationStatus: 'approved',
+            ),
+          );
+        }
+      });
+    }
   }
 }
