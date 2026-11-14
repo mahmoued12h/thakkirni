@@ -90,16 +90,20 @@ class Hafs20AyahCsvParser {
         'found ${records.length} ayahs across ${counts.length} surahs.',
       );
     }
+    var expectedId = 0;
     for (var surah = 1; surah <= 114; surah++) {
-      final surahRecords = records.where((record) => record.surah == surah);
       final expectedAyah = expectedSurahCounts[surah - 1];
-      if (surahRecords.length != expectedAyah) {\n        throw FormatException('Unexpected ayah count for surah $surah.');\n      }
-      if (expectedAyah == 0) {
-        throw FormatException('Missing surah $surah in Hafs 20 CSV.');
+      if (counts[surah] != expectedAyah) {
+        throw FormatException('Unexpected ayah count for surah $surah.');
       }
       for (var ayah = 1; ayah <= expectedAyah; ayah++) {
-        if (!keys.contains('$surah:$ayah')) {
-          throw FormatException('Missing verse $surah:$ayah in Hafs 20 CSV.');
+        expectedId++;
+        final record = records[expectedId - 1];
+        if (record.surah != surah || record.ayah != ayah ||
+            !keys.contains('$surah:$ayah')) {
+          throw FormatException(
+            'Unexpected verse order or missing verse $surah:$ayah.',
+          );
         }
       }
     }
