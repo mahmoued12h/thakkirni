@@ -1,0 +1,47 @@
+name: Prepare Hafs 20 development assets
+
+on:
+  push:
+    branches:
+      - feat/hadith-database-ingestion
+    paths:
+      - .github/workflows/prepare-hafs20-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/hadith-database-ingestion
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract the paired Hafs 20 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Hafs_20.zip
+          mkdir -p project/assets/data/hafs20 project/assets/fonts
+          unzip -p Hafs_20.zip Quran_text.csv > project/assets/data/hafs20/Quran_text.csv
+          unzip -p Hafs_20.zip Hafs_20.ttf > project/assets/fonts/Hafs_20.ttf
+          test "$(sha256sum project/assets/data/hafs20/Quran_text.csv | cut -d' ' -f1)" = "b8a49f903ade78a444c918d584f26ca184b5446720419a1d80b71a29573b3310"
+          test "$(sha256sum project/assets/fonts/Hafs_20.ttf | cut -d' ' -f1)" = "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a"
+
+      - name: Commit extracted app assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add project/assets/data/hafs20/Quran_text.csv project/assets/fonts/Hafs_20.ttf
+          if git diff --cached --quiet; then
+            echo "Hafs 20 assets already installed."
+            exit 0
+          fi
+          git commit -m "Add paired Hafs 20 text and font assets"
+          git push origin HEAD:feat/hadith-database-ingestion
