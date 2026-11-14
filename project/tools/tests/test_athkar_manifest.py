@@ -46,7 +46,8 @@ def test_screen_has_separate_arabic_tabs_for_new_content_areas():
     screen = SCREEN.read_text(encoding='utf-8')
     assert "'سنن وآداب نبوية'" in screen
     assert "'فضل الذكر'" in screen or "'أذكار عظيمة الفضل'" in screen
-    assert 'المحتوى قيد الجمع والمراجعة' in screen
+    assert "e.category == 'dua'" in screen
+    assert "e.topic.startsWith('سنة نبوية:')" in screen
 
 
 def test_only_approved_content_is_selected_for_display():
