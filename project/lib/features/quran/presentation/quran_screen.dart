@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import '../domain/hafs20_csv_parser.dart';
 import '../../../core/localization/app_strings.dart';
@@ -102,18 +101,17 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           loading: () => const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
           error: (_, __) => const Text('تعذر تحميل قائمة السور من قاعدة البيانات المحلية.'),
         ),
-        if (kDebugMode)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.science_outlined),
-              title: const Text('اختبار نسخة حفص 20'),
-              subtitle: const Text('معاينة تجريبية منفصلة — لا تغيّر المصحف الأساسي'),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const _Hafs20PreviewScreen(),
-              )),
-            ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.menu_book_outlined),
+            title: const Text('مراجعة نسخة حفص 20 كاملة'),
+            subtitle: const Text('6236 آية مرقمة · النص والخط المتوافقان من الحزمة نفسها'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const _Hafs20PreviewScreen(),
+            )),
           ),
+        ),
         const SizedBox(height: 16),
         Text(appText(context, 'علاماتي المرجعية', 'My bookmarks'), style: Theme.of(context).textTheme.titleLarge),
         bookmarks.when(
@@ -685,10 +683,23 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
-                        'معاينة داخلية للمراجعة — ليست اعتمادًا للنشر',
-                        style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepOrange),
+                        'نسخة مراجعة كاملة — Hafs 20',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
+                      const Text(
+                        'المصدر: حزمة QuranEnc الموثقة باسم Hafs_20.zip، '
+                        'وتتضمن نص حفص العثماني v20 والخط المطابق له. '
+                        'يجب استخدام النص والخط معًا كما توصي وثائق المصدر.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'أرقام الآيات ظاهرة داخل علامات مستقلة. ملف النص لا يتضمن أرقام الصفحات أو بيانات الأسطر؛ '
+                        'لذلك لن نضيف ترقيم صفحات من طبعة أخرى.',
+                        style: TextStyle(fontSize: 12, color: Colors.deepOrange),
+                      ),
+                      const SizedBox(height: 8),
                       Text(
                         'تم التحقق بنيويًا من ${audit.records.length} آية في ${audit.surahCounts.length} سورة. '
                         'عدد المحارف الفريدة: ${audit.uniqueCodePoints}.',
