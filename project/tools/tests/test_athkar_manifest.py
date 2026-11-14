@@ -53,3 +53,12 @@ def test_only_approved_content_is_selected_for_display():
     screen = SCREEN.read_text(encoding='utf-8')
     assert screen.count("verificationStatus.equals('approved')") >= 2
     assert 'بانتظار المراجعة' not in screen
+
+SEED = ROOT / 'lib' / 'features' / 'athkar' / 'data' / 'athkar_content_seed.dart'
+
+
+def test_seed_installer_never_deletes_pending_editorial_records():
+    seed = SEED.read_text(encoding='utf-8')
+    assert 'db.delete(' not in seed
+    assert 'pending_editorial_review' not in seed
+    assert 'Future<void> install(AppDatabase db)' in seed
