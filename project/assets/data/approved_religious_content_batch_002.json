@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "batch_id": "trusted_sources_batch_002",
+  "release_status": "approved_source_checked",
+  "locale": "ar",
+  "editorial_note": "دفعة منتقاة من ألفاظ أحاديث مباشرة من صفحات التخريج. حصن المسلم استُخدم فهرسًا مساعدًا فقط ولم يُنسخ تجميعه أو تنسيقه؛ كل مادة أدناه مرتبطة بمرجعها الأصلي. لا تتضمن هذه الدفعة نصوصًا قرآنية مستقلة.",
+  "sources": [
+    {
+      "source_id": "sahih_bukhari_sunnahcom_v1",
+      "content_type": "hadith_and_dhikr",
+      "publisher": "صحيح البخاري؛ النص الرقمي للمراجعة: Sunnah.com",
+      "edition": "ترقيم Sunnah.com",
+      "license": "بيانات المصدر المثبتة في مراجعة الدفعة الأولى؛ نصوص الأحاديث العربية من المصدر المحدد",
+      "source_url": "https://sunnah.com/bukhari",
+      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
+      "verification_status": "approved",
+      "reviewer": "مراجعة مطابقة النص والمرجع",
+      "notes": "تثبت الدفعة الجديدة روابط كل رواية على حدة، ولا يمتد الاعتماد إلى بقية أحاديث الكتاب."
+    },
+    {
+      "source_id": "sahih_muslim_sunnahcom_v1",
+      "content_type": "hadith_and_dhikr",
+      "publisher": "صحيح مسلم؛ النص الرقمي للمراجعة: Sunnah.com",
+      "edition": "ترقيم Sunnah.com",
+      "license": "بيانات المصدر المثبتة في مراجعة الدفعة الأولى؛ نصوص الأحاديث العربية من المصدر المحدد",
+      "source_url": "https://sunnah.com/muslim",
+      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
+      "verification_status": "approved",
+      "reviewer": "مراجعة مطابقة النص والمرجع",
+      "notes": "تثبت الدفعة الجديدة روابط كل رواية على حدة، ولا يمتد الاعتماد إلى بقية أحاديث الكتاب."
+    },
+    {
+      "source_id": "sunan_abi_dawud_sunnahcom_v1",
+      "content_type": "hadith_and_dhikr",
+      "publisher": "سنن أبي داود؛ النص الرقمي للمراجعة: Sunnah.com",
+      "edition": "ترقيم Sunnah.com: كتاب الأدب",
+      "license": "نقل نص الحديث العربي من صفحة الرواية؛ لا يُعاد نشر أي ترجمة",
+      "source_url": "https://sunnah.com/abudawud",
+      "sha256": "",
+      "verification_status": "approved",
+      "reviewer": "مراجعة مطابقة النص والمرجع",
+      "notes": "لم يُنشر hash لملف المصدر؛ المرجع صفحة الحديث المباشرة. الدرجة منقولة كما تظهر في الصفحة عن الألباني."
+    }
+  ],
+  "athkar": [
+    {
+      "item_id": "wake_up_hamd_bukhari_6312_v1",
+      "category": "dua",
+      "title": "دعاء الاستيقاظ من النوم",
+      "arabic_text": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+      "repeat_count": 1,
+      "virtue": "كان النبي ﷺ يقوله إذا قام من نومه؛ لا يحدد هذا الحديث عددًا زائدًا.",
+      "source_reference": "صحيح البخاري، كتاب الدعوات، حديث 6312، كتاب 80 حديث 9؛ الراوي حذيفة رضي الله عنه. https://sunnah.com/bukhari:6312",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    },
+    {
+      "item_id": "sleep_bismika_amutu_bukhari_6312_v1",
+      "category": "dua",
+      "title": "دعاء النوم",
+      "arabic_text": "بِاسْمِكَ أَمُوتُ وَأَحْيَا",
+      "repeat_count": 1,
+      "virtue": "كان النبي ﷺ يقوله إذا أوى إلى فراشه؛ لا يحدد هذا الحديث عددًا زائدًا.",
+      "source_reference": "صحيح البخاري، كتاب الدعوات، حديث 6312، كتاب 80 حديث 9؛ الراوي حذيفة رضي الله عنه. https://sunnah.com/bukhari:6312",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    },
+    {
+      "item_id": "morning_evening_afiyah_abudawud_5074_v1",
+      "category": "dua",
+      "title": "دعاء العافية صباحًا ومساءً",
+      "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي، وَعَنْ يَمِينِي وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+      "repeat_count": 1,
+      "virtue": "ذكر الراوي أن النبي ﷺ كان لا يدع هذه الدعوات حين يمسي وحين يصبح. ورد اختلاف لفظي في الرواية؛ أُثبت هنا لفظ «عوراتي وآمن روعاتي» كما في رواية عثمان.",
+      "source_reference": "سنن أبي داود، كتاب الأدب، حديث 5074، كتاب 43 حديث 302؛ الراوي عبد الله بن عمر رضي الله عنهما؛ صححه الألباني في الصفحة. https://sunnah.com/abudawud/43/302",
+      "source_id": "sunan_abi_dawud_sunnahcom_v1"
+    }
+  ],
+  "hadiths": [
+    {
+      "hadith_id": "sunnah_tayammun_bukhari_168_v1",
+      "arabic_text": "كَانَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يُعْجِبُهُ التَّيَمُّنُ فِي تَنَعُّلِهِ وَتَرَجُّلِهِ وَطُهُورِهِ وَفِي شَأْنِهِ كُلِّهِ",
+      "narrator": "عائشة رضي الله عنها",
+      "collection_reference": "صحيح البخاري، كتاب الوضوء، حديث 168، كتاب 4 حديث 34. https://sunnah.com/bukhari:168",
+      "grade": "في صحيح البخاري",
+      "topic": "سنة نبوية: البدء باليمين في الانتعال والترجل والطهور وسائر الشأن",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    },
+    {
+      "hadith_id": "sunnah_siwak_home_muslim_253b_v1",
+      "arabic_text": "أَنَّ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ كَانَ إِذَا دَخَلَ بَيْتَهُ بَدَأَ بِالسِّوَاكِ",
+      "narrator": "عائشة رضي الله عنها",
+      "collection_reference": "صحيح مسلم، كتاب الطهارة، حديث 253b، كتاب 2 حديث 58. https://sunnah.com/muslim:253b",
+      "grade": "في صحيح مسلم",
+      "topic": "سنة نبوية: السواك عند دخول المنزل",
+      "source_id": "sahih_muslim_sunnahcom_v1"
+    },
+    {
+      "hadith_id": "sunnah_greeting_order_bukhari_6234_v1",
+      "arabic_text": "يُسَلِّمُ الصَّغِيرُ عَلَى الْكَبِيرِ، وَالْمَارُّ عَلَى الْقَاعِدِ، وَالْقَلِيلُ عَلَى الْكَثِيرِ",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "collection_reference": "صحيح البخاري، كتاب الاستئذان، حديث 6234، كتاب 79 حديث 8. https://sunnah.com/bukhari:6234",
+      "grade": "في صحيح البخاري",
+      "topic": "أدب نبوي: ترتيب ابتداء السلام بين الناس",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    }
+  ]
+}
