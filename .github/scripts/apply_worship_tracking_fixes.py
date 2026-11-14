@@ -159,15 +159,15 @@ if reader_marker not in s:
 reader_start = s.index(reader_marker)
 reader_source = s[reader_start:]
 if "_recordQuranSession();" not in reader_source:
- callback = "    WidgetsBinding.instance.addPostFrameCallback((_) async {\\n"
- if reader_source.count(callback) != 1:
-  raise SystemExit("Expected one Quran reader post-frame callback; refusing ambiguous session-log insertion.")
- reader_source = reader_source.replace(callback, callback + """      try {
+ anchor = "      final service = ref.read(quranTafsirServiceProvider);"
+ if reader_source.count(anchor) != 1:
+  raise SystemExit("Expected one Quran reader tafsir initialization anchor; refusing ambiguous session-log insertion.")
+ reader_source = reader_source.replace(anchor, """      try {
         await _recordQuranSession();
       } catch (_) {
         // Local statistics must never prevent the Quran reader from opening.
       }
-""", 1)
+      final service = ref.read(quranTafsirServiceProvider);""", 1)
  s = s[:reader_start] + reader_source
  quran.write_text(s)
  print("Attached Quran session logging to the reader lifecycle.")
