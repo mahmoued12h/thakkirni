@@ -3,7 +3,7 @@
   "batch_id": "trusted_sources_batch_002",
   "release_status": "approved_source_checked",
   "locale": "ar",
-  "editorial_note": "دفعة منتقاة من ألفاظ أحاديث مباشرة من صفحات التخريج. حصن المسلم استُخدم فهرسًا مساعدًا فقط ولم يُنسخ تجميعه أو تنسيقه؛ كل مادة أدناه مرتبطة بمرجعها الأصلي. لا تتضمن هذه الدفعة نصوصًا قرآنية مستقلة.",
+  "editorial_note": "تمت مطابقة الذكرين الأول والثاني مع أبواب حصن المسلم المنشورة؛ مع إبقاء التخريج الأصلي لكل ذكر. دعاء العافية الثالث لم يُنسب إلى حصن المسلم لعدم ثبوت مطابقته النصية في النسخة التي تمت مراجعتها، وبقي منسوبًا إلى سنن أبي داود.",
   "sources": [
     {
       "source_id": "sahih_bukhari_sunnahcom_v1",
@@ -40,28 +40,40 @@
       "verification_status": "approved",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "لم يُنشر hash لملف المصدر؛ المرجع صفحة الحديث المباشرة. الدرجة منقولة كما تظهر في الصفحة عن الألباني."
+    },
+    {
+      "source_id": "hisn_al_muslim_qah tani_islamhouse_v1436",
+      "content_type": "dua_and_adhkar",
+      "publisher": "حصن المسلم من أذكار الكتاب والسنة — سعيد بن علي بن وهف القحطاني",
+      "edition": "النسخة العربية المنشورة عبر IslamHouse؛ أبواب أذكار الاستيقاظ والنوم",
+      "license": "يُستخدم مقتطف النص مع نسبة المصدر والمؤلف؛ لا تُدمج نسخة الكتاب كاملة قبل التحقق من شروط إعادة نشر الطبعة المحددة",
+      "source_url": "https://islamhouse.com/ar/books/2522",
+      "sha256": "not-applicable-excerpt-only",
+      "verification_status": "approved",
+      "reviewer": "مطابقة موضع النص في الكتاب والتخريج المذكور",
+      "notes": "المصدر التجميعي الظاهر للمستخدم هو حصن المسلم، مع حفظ تخريج الحديث الأصلي في المرجع. لا ينطبق هذا المصدر على أحاديث السنن والآداب المنفصلة."
     }
   ],
   "athkar": [
     {
-      "item_id": "wake_up_hamd_bukhari_6312_v1",
+      "item_id": "wake_up_hamd_hisn_v1",
       "category": "dua",
       "title": "دعاء الاستيقاظ من النوم",
       "arabic_text": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
       "repeat_count": 1,
       "virtue": "كان النبي ﷺ يقوله إذا قام من نومه؛ لا يحدد هذا الحديث عددًا زائدًا.",
-      "source_reference": "صحيح البخاري، كتاب الدعوات، حديث 6312، كتاب 80 حديث 9؛ الراوي حذيفة رضي الله عنه. https://sunnah.com/bukhari:6312",
-      "source_id": "sahih_bukhari_sunnahcom_v1"
+      "source_reference": "المصدر: حصن المسلم، باب (1) أذكار الاستيقاظ من النوم، الذكر رقم (1)، تأليف سعيد بن علي بن وهف القحطاني. التخريج المذكور في الكتاب: البخاري (6314) ومسلم (2711). https://islamhouse.com/ar/books/2522",
+      "source_id": "hisn_al_muslim_qahtani_islamhouse_v1436"
     },
     {
-      "item_id": "sleep_bismika_amutu_bukhari_6312_v1",
+      "item_id": "sleep_bismika_amutu_hisn_v1",
       "category": "dua",
       "title": "دعاء النوم",
-      "arabic_text": "بِاسْمِكَ أَمُوتُ وَأَحْيَا",
+      "arabic_text": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
       "repeat_count": 1,
       "virtue": "كان النبي ﷺ يقوله إذا أوى إلى فراشه؛ لا يحدد هذا الحديث عددًا زائدًا.",
-      "source_reference": "صحيح البخاري، كتاب الدعوات، حديث 6312، كتاب 80 حديث 9؛ الراوي حذيفة رضي الله عنه. https://sunnah.com/bukhari:6312",
-      "source_id": "sahih_bukhari_sunnahcom_v1"
+      "source_reference": "المصدر: حصن المسلم، باب (28) أذكار النوم، الذكر رقم (7)، تأليف سعيد بن علي بن وهف القحطاني. التخريج المذكور في الكتاب: البخاري (6324) ومسلم (2711). https://islamhouse.com/ar/books/2522",
+      "source_id": "hisn_al_muslim_qahtani_islamhouse_v1436"
     },
     {
       "item_id": "morning_evening_afiyah_abudawud_5074_v1",
