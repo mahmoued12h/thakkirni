@@ -150,28 +150,36 @@ if "_recordQuranSession" not in s:
  s=s.replace("setState(() => _currentPage = page);\n                final ayahs = await repository.getPageAyahs(page);","setState(() => _currentPage = page);\n                await _recordQuranPage();\n                final ayahs = await repository.getPageAyahs(page);",1)
  quran.write_text(s)
 
-# The session writer may already have been inserted by the earlier tracking
-# script. Ensure it is invoked by the Quran reader lifecycle.
-s = quran.read_text()
+# The session writer is inserted into the reader's own initState callback.
+# Scope the anchor to initState: the same provider read is also used by the
+# tafsir dialog later in this class, so searching the whole class is ambiguous.
+s = quran.read_text(encoding="utf-8")
 reader_marker = "class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {"
 if reader_marker not in s:
- raise SystemExit("Quran reader state was not found; refusing ambiguous session-log insertion.")
+    raise SystemExit("Quran reader state was not found; refusing session-log insertion.")
 reader_start = s.index(reader_marker)
-reader_source = s[reader_start:]
-if "_recordQuranSession();" not in reader_source:
- anchor = "      final service = ref.read(quranTafsirServiceProvider);"
- if reader_source.count(anchor) != 1:
-  raise SystemExit("Expected one Quran reader tafsir initialization anchor; refusing ambiguous session-log insertion.")
- reader_source = reader_source.replace(anchor, """      try {
+init_marker = "  void initState() {"
+init_start = s.find(init_marker, reader_start)
+if init_start < 0:
+    raise SystemExit("Quran reader initState was not found.")
+next_override = s.find("\\n  @override", init_start + len(init_marker))
+if next_override < 0:
+    raise SystemExit("Could not determine the end of Quran reader initState.")
+init_block = s[init_start:next_override]
+invocation = "_recordQuranSession();"
+if invocation not in init_block:
+    anchor = "      final service = ref.read(quranTafsirServiceProvider);"
+    if init_block.count(anchor) != 1:
+        raise SystemExit("Expected one tafsir-service anchor inside Quran reader initState.")
+    init_block = init_block.replace(anchor, """      try {
         await _recordQuranSession();
       } catch (_) {
-        // Local statistics must never prevent the Quran reader from opening.
+        // Statistics are best-effort and must never block Quran reading.
       }
       final service = ref.read(quranTafsirServiceProvider);""", 1)
- s = s[:reader_start] + reader_source
- quran.write_text(s)
- print("Attached Quran session logging to the reader lifecycle.")
-elif reader_source.count("_recordQuranSession();") != 1:
- raise SystemExit("Expected exactly one Quran session-log invocation.")
+    s = s[:init_start] + init_block + s[next_override:]
+    quran.write_text(s, encoding="utf-8")
+elif init_block.count(invocation) != 1:
+    raise SystemExit("Expected exactly one Quran session-log invocation in initState.")
 
 print("Worship tracking fixes applied")
