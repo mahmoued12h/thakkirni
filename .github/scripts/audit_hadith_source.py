@@ -5,7 +5,7 @@ The upstream archive is never committed or redistributed by this workflow.
 Only a metadata-only audit manifest is emitted as a CI artifact.
 """
 from __future__ import annotations
-import hashlib, json, os, re, sys, urllib.request, zipfile
+import hashlib, json, re, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
 
 URL = "https://github.com/Jaguar16/open-hadith-data/releases/download/v1.1.0/collections-json.zip"
@@ -69,6 +69,7 @@ def main():
     if total_records == 0:
         fail("No Arabic hadith/dua text fields found; upstream schema changed.")
     # Do not infer or certify religious authenticity from this automated import.
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "source": "Jaguar16/open-hadith-data",
         "release": "v1.1.0",
