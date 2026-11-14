@@ -642,7 +642,7 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    '${record.uthmani}  ۞',
+                    record.uthmani,
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: const TextStyle(
