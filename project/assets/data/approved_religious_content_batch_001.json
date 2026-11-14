@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "batch_id": "trusted_sources_batch_001",
+  "release_status": "approved_source_checked",
+  "locale": "ar",
+  "editorial_note": "Arabic matn transcribed from the cited hadith pages and checked against their displayed source references. English translations are excluded. Distinct Bukhari and Muslim wordings remain separate.",
+  "sources": [
+    {
+      "source_id": "sahih_bukhari_sunnahcom_v1",
+      "content_type": "hadith_and_dhikr",
+      "publisher": "صحيح البخاري؛ النص الرقمي للمراجعة: Sunnah.com",
+      "edition": "ترقيم Sunnah.com: كتاب الدعوات وكتاب مواقيت الصلاة",
+      "license": "CC0-1.0 للبيانات المهيكلة في Open Hadith Data v1.1.0؛ النص العربي الأصلي بحسب تصريح الناشر ضمن الملك العام",
+      "source_url": "https://sunnah.com/bukhari",
+      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
+      "verification_status": "approved",
+      "reviewer": "مراجعة مطابقة النص والمرجع",
+      "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر."
+    },
+    {
+      "source_id": "sahih_muslim_sunnahcom_v1",
+      "content_type": "hadith_and_dhikr",
+      "publisher": "صحيح مسلم؛ النص الرقمي للمراجعة: Sunnah.com",
+      "edition": "ترقيم Sunnah.com: كتاب الذكر والدعاء والتوبة والاستغفار",
+      "license": "CC0-1.0 للبيانات المهيكلة في Open Hadith Data v1.1.0؛ النص العربي الأصلي بحسب تصريح الناشر ضمن الملك العام",
+      "source_url": "https://sunnah.com/muslim",
+      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
+      "verification_status": "approved",
+      "reviewer": "مراجعة مطابقة النص والمرجع",
+      "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر."
+    }
+  ],
+  "athkar": [
+    {
+      "item_id": "sayyid_istighfar_morning_v1",
+      "category": "morning",
+      "title": "سيد الاستغفار",
+      "arabic_text": "اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "repeat_count": 1,
+      "virtue": "ورد في الحديث فضل من قاله نهارًا موقنًا به ثم مات قبل المساء.",
+      "source_reference": "صحيح البخاري، كتاب الدعوات، باب أفضل الاستغفار، حديث 6306 (ترقيم Sunnah.com)؛ https://sunnah.com/bukhari:6306",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    },
+    {
+      "item_id": "sayyid_istighfar_evening_v1",
+      "category": "evening",
+      "title": "سيد الاستغفار",
+      "arabic_text": "اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "repeat_count": 1,
+      "virtue": "ورد في الحديث فضل من قاله ليلًا موقنًا به ثم مات قبل الصباح.",
+      "source_reference": "صحيح البخاري، كتاب الدعوات، باب أفضل الاستغفار، حديث 6306 (ترقيم Sunnah.com)؛ https://sunnah.com/bukhari:6306",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    },
+    {
+      "item_id": "subhan_allah_wa_bihamdihi_morning_100_v1",
+      "category": "morning",
+      "title": "التسبيح والتحميد",
+      "arabic_text": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "repeat_count": 100,
+      "virtue": "ورد في صحيح مسلم أن من قالها حين يصبح مائة مرة لم يأت أحد يوم القيامة بأفضل مما جاء به إلا من قال مثل ذلك أو زاد.",
+      "source_reference": "صحيح مسلم، كتاب الذكر والدعاء والتوبة والاستغفار، حديث 2692 (ترقيم Sunnah.com)؛ https://sunnah.com/muslim:2692",
+      "source_id": "sahih_muslim_sunnahcom_v1"
+    },
+    {
+      "item_id": "subhan_allah_wa_bihamdihi_evening_100_v1",
+      "category": "evening",
+      "title": "التسبيح والتحميد",
+      "arabic_text": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "repeat_count": 100,
+      "virtue": "ورد في صحيح مسلم أن من قالها حين يمسي مائة مرة لم يأت أحد يوم القيامة بأفضل مما جاء به إلا من قال مثل ذلك أو زاد.",
+      "source_reference": "صحيح مسلم، كتاب الذكر والدعاء والتوبة والاستغفار، حديث 2692 (ترقيم Sunnah.com)؛ https://sunnah.com/muslim:2692",
+      "source_id": "sahih_muslim_sunnahcom_v1"
+    }
+  ],
+  "hadiths": [
+    {
+      "hadith_id": "bukhari_6406_virtue_dhikr_v1",
+      "arabic_text": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ، سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "collection_reference": "صحيح البخاري، كتاب الدعوات، حديث 6406؛ كتاب 80، حديث 101 (ترقيم Sunnah.com)؛ https://sunnah.com/bukhari:6406",
+      "grade": "في صحيح البخاري",
+      "topic": "فضل الذكر: كلمتان خفيفتان على اللسان",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    },
+    {
+      "hadith_id": "muslim_2694_virtue_dhikr_v1",
+      "arabic_text": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "collection_reference": "صحيح مسلم، كتاب الذكر والدعاء والتوبة والاستغفار، حديث 2694؛ كتاب 48، حديث 41 (ترقيم Sunnah.com)؛ https://sunnah.com/muslim:2694",
+      "grade": "في صحيح مسلم",
+      "topic": "فضل الذكر: كلمتان خفيفتان على اللسان",
+      "source_id": "sahih_muslim_sunnahcom_v1"
+    },
+    {
+      "hadith_id": "bukhari_527_prayer_on_time_v1",
+      "arabic_text": "سَأَلْتُ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ أَيُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: الصَّلَاةُ عَلَى وَقْتِهَا. قَالَ: ثُمَّ أَيٌّ؟ قَالَ: ثُمَّ بِرُّ الْوَالِدَيْنِ. قَالَ: ثُمَّ أَيٌّ؟ قَالَ: الْجِهَادُ فِي سَبِيلِ اللَّهِ.",
+      "narrator": "عبد الله (كما في عنوان الرواية؛ وفي إسناد البخاري: صاحب الدار)",
+      "collection_reference": "صحيح البخاري، كتاب مواقيت الصلاة، باب فضل الصلاة لوقتها، حديث 527؛ كتاب 9، حديث 6 (ترقيم Sunnah.com)؛ https://sunnah.com/bukhari:527",
+      "grade": "في صحيح البخاري",
+      "topic": "سنن وآداب: المحافظة على الصلاة في وقتها",
+      "source_id": "sahih_bukhari_sunnahcom_v1"
+    }
+  ]
+}

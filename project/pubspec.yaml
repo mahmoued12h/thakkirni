@@ -54,9 +54,10 @@ flutter:
   assets:
     - assets/svg/
     - assets/data/
+    - assets/data/hafs20/
     - assets/audio/
   fonts:
     - family: Hafs20
       fonts:
         - asset: assets/fonts/Hafs_20.ttf
-  # Hafs20 is isolated to the debug preview; production Quran remains unchanged.
+  # Hafs20 remains a separately labelled review reader until its editorial release gate is complete.

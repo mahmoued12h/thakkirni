@@ -1,0 +1,36 @@
+name: Religious content editorial gates
+
+on:
+  push:
+    branches:
+      - "feat/hadith-database-ingestion"
+    paths:
+      - "project/assets/data/**"
+      - "project/lib/features/athkar/**"
+      - "project/tools/tests/test_athkar_manifest.py"
+      - "docs/DUA_SUNNAH_DHIKR_CONTENT_PLAN.md"
+      - ".github/workflows/religious-content-tests.yml"
+  pull_request:
+    paths:
+      - "project/assets/data/**"
+      - "project/lib/features/athkar/**"
+      - "project/tools/tests/test_athkar_manifest.py"
+      - "docs/DUA_SUNNAH_DHIKR_CONTENT_PLAN.md"
+      - ".github/workflows/religious-content-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  editorial-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Test content approval gates
+        working-directory: project
+        run: python -m pytest tools/tests/test_athkar_manifest.py -q

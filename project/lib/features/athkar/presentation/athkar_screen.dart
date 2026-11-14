@@ -21,7 +21,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   late final TabController _tabs;
   bool _seedStarted = false;
 
-  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'الأحاديث'];
+  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'الأحاديث', 'سنن وآداب نبوية', 'فضل الذكر'];
 
   @override
   void initState() {
@@ -110,6 +110,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: _tabLabels.map((label) => Tab(text: label)).toList(),
         ),
       ),
@@ -138,8 +139,10 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                       children: [
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
-                        _buildEmptyCategory('الأدعية الجامعة ستضاف بعد توثيق نصوصها ومراجعتها.'),
-                        _buildHadithList(hadiths),
+                        _buildAthkarList(items.where((e) => e.category == 'dua').toList()),
+                        _buildHadithList(hadiths.where((e) => !e.topic.startsWith('فضل الذكر')).toList()),
+                        _buildHadithList(hadiths.where((e) => e.topic.startsWith('سنة نبوية:') || e.topic.startsWith('أدب نبوي:')).toList()),
+                        _buildHadithList(hadiths.where((e) => e.topic.startsWith('فضل الذكر')).toList()),
                       ],
                     );
                   },
@@ -200,7 +203,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     Row(
                       children: [
                         Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-                        _reviewBadge(),
+                        _approvedBadge(),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -214,21 +217,26 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                       Text(item.virtue!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                     ],
                     const SizedBox(height: 12),
-                    LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
-                    const SizedBox(height: 8),
+                    if (item.category != 'dua') ...[
+                      LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
+                      const SizedBox(height: 8),
+                    ],
                     Row(
                       children: [
-                        Expanded(child: Text(completed ? 'اكتمل الذكر بفضل الله' : 'المتبقي: $remaining من ${item.repeatCount}')),
+                        if (item.category != 'dua')
+                          Expanded(child: Text(completed ? 'اكتمل الذكر بفضل الله' : 'المتبقي: $remaining من ${item.repeatCount}')),
+                        if (item.category == 'dua') const Spacer(),
                         IconButton(
                           tooltip: appText(context, 'مشاركة الذكر', 'Share dhikr'),
                           onPressed: () => Share.share('${item.arabicText}\n${item.sourceReference}'),
                           icon: const Icon(Icons.share_outlined),
                         ),
-                        FilledButton.tonalIcon(
-                          onPressed: completed ? null : () => _decrement(item),
-                          icon: Icon(completed ? Icons.check_circle : Icons.touch_app),
-                          label: Text(completed ? 'تم' : 'تسبيح'),
-                        ),
+                        if (item.category != 'dua')
+                          FilledButton.tonalIcon(
+                            onPressed: completed ? null : () => _decrement(item),
+                            icon: Icon(completed ? Icons.check_circle : Icons.touch_app),
+                            label: Text(completed ? 'تم' : 'تسبيح'),
+                          ),
                       ],
                     ),
                     const Divider(height: 20),
@@ -257,7 +265,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _reviewBadge()]),
+                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _approvedBadge()]),
                 const SizedBox(height: 12),
                 SelectableText(hadith.arabicText, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.9)),
                 const SizedBox(height: 12),
@@ -283,9 +291,9 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
     );
   }
 
-  Widget _reviewBadge() => const Chip(
-        avatar: Icon(Icons.fact_check_outlined, size: 15),
-        label: Text('بانتظار المراجعة', style: TextStyle(fontSize: 10)),
+  Widget _approvedBadge() => const Chip(
+        avatar: Icon(Icons.verified_outlined, size: 15),
+        label: Text('معتمد للنشر', style: TextStyle(fontSize: 10)),
         visualDensity: VisualDensity.compact,
       );
 
