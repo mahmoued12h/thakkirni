@@ -101,3 +101,40 @@ def test_seed_installs_only_batch_ids_and_is_non_destructive():
 def test_virtue_hadiths_are_shown_in_their_dedicated_tab():
     screen = SCREEN.read_text(encoding='utf-8')
     assert "hadiths.where((e) => e.topic.startsWith('فضل الذكر'))" in screen
+
+BATCH_002 = ROOT / 'assets' / 'data' / 'approved_religious_content_batch_002.json'
+
+
+def test_second_batch_records_are_complete_and_traceable():
+    data = json.loads(BATCH_002.read_text(encoding='utf-8'))
+    assert data['release_status'] == 'approved_source_checked'
+    source_ids = {source['source_id'] for source in data['sources']}
+    assert len(source_ids) == len(data['sources'])
+    for source in data['sources']:
+        assert source['source_url'].startswith('https://')
+        assert len(source['sha256']) == 64
+        assert source['verification_status'] == 'approved'
+    all_ids = []
+    for item in data['athkar']:
+        all_ids.append(item['item_id'])
+        assert item['arabic_text'].strip()
+        assert item['source_reference'].startswith(('صحيح ', 'سنن '))
+        assert item['source_id'] in source_ids
+    for item in data['hadiths']:
+        all_ids.append(item['hadith_id'])
+        assert item['arabic_text'].strip()
+        assert item['narrator'].strip()
+        assert item['collection_reference'].startswith('صحيح ')
+        assert item['source_id'] in source_ids
+    assert len(all_ids) == len(set(all_ids))
+
+
+def test_seed_installs_both_batches_and_routes_duas_and_sunnah():
+    seed = SEED.read_text(encoding='utf-8')
+    screen = SCREEN.read_text(encoding='utf-8')
+    assert 'approved_religious_content_batch_001.json' in seed
+    assert 'approved_religious_content_batch_002.json' in seed
+    assert "e.category == 'dua'" in screen
+    assert "e.topic.startsWith('سنة نبوية:')" in screen
+    assert "e.topic.startsWith('أدب نبوي:')" in screen
+    assert 'db.delete(' not in seed
