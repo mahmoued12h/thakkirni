@@ -34,7 +34,7 @@ def test_competitor_review_does_not_claim_unverified_page_facsimiles():
     apps = {app["name"]: app for app in data["competitor_review"]["apps"]}
     assert len(apps) == 3
     assert "does not explicitly establish" in apps["Quran Majeed"]["page_fidelity_evidence"]
-    assert "does not explicitly establish" in apps["Ayah"]["page_fidelity_evidence"]
+    assert "does not explicitly establish" in apps["Ayah: Quran App"]["page_fidelity_evidence"]
 
 
 def test_quran_reader_displays_required_tanzil_attribution_and_link():
