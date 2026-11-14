@@ -1,0 +1,26 @@
+QURAN TEXT AND FONT ATTRIBUTION — HAFS 20
+
+The in-app review view uses the two matching files from the Hafs_20.zip package documented by QuranEnc:
+- Quran_text.csv — Uthmanic Hafs text, one row per ayah (6,236 rows), columns id, sura, aya, uthmani.
+- Hafs_20.ttf — matching TrueType font for desktop/mobile applications.
+- Hafs_20.woff2 — matching WOFF2 font for web applications; not used by the Android app.
+
+Source documentation:
+https://quranenc.com/ar/home/api
+
+QuranEnc specifically recommends using the text and the paired Hafs v20 font together because other font versions may not render the text correctly.
+
+Handling rules in this project:
+1. Preserve Quran_text.csv text code points verbatim. Do not normalize, remove marks, rewrite, or auto-correct the displayed text.
+2. Use Hafs_20.ttf with this text. Do not substitute another Quran font.
+3. Keep the source ayah identifiers (id, sura, aya) and display the surah:ayah number for every record.
+4. The CSV does not contain page numbers, line positions, juz, hizb, or a full page layout. Do not fabricate those fields or attach a page map from another edition/version.
+5. The current preview is a full-text review surface, not a facsimile of the 604-page Madinah Mushaf.
+6. Cross-source comparison with Tanzil Uthmani v1.1 is a review aid only. Differences must be examined; no source is automatically rewritten to match another.
+7. The embedded KFGQPC font EULA is retained in HAFS_20_FONT_EULA.txt. It permits free use, copying and distribution of the font software subject to its restrictions. Do not modify the font.
+8. The reviewed QuranEnc API page identifies the package and font pairing but does not state a standalone redistribution licence for Quran_text.csv. Do not describe the CSV as separately licensed or claim that the API page grants additional redistribution rights. Confirm terms for public redistribution before a public release.
+
+Publisher attribution:
+The QuranEnc API documentation attributes the paired Hafs v20 font and text to the King Fahd Glorious Quran Printing Complex (KFGQPC). This is source attribution, not a claim that KFGQPC has reviewed or approved this app or its presentation.
+
+Last reviewed: 2026-11-14
