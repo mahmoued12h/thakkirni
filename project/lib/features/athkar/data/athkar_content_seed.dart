@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 
 /// Release-safe policy: unreviewed seed material is never installed or displayed.
