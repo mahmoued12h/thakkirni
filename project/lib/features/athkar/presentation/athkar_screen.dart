@@ -140,17 +140,13 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
                         _buildEmptyCategory('الأدعية الجامعة ستُتاح بعد مطابقة ألفاظها ومصادرها واعتمادها للمراجعة والنشر.'),
-                        _buildHadithList(hadiths),
+                        _buildHadithList(hadiths.where((e) => !e.topic.startsWith('فضل الذكر')).toList()),
                         _buildEditorialLibraryState(
                           icon: Icons.volunteer_activism_outlined,
                           title: 'سنن وآداب نبوية',
                           message: 'سيضم هذا القسم أعمالًا وآدابًا ثابتة بالدليل، مع بيان وقت العمل وشرح مختصر والتخريج ودرجة الحديث. لن نَصِف سنة بأنها مهجورة دون دليل.',
                         ),
-                        _buildEditorialLibraryState(
-                          icon: Icons.auto_awesome_outlined,
-                          title: 'أذكار عظيمة الفضل',
-                          message: 'سيعرض هذا القسم فضائل الأذكار التي ثبت دليلها، مع سياق الفضل والعدد أو الوقت عند ثبوتهما فقط. لن نضع ترتيبًا عامًا أو فضلًا غير موثق.',
-                        ),
+                        _buildHadithList(hadiths.where((e) => e.topic.startsWith('فضل الذكر')).toList()),
                       ],
                     );
                   },
@@ -268,7 +264,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _reviewBadge()]),
+                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _approvedBadge()]),
                 const SizedBox(height: 12),
                 SelectableText(hadith.arabicText, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.9)),
                 const SizedBox(height: 12),
