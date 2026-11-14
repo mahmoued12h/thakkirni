@@ -1,0 +1,40 @@
+name: Flutter content integration validation
+
+on:
+  push:
+    branches:
+      - "feat/hadith-database-ingestion"
+    paths:
+      - "project/**"
+      - ".github/workflows/flutter-content-validation.yml"
+  pull_request:
+    paths:
+      - "project/**"
+      - ".github/workflows/flutter-content-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+      - name: Resolve Flutter dependencies
+        working-directory: project
+        run: flutter pub get
+      - name: Generate Drift database code
+        working-directory: project
+        run: dart run build_runner build --delete-conflicting-outputs
+      - name: Run Flutter tests
+        working-directory: project
+        run: flutter test
+      - name: Analyze Flutter source
+        working-directory: project
+        run: flutter analyze --no-fatal-infos
