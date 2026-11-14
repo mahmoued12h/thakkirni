@@ -21,7 +21,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   late final TabController _tabs;
   bool _seedStarted = false;
 
-  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'الأحاديث'];
+  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'الأحاديث', 'سنن وآداب نبوية', 'فضل الذكر'];
 
   @override
   void initState() {
@@ -110,6 +110,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: _tabLabels.map((label) => Tab(text: label)).toList(),
         ),
       ),
@@ -138,8 +139,18 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                       children: [
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
-                        _buildEmptyCategory('الأدعية الجامعة ستضاف بعد توثيق نصوصها ومراجعتها.'),
+                        _buildEmptyCategory('الأدعية الجامعة ستُتاح بعد مطابقة ألفاظها ومصادرها واعتمادها للمراجعة والنشر.'),
                         _buildHadithList(hadiths),
+                        _buildEditorialLibraryState(
+                          icon: Icons.volunteer_activism_outlined,
+                          title: 'سنن وآداب نبوية',
+                          message: 'سيضم هذا القسم أعمالًا وآدابًا ثابتة بالدليل، مع بيان وقت العمل وشرح مختصر والتخريج ودرجة الحديث. لن نَصِف سنة بأنها مهجورة دون دليل.',
+                        ),
+                        _buildEditorialLibraryState(
+                          icon: Icons.auto_awesome_outlined,
+                          title: 'أذكار عظيمة الفضل',
+                          message: 'سيعرض هذا القسم فضائل الأذكار التي ثبت دليلها، مع سياق الفضل والعدد أو الوقت عند ثبوتهما فقط. لن نضع ترتيبًا عامًا أو فضلًا غير موثق.',
+                        ),
                       ],
                     );
                   },
@@ -200,7 +211,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     Row(
                       children: [
                         Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-                        _reviewBadge(),
+                        _approvedBadge(),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -283,10 +294,36 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
     );
   }
 
-  Widget _reviewBadge() => const Chip(
-        avatar: Icon(Icons.fact_check_outlined, size: 15),
-        label: Text('بانتظار المراجعة', style: TextStyle(fontSize: 10)),
+  Widget _approvedBadge() => const Chip(
+        avatar: Icon(Icons.verified_outlined, size: 15),
+        label: Text('معتمد للنشر', style: TextStyle(fontSize: 10)),
         visualDensity: VisualDensity.compact,
+      );
+
+  Widget _buildEditorialLibraryState({
+    required IconData icon,
+    required String title,
+    required String message,
+  }) => Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 48),
+              const SizedBox(height: 14),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              Text(message, textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.7)),
+              const SizedBox(height: 14),
+              const Chip(
+                avatar: Icon(Icons.fact_check_outlined, size: 16),
+                label: Text('المحتوى قيد الجمع والمراجعة'),
+              ),
+            ],
+          ),
+        ),
       );
 
   Widget _buildEmptyCategory(String message) => Center(
