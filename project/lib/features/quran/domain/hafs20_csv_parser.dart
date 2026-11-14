@@ -1,0 +1,149 @@
+import 'dart:collection';
+
+/// Isolated parser for the Hafs 20 CSV. It never writes to the app Quran DB.
+/// Text is preserved exactly; only CSV quoting is decoded.
+class Hafs20AyahRecord {
+  const Hafs20AyahRecord({
+    required this.id,
+    required this.surah,
+    required this.ayah,
+    required this.uthmani,
+  });
+
+  final int id;
+  final int surah;
+  final int ayah;
+  final String uthmani;
+
+  String get verseKey => '$surah:$ayah';
+}
+
+class Hafs20CsvAudit {
+  const Hafs20CsvAudit({
+    required this.records,
+    required this.surahCounts,
+    required this.uniqueCodePoints,
+  });
+
+  final List<Hafs20AyahRecord> records;
+  final Map<int, int> surahCounts;
+  final int uniqueCodePoints;
+}
+
+class Hafs20AyahCsvParser {
+  const Hafs20AyahCsvParser();
+
+  Hafs20CsvAudit parseAndValidate(String source) {
+    final rows = _decodeCsv(source);
+    if (rows.isEmpty) throw const FormatException('Hafs 20 CSV is empty.');
+    final header = rows.first;
+    const expected = ['id', 'sura', 'aya', 'uthmani'];
+    if (header.length != expected.length ||
+        List.generate(expected.length, (i) => header[i].trim().toLowerCase())
+            .join('|') != expected.join('|')) {
+      throw const FormatException('Unexpected Hafs 20 CSV header.');
+    }
+
+    final records = <Hafs20AyahRecord>[];
+    final keys = <String>{};
+    final counts = <int, int>{};
+    final codePoints = HashSet<int>();
+    for (var i = 1; i < rows.length; i++) {
+      final row = rows[i];
+      if (row.length != 4) {
+        throw FormatException('Invalid column count on CSV row ${i + 1}.');
+      }
+      final id = int.tryParse(row[0]);
+      final surah = int.tryParse(row[1]);
+      final ayah = int.tryParse(row[2]);
+      final text = row[3];
+      if (id == null || surah == null || ayah == null ||
+          surah < 1 || surah > 114 || ayah < 1 || text.trim().isEmpty) {
+        throw FormatException('Invalid Quran record on CSV row ${i + 1}.');
+      }
+      if (id != records.length + 1) {
+        throw FormatException('Non-sequential record ID at CSV row ${i + 1}.');
+      }
+      final key = '$surah:$ayah';
+      if (!keys.add(key)) throw FormatException('Duplicate verse key: $key.');
+      records.add(Hafs20AyahRecord(
+        id: id, surah: surah, ayah: ayah, uthmani: text,
+      ));
+      counts.update(surah, (count) => count + 1, ifAbsent: () => 1);
+      for (final rune in text.runes) {
+        codePoints.add(rune);
+      }
+    }
+
+    if (records.length != 6236 || counts.length != 114) {
+      throw FormatException(
+        'Hafs 20 must contain 6236 ayahs across 114 surahs; '
+        'found ${records.length} ayahs across ${counts.length} surahs.',
+      );
+    }
+    for (var surah = 1; surah <= 114; surah++) {
+      final surahRecords = records.where((record) => record.surah == surah);
+      final expectedAyah = surahRecords.length;
+      if (expectedAyah == 0) {
+        throw FormatException('Missing surah $surah in Hafs 20 CSV.');
+      }
+      for (var ayah = 1; ayah <= expectedAyah; ayah++) {
+        if (!keys.contains('$surah:$ayah')) {
+          throw FormatException('Missing verse $surah:$ayah in Hafs 20 CSV.');
+        }
+      }
+    }
+
+    return Hafs20CsvAudit(
+      records: List.unmodifiable(records),
+      surahCounts: Map.unmodifiable(counts),
+      uniqueCodePoints: codePoints.length,
+    );
+  }
+
+  /// Small RFC-4180-compatible decoder, including escaped quotes and newlines
+  /// inside quoted fields. No Unicode normalization is performed.
+  List<List<String>> _decodeCsv(String source) {
+    final text = source.startsWith('\uFEFF') ? source.substring(1) : source;
+    final rows = <List<String>>[];
+    var row = <String>[];
+    final field = StringBuffer();
+    var quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      final char = text[i];
+      if (quoted) {
+        if (char == '"') {
+          if (i + 1 < text.length && text[i + 1] == '"') {
+            field.write('"');
+            i++;
+          } else {
+            quoted = false;
+          }
+        } else {
+          field.write(char);
+        }
+      } else if (char == '"' && field.isEmpty) {
+        quoted = true;
+      } else if (char == ',') {
+        row.add(field.toString());
+        field.clear();
+      } else if (char == '\n' || char == '\r') {
+        if (char == '\r' && i + 1 < text.length && text[i + 1] == '\n') {
+          i++;
+        }
+        row.add(field.toString());
+        field.clear();
+        if (row.any((value) => value.isNotEmpty)) rows.add(row);
+        row = <String>[];
+      } else {
+        field.write(char);
+      }
+    }
+    if (quoted) throw const FormatException('Unclosed quoted CSV field.');
+    if (field.isNotEmpty || row.isNotEmpty) {
+      row.add(field.toString());
+      if (row.any((value) => value.isNotEmpty)) rows.add(row);
+    }
+    return rows;
+  }
+}
