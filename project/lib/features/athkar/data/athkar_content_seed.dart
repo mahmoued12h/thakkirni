@@ -2,22 +2,17 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 
 /// Release-safe policy: unreviewed seed material is never installed or displayed.
-/// Content may be inserted only by a separately reviewed and approved content
-/// publication pipeline.
+///
+/// This installer intentionally performs no destructive cleanup. Pending
+/// editorial records may contain work in progress and must remain available
+/// across app launches. A future publication pipeline must use explicit,
+/// versioned migrations and must never delete records solely because they are
+/// awaiting review.
 class AthkarContentSeed {
   const AthkarContentSeed._();
 
   static Future<void> install(AppDatabase db) async {
-    await db.transaction(() async {
-      await (db.delete(db.athkarCatalog)
-            ..where((row) => row.verificationStatus.equals('pending_editorial_review')))
-          .go();
-      await (db.delete(db.hadithCatalog)
-            ..where((row) => row.verificationStatus.equals('pending_editorial_review')))
-          .go();
-      await (db.delete(db.contentSourceRegistry)
-            ..where((row) => row.verificationStatus.equals('pending_editorial_review')))
-          .go();
-    });
+    // Reserved for a reviewed, idempotent seed publication pipeline.
+    // Do not delete or rewrite pending editorial records here.
   }
 }
