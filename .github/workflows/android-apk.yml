@@ -52,6 +52,36 @@ jobs:
           if len(filtered) != len(lines):
               path.write_text("".join(filtered), encoding="utf-8")
           PY
+      - name: Extract and verify isolated Hafs 20 test assets
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from hashlib import sha256
+
+          archive = Path("Hafs_20.zip")
+          if not archive.is_file():
+              raise SystemExit("Hafs_20.zip is missing from the repository root.")
+          expected = {
+              "Hafs_20.ttf": "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a",
+              "Hafs_20.woff2": "678895d64d7633016ab299e3f59ea0df52270b160aa6bf1211dd1ac6b32b5337",
+              "Quran_text.csv": "b8a49f903ade78a444c918d584f26ca184b5446720419a1d80b71a29573b3310",
+          }
+          with ZipFile(archive) as bundle:
+              for name, digest in expected.items():
+                  data = bundle.read(name)
+                  actual = sha256(data).hexdigest()
+                  if actual != digest:
+                      raise SystemExit(f"Unexpected SHA-256 for {name}: {actual}")
+                  if name == "Hafs_20.ttf":
+                      target = Path("project/assets/fonts/Hafs_20.ttf")
+                  else:
+                      target = Path("project/assets/data/hafs20") / name
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+                  print(f"Verified {name}: {actual}")
+          PY
       - name: Upload canonical Flutter source for review
         uses: actions/upload-artifact@v4
         with:
