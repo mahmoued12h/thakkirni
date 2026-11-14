@@ -6,6 +6,7 @@ on:
       - feat/hadith-database-ingestion
     paths:
       - .github/workflows/prepare-hafs20-assets.yml
+      - project/pubspec.yaml
   workflow_dispatch:
 
 permissions:
