@@ -159,7 +159,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
               Icon(ready && difference.abs() < 3 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
                 color: ready && difference.abs() < 3 ? Colors.green : colors.secondary, size: 18),
               const SizedBox(width: 8),
-              Text(ready && difference!.abs() < 3
+              Text(ready && difference.abs() < 3
                 ? appText(context, 'أنت تواجه اتجاه القبلة تقريبًا', 'You are facing the Qibla direction')
                 : appText(context, 'حرّك الهاتف ببطء حتى يقترب المؤشر من المنتصف', 'Rotate slowly until the indicator reaches the center'),
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
