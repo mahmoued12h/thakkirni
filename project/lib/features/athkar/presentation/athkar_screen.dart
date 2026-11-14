@@ -139,13 +139,9 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                       children: [
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
-                        _buildEmptyCategory('الأدعية الجامعة ستُتاح بعد مطابقة ألفاظها ومصادرها واعتمادها للمراجعة والنشر.'),
+                        _buildAthkarList(items.where((e) => e.category == 'dua').toList()),
                         _buildHadithList(hadiths.where((e) => !e.topic.startsWith('فضل الذكر')).toList()),
-                        _buildEditorialLibraryState(
-                          icon: Icons.volunteer_activism_outlined,
-                          title: 'سنن وآداب نبوية',
-                          message: 'سيضم هذا القسم أعمالًا وآدابًا ثابتة بالدليل، مع بيان وقت العمل وشرح مختصر والتخريج ودرجة الحديث. لن نَصِف سنة بأنها مهجورة دون دليل.',
-                        ),
+                        _buildHadithList(hadiths.where((e) => e.topic.startsWith('سنة نبوية:') || e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('فضل الذكر')).toList()),
                       ],
                     );
