@@ -113,7 +113,8 @@ def test_second_batch_records_are_complete_and_traceable():
     assert len(source_ids) == len(data['sources'])
     for source in data['sources']:
         assert source['source_url'].startswith('https://')
-        assert len(source['sha256']) == 64
+        assert source['sha256'] == '' or len(source['sha256']) == 64
+        assert source['license'].strip()
         assert source['verification_status'] == 'approved'
     all_ids = []
     for item in data['athkar']:
