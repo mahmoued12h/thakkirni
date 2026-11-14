@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart';
+import '../domain/hafs20_csv_parser.dart';
 import '../../../core/localization/app_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/parser.dart' show parseFragment;
@@ -99,6 +102,18 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           loading: () => const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
           error: (_, __) => const Text('تعذر تحميل قائمة السور من قاعدة البيانات المحلية.'),
         ),
+        if (kDebugMode)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.science_outlined),
+              title: const Text('اختبار نسخة حفص 20'),
+              subtitle: const Text('معاينة تجريبية منفصلة — لا تغيّر المصحف الأساسي'),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const _Hafs20PreviewScreen(),
+              )),
+            ),
+          ),
         const SizedBox(height: 16),
         Text(appText(context, 'علاماتي المرجعية', 'My bookmarks'), style: Theme.of(context).textTheme.titleLarge),
         bookmarks.when(
@@ -575,6 +590,71 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+class _Hafs20PreviewScreen extends StatefulWidget {
+  const _Hafs20PreviewScreen();
+
+  @override
+  State<_Hafs20PreviewScreen> createState() => _Hafs20PreviewScreenState();
+}
+
+class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
+  late final Future<Hafs20CsvAudit> _audit = _load();
+
+  Future<Hafs20CsvAudit> _load() async {
+    final csv = await rootBundle.loadString('assets/data/hafs20/Quran_text.csv');
+    return const Hafs20AyahCsvParser().parseAndValidate(csv);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('اختبار حفص 20')),
+      body: FutureBuilder<Hafs20CsvAudit>(
+        future: _audit,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('تعذر تحميل حزمة الاختبار: ${snapshot.error}'),
+            ));
+          }
+          final audit = snapshot.data!;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text(
+                'معاينة داخلية فقط — النص غير معتمد للنشر، ولا توجد بيانات صفحات في هذه الحزمة.',
+                style: TextStyle(color: Colors.deepOrange),
+              ),
+              const SizedBox(height: 8),
+              Text('تم فحص ${audit.records.length} آية في ${audit.surahCounts.length} سورة · ${audit.uniqueCodePoints} محرفًا فريدًا'),
+              const SizedBox(height: 16),
+              for (final record in audit.records.take(30))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    '${record.uthmani}  ۞',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontFamily: 'Hafs20',
+                      fontSize: 25,
+                      height: 2.0,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
