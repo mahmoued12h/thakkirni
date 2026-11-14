@@ -243,6 +243,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         await m.createTable(tasbihSessionStates);
       }
+      if (from < 10) {
+        await m.createTable(nightPrayerLogs);
+        await m.createTable(quranDailyLogs);
+      }
     },
   );
 
