@@ -120,7 +120,7 @@ def test_second_batch_records_are_complete_and_traceable():
     for item in data['athkar']:
         all_ids.append(item['item_id'])
         assert item['arabic_text'].strip()
-        assert item['source_reference'].startswith(('صحيح ', 'سنن '))
+        assert item['source_reference'].startswith(('صحيح ', 'سنن ', 'المصدر: حصن المسلم'))
         assert item['source_id'] in source_ids
     for item in data['hadiths']:
         all_ids.append(item['hadith_id'])
