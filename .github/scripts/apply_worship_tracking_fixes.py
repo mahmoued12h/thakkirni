@@ -149,4 +149,29 @@ if "_recordQuranSession" not in s:
  # Session logging is attached after duplicate initState blocks are merged.
  s=s.replace("setState(() => _currentPage = page);\n                final ayahs = await repository.getPageAyahs(page);","setState(() => _currentPage = page);\n                await _recordQuranPage();\n                final ayahs = await repository.getPageAyahs(page);",1)
  quran.write_text(s)
+
+# The session writer may already have been inserted by the earlier tracking
+# script. Ensure it is invoked by the Quran reader lifecycle.
+s = quran.read_text()
+reader_marker = "class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {"
+if reader_marker not in s:
+ raise SystemExit("Quran reader state was not found; refusing ambiguous session-log insertion.")
+reader_start = s.index(reader_marker)
+reader_source = s[reader_start:]
+if "_recordQuranSession();" not in reader_source:
+ callback = "    WidgetsBinding.instance.addPostFrameCallback((_) async {\\n"
+ if reader_source.count(callback) != 1:
+  raise SystemExit("Expected one Quran reader post-frame callback; refusing ambiguous session-log insertion.")
+ reader_source = reader_source.replace(callback, callback + """      try {
+        await _recordQuranSession();
+      } catch (_) {
+        // Local statistics must never prevent the Quran reader from opening.
+      }
+""", 1)
+ s = s[:reader_start] + reader_source
+ quran.write_text(s)
+ print("Attached Quran session logging to the reader lifecycle.")
+elif reader_source.count("_recordQuranSession();") != 1:
+ raise SystemExit("Expected exactly one Quran session-log invocation.")
+
 print("Worship tracking fixes applied")
