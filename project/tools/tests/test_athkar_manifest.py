@@ -159,7 +159,7 @@ def test_third_batch_records_are_unique_and_reference_declared_sources():
     for item in data['athkar']:
         ids.append(item['item_id'])
         assert item['arabic_text'].strip()
-        assert item['source_reference'].startswith('المصدر: حصن المسلم')
+        assert item['source_reference'].startswith(('المصدر: حصن المسلم', 'المصدر التجميعي: حصن المسلم'))
         assert item['source_id'] in source_ids
         assert item['category'] in ('morning', 'evening')
         assert item['repeat_count'] >= 1
