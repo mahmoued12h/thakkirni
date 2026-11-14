@@ -125,9 +125,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
               child: AspectRatio(
                 aspectRatio: 1,
                 child: _QiblaDial(
-                  relativeBearing: difference ?? 0,
+                  relativeBearing: difference,
                   heading: heading,
-                  isAligned: difference != null && difference.abs() < 3,
+                  isAligned: difference.abs() < 3,
                 ),
               ),
             ),
@@ -157,7 +157,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             const SizedBox(height: 14),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(ready && difference.abs() < 3 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-                color: ready && difference!.abs() < 3 ? Colors.green : colors.secondary, size: 18),
+                color: ready && difference.abs() < 3 ? Colors.green : colors.secondary, size: 18),
               const SizedBox(width: 8),
               Text(ready && difference!.abs() < 3
                 ? appText(context, 'أنت تواجه اتجاه القبلة تقريبًا', 'You are facing the Qibla direction')
