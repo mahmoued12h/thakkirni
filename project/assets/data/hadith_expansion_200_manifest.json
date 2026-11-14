@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "project": "thakkirni",
+  "target_hadith_count": 200,
+  "batch_size": 50,
+  "release_status": "pending_editorial_review",
+  "publication_rule": "لا يُنشر أي حديث قبل مطابقة المتن العربي حرفيًا مع مصدره المحدد، والتحقق من الراوي والكتاب والباب والرقم والدرجة ومصدر الحكم، ومراجعة بشرية مؤهلة.",
+  "source_policy": {
+    "preferred_primary_reference": "صفحة الحديث المباشرة في المصدر الحديثي، مع تثبيت نظام الترقيم",
+    "structured_dataset_candidate": "Jaguar16/open-hadith-data",
+    "structured_dataset_license": "CC0-1.0 للبيانات المهيكلة وفق تصريح المستودع؛ يلزم التحقق من إصدار البيانات ومصدر كل سجل قبل الاستيراد",
+    "official_api_note": "واجهة Sunnah.com الرسمية تتطلب مفتاح API؛ لا يُفترض توفر تنزيل شامل منها"
+  },
+  "editorial_requirements": [
+    "200 حديثًا متميزًا؛ لا تُحسب اختلافات الألفاظ أحاديث مستقلة إلا بمسوغ تحريري واضح",
+    "الحفاظ على لفظ الرواية كما ورد في مصدرها وعدم دمج الروايات المختلفة",
+    "تسجيل الراوي والمصنف والكتاب والباب ورقم الحديث ونظام الترقيم والرابط المباشر والدرجة ومصدر الحكم",
+    "استبعاد الروايات المختلف في درجتها من مجموعة النشر حتى تُحسم مراجعتها",
+    "إبقاء كل السجلات الجديدة pending_editorial_review حتى المراجعة البشرية",
+    "عدم تعديل دفعات المحتوى المعتمدة الحالية أو تجاوز بوابة النشر"
+  ],
+  "batches": [
+    {
+      "batch": 1,
+      "target": 50,
+      "researched": 0,
+      "verified": 0,
+      "status": "not_started"
+    },
+    {
+      "batch": 2,
+      "target": 50,
+      "researched": 0,
+      "verified": 0,
+      "status": "not_started"
+    },
+    {
+      "batch": 3,
+      "target": 50,
+      "researched": 0,
+      "verified": 0,
+      "status": "not_started"
+    },
+    {
+      "batch": 4,
+      "target": 50,
+      "researched": 0,
+      "verified": 0,
+      "status": "not_started"
+    }
+  ],
+  "audit": {
+    "prepared_at": "2026-11-14",
+    "note": "ملف تتبع وخطة فقط؛ لا يحتوي على متون أحاديث ولا يدعي أن أي حديث جديد قد بُحث أو وُثّق أو اعتُمد."
+  }
+}
