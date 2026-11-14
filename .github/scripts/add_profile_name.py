@@ -38,7 +38,20 @@ home = root / "lib/features/home/presentation/home_screen.dart"
 s = home.read_text(encoding="utf-8")
 s = s.replace("import 'package:flutter/material.dart';", "import 'package:flutter/material.dart';\nimport 'package:flutter_riverpod/flutter_riverpod.dart';\nimport '../../../core/profile/profile_controller.dart';", 1)
 s = s.replace("class HomeScreen extends StatelessWidget {", "class HomeScreen extends ConsumerWidget {", 1)
-s = s.replace("  Widget build(BuildContext context) {\n    final theme = Theme.of(context);", "  Widget build(BuildContext context, WidgetRef ref) {\n    final theme = Theme.of(context);\n    final profileName = ref.watch(profileNameProvider);", 1)
+home_end = s.index("class _PrayerCard")
+home_part, rest = s[:home_end], s[home_end:]
+home_part = home_part.replace(
+    "  Widget build(BuildContext context) {",
+    "  Widget build(BuildContext context, WidgetRef ref) {",
+    1,
+)
+if "final profileName = ref.watch(profileNameProvider);" not in home_part:
+    home_part = home_part.replace(
+        "  Widget build(BuildContext context, WidgetRef ref) {\\n    final theme = Theme.of(context);",
+        "  Widget build(BuildContext context, WidgetRef ref) {\\n    final theme = Theme.of(context);\\n    final profileName = ref.watch(profileNameProvider);",
+        1,
+    )
+s = home_part + rest
 old = "Text(greeting(), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.emerald)),"
 new = """Text(
             profileName == null
