@@ -85,3 +85,24 @@ Migration and release rules:
 - Run automated tests and inspect representative rendered pages/ayahs on Android, including diacritics, Quranic marks, fonts, line breaks, and offline behavior.
 - Do not set `editor_reviewed`, `reviewer`, or `verificationStatus=verified` merely because the download hash and structural tests pass. Those fields require a documented qualified editorial review of the exact package and its rendered output.
 - Until the official package is acquired and the complete validation suite passes, keep the Quran unavailable for public reading and report the migration as pending. No Al-Azhar endorsement or partnership is implied by selecting the King Fahd Complex as the source.
+
+## 9. Project owner decision — trusted-source content approval (2026-11-14)
+
+The project owner has approved a practical content policy: religious texts, hadiths, adhkar, and duas may be approved for in-app publication when they are traceable to a trusted book or reliable institutional/academic source. **A separate Al-Azhar endorsement is not required for every individual item.** The exact text and attribution still must be checked.
+
+Apply source-appropriate approval:
+- **Qur'an:** use the selected King Fahd Complex Hafs package and complete corpus/sequence/text validation before activation.
+- **Sahih al-Bukhari and Sahih Muslim:** a narration may be approved from a specified edition after checking its exact Arabic wording, narrator, and location/number. Do not infer additional commentary or legal rulings from the hadith alone.
+- **Sunan collections, Muwatta, Musnads, and other hadith works:** the book is a primary source for transmission, not a blanket guarantee that every narration is authentic. Preserve the exact narration and edition; display a grading only when attributed to a named grading source.
+- **Trusted adhkar/dua compilations** (including Hisn al-Muslim and al-Adhkar by al-Nawawi): may serve as trusted collection/index sources. Verify the cited original hadith/Qur'an source and wording before approval; the compiler's reputation does not make every included report authentic.
+- **Institutional and scholarly websites:** accept item-specific pages with clear wording and citations. A general homepage, search snippet, or unattributed social post is insufficient.
+
+Minimum per-record publication checks:
+1. Identify the exact trusted source and stable location (book/chapter/hadith number/page or direct item URL).
+2. Match the Arabic wording to that source; do not synthesize variants or silently normalize the stored original.
+3. Preserve narrator, collection, edition/numbering, source link, and the source-attributed grading where available.
+4. Keep differing wordings and gradings separately attributed. If no grade is supplied, record “not stated in this source”; never guess.
+5. Verify redistribution rights for the actual digital edition, translations, and assets. A reliable religious source is not automatically copyright-free.
+6. Editorial review is a source-and-text fidelity check; a separate institutional endorsement or fatwa is not required for every item.
+
+Consequently, qualifying records may move to approved once these checks are complete; they need not remain pending solely because there is no item-specific Al-Azhar citation. This decision does not automatically approve an entire imported database without record-level checks.
