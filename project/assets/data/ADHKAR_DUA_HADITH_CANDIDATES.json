@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "locale": "ar",
+  "release_status": "pending_editorial_review",
+  "publication_rule": "لا يُنشر أي سجل حتى تتم مطابقة النص العربي حرفيًا مع المصدر الأولي والطبعة المحددة، وتوثيق المراجع ومراجعته من مختص مؤهل. هذه القائمة للتحرير والمراجعة فقط وليست مصدرًا معتمدًا داخل التطبيق.",
+  "source_hierarchy": {
+    "quran": "النص القرآني النهائي يجب مطابقته مع حزمة حفص عن عاصم من مجمع الملك فهد لطباعة المصحف الشريف قبل النشر.",
+    "sunnah": "المتن يُراجع في الكتاب الأصلي المحدد مع الراوي ورقم الحديث ونظام الترقيم، ولا تُنقل درجة إلا بعزوها إلى مصدرها.",
+    "al_azhar": "تُضاف إحالة أزهرية فقط عند العثور على منشور رسمي يتناول العنصر نفسه بوضوح؛ لا يُفهم من ذلك اعتماد الأزهر للتطبيق."
+  },
+  "candidates": [
+    {
+      "id": "quran_dua_baqara_201",
+      "kind": "quranic_dua",
+      "category": "جامع",
+      "title": "دعاء خيري الدنيا والآخرة",
+      "arabic_text": "رَبَّنَآ ءَاتِنَا فِي ٱلدُّنْيَا حَسَنَةًۭ وَفِي ٱلْـَٔاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ",
+      "repeat_count": 1,
+      "source_reference": "القرآن الكريم، سورة البقرة، الآية 201",
+      "source_url": "https://quran.com/ar/al-baqarah/201",
+      "al_azhar_reference": "https://service.azhar.eg/Services/FatawaBank/7379/",
+      "al_azhar_scope": "ورد نص الآية مثالًا للدعاء بآيات القرآن في مادة رسمية لمركز الأزهر العالمي للفتوى الإلكترونية؛ يلزم حفظ رابط المادة التفصيلي ومراجعة مطابقته قبل النشر.",
+      "review_status": "pending_editorial_review",
+      "required_checks": [
+        "مطابقة الرسم والضبط مع حزمة مجمع الملك فهد",
+        "تثبيت رابط الأزهر الدقيق",
+        "مراجعة النص والوقف والاقتطاع"
+      ]
+    },
+    {
+      "id": "quran_dua_taha_25_28",
+      "kind": "quranic_dua",
+      "category": "تيسير الأمور",
+      "title": "دعاء موسى عليه السلام",
+      "arabic_text": "رَبِّ ٱشْرَحْ لِى صَدْرِى ۝٢٥ وَيَسِّرْ لِىٓ أَمْرِى ۝٢٦ وَٱحْلُلْ عُقْدَةًۭ مِّن لِّسَانِى ۝٢٧ يَفْقَهُوا۟ قَوْلِى ۝٢٨",
+      "repeat_count": 1,
+      "source_reference": "القرآن الكريم، سورة طه، الآيات 25–28",
+      "source_url": "https://quran.com/ar/taha/25-28",
+      "al_azhar_reference": null,
+      "review_status": "pending_editorial_review",
+      "required_checks": [
+        "مطابقة الرسم والضبط مع حزمة مجمع الملك فهد",
+        "مراجعة حدود الآيات وعلامات الوقف"
+      ]
+    },
+    {
+      "id": "quran_dua_anbiya_87",
+      "kind": "quranic_dua",
+      "category": "التوبة والكرب",
+      "title": "دعاء ذي النون",
+      "arabic_text": "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+      "repeat_count": 1,
+      "source_reference": "القرآن الكريم، سورة الأنبياء، الآية 87",
+      "source_url": "https://quran.com/ar/al-anbya/87",
+      "al_azhar_reference": null,
+      "review_status": "pending_editorial_review",
+      "required_checks": [
+        "مطابقة الرسم والضبط مع حزمة مجمع الملك فهد",
+        "التأكد من أن وصفه دعاء قرآني لا حديث مستقل"
+      ]
+    },
+    {
+      "id": "quran_dua_furqan_74",
+      "kind": "quranic_dua",
+      "category": "الأسرة والصلاح",
+      "title": "دعاء صلاح الأهل والذرية",
+      "arabic_text": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعْيُنٍۢ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+      "repeat_count": 1,
+      "source_reference": "القرآن الكريم، سورة الفرقان، الآية 74",
+      "source_url": "https://quran.com/ar/al-furqan/74",
+      "al_azhar_reference": null,
+      "review_status": "pending_editorial_review",
+      "required_checks": [
+        "مطابقة الرسم والضبط مع حزمة مجمع الملك فهد",
+        "التحقق من اختلاف القراءات في لفظ وذرياتنا قبل اعتماد الرسم المختار"
+      ]
+    },
+    {
+      "id": "sunnah_sayyid_istighfar",
+      "kind": "dhikr",
+      "category": "morning_evening",
+      "title": "سيد الاستغفار",
+      "arabic_text": "اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "repeat_count": 1,
+      "narrator": "شداد بن أوس رضي الله عنه",
+      "source_reference": "صحيح البخاري، كتاب الدعوات، حديث 6306 (ترقيم Sunnah.com؛ Book 80, Hadith 3)",
+      "source_url": "https://sunnah.com/bukhari:6306",
+      "grade": "صحيح؛ في صحيح البخاري",
+      "al_azhar_reference": null,
+      "review_status": "pending_editorial_review",
+      "required_checks": [
+        "مطابقة المتن العربي حرفيًا مع طبعة معتمدة من صحيح البخاري",
+        "مراجعة التشكيل وعلامات الترقيم",
+        "إبقاء فضل الصباح والمساء منسوبًا لنص الرواية دون إعادة صياغة"
+      ]
+    },
+    {
+      "id": "sunnah_subhan_allah_wa_bihamdihi_100",
+      "kind": "dhikr",
+      "category": "morning_evening",
+      "title": "التسبيح والتحميد مائة مرة",
+      "arabic_text": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "repeat_count": 100,
+      "narrator": "أبو هريرة رضي الله عنه",
+      "source_reference": "صحيح مسلم، كتاب الذكر والدعاء والتوبة والاستغفار، حديث 2692 (Book 48, Hadith 39)",
+      "source_url": "https://sunnah.com/muslim:2692",
+      "grade": "صحيح؛ في صحيح مسلم",
+      "al_azhar_reference": null,
+      "review_status": "pending_editorial_review",
+      "virtue": "ورد في الرواية قوله حين يصبح وحين يمسي مائة مرة.",
+      "required_checks": [
+        "مطابقة المتن والعدد والتوقيت مع طبعة معتمدة من صحيح مسلم",
+        "عدم تعميم العدد خارج الموضع الذي ورد فيه"
+      ]
+    },
+    {
+      "id": "sunnah_two_weighty_words",
+      "kind": "hadith",
+      "category": "فضل الذكر",
+      "title": "كلمتان خفيفتان على اللسان",
+      "arabic_text": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَٰنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+      "repeat_count": 1,
+      "narrator": "أبو هريرة رضي الله عنه",
+      "source_reference": "صحيح البخاري، حديث 6406 (ترقيم Sunnah.com؛ Book 80, Hadith 101)؛ وصحيح مسلم 2694",
+      "source_url": "https://sunnah.com/search?q=%D9%83%D9%84%D9%85%D8%AA%D8%A7%D9%86%20%D8%AE%D9%81%D9%8A%D9%81%D8%AA%D8%A7%D9%86",
+      "grade": "صحيح؛ متفق عليه",
+      "al_azhar_reference": null,
+      "review_status": "pending_editorial_review",
+      "required_checks": [
+        "مقابلة لفظ البخاري ولفظ مسلم وعدم دمجهما إن اختلفا",
+        "تثبيت رابط مباشر لكل رواية بدل صفحة البحث"
+      ]
+    }
+  ],
+  "audit": {
+    "prepared_at": "2026-11-14",
+    "prepared_by": "repository content preparation",
+    "status": "candidate_research_only",
+    "note": "لم تُرفع أي مادة إلى حالة approved أو verified. لم تُضف النصوص إلى قاعدة بيانات التطبيق أو واجهته لأن بوابة النشر تشترط مراجعة علمية وتطابقًا نهائيًا."
+  }
+}
