@@ -254,7 +254,13 @@ class NightPrayerHomeCard extends ConsumerWidget {
  # Replace the old static location placeholder with the live next-prayer summary.
  hs=hs.replace("        _PrayerCard(),","        _PrayerCard(onTap: () => onNavigate(4)),",1)
  start=hs.index("class _PrayerCard extends StatelessWidget")
- end=hs.index("\nclass NightPrayerHomeCard",start)
+ # Keep the daily habit card outside the prayer-card replacement range.
+ # The previous boundary used NightPrayerHomeCard, which occurs after
+ # _DailyHabitCard and silently deleted that class during CI preparation.
+ habit_marker="\nclass _DailyHabitCard extends StatelessWidget {"
+ if hs.count(habit_marker) != 1:
+  raise SystemExit("Expected exactly one _DailyHabitCard declaration; refusing to overwrite the home screen.")
+ end=hs.index(habit_marker,start)
  prayer_card=r"""
 class _PrayerCard extends ConsumerWidget {
   const _PrayerCard({this.onTap});
@@ -303,5 +309,7 @@ class _PrayerCard extends ConsumerWidget {
 """
  hs=hs[:start]+prayer_card+hs[end:]
  home.write_text(hs,encoding="utf-8")
+ if hs.count("class _DailyHabitCard extends StatelessWidget") != 1:
+  raise SystemExit("Daily habit card was not preserved exactly once.")
 
 print("Night prayer card, reminder service and calculation test installed")
