@@ -43,7 +43,6 @@ replace("lib/features/home/presentation/home_screen.dart", r"\${greeting()}",
 replace("lib/core/database/app_database.dart",
         "TextColumn get tafsirContent => text().named('text')();  TextColumn get sourceId",
         "TextColumn get tafsirContent => text().named('text')();\n  TextColumn get sourceId")
-replace("lib/features/athkar/data/athkar_content_seed.dart", "import 'package:drift/drift.dart';\n", "")
 replace("lib/features/home/presentation/home_shell.dart", "import '../../../core/theme/thakkirni_theme.dart';\n", "")
 replace("lib/features/prayers/presentation/adhan_settings_card.dart", "import '../data/prayer_calculation_service.dart';\n", "")
 replace("lib/features/quran/data/quran_content_sync_service.dart", "import 'package:drift/drift.dart';\n", "")
