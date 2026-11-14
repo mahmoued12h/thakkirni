@@ -13,6 +13,7 @@ class AthkarContentSeed {
   static const _batchPaths = [
     'assets/data/approved_religious_content_batch_001.json',
     'assets/data/approved_religious_content_batch_002.json',
+    'assets/data/approved_religious_content_batch_003.json',
   ];
 
   static Future<void> install(AppDatabase db) async {
