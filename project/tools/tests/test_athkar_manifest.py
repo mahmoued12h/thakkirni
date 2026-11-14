@@ -62,3 +62,42 @@ def test_seed_installer_never_deletes_pending_editorial_records():
     assert 'db.delete(' not in seed
     assert 'pending_editorial_review' not in seed
     assert 'Future<void> install(AppDatabase db)' in seed
+
+BATCH = ROOT / 'assets' / 'data' / 'approved_religious_content_batch_001.json'
+
+
+def test_approved_batch_has_traceable_sources_and_arabic_records():
+    data = json.loads(BATCH.read_text(encoding='utf-8'))
+    assert data['release_status'] == 'approved_source_checked'
+    source_ids = {source['source_id'] for source in data['sources']}
+    assert len(source_ids) == len(data['sources'])
+    for source in data['sources']:
+        assert source['source_url'].startswith('https://')
+        assert source['verification_status'] == 'approved'
+        assert source['sha256']
+    all_ids = []
+    for record in data['athkar']:
+        all_ids.append(record['item_id'])
+        assert record['arabic_text'].strip()
+        assert record['source_reference'].strip()
+        assert record['source_id'] in source_ids
+    for record in data['hadiths']:
+        all_ids.append(record['hadith_id'])
+        assert record['arabic_text'].strip()
+        assert record['narrator'].strip()
+        assert record['collection_reference'].strip()
+        assert record['source_id'] in source_ids
+    assert len(all_ids) == len(set(all_ids))
+
+
+def test_seed_installs_only_batch_ids_and_is_non_destructive():
+    seed = SEED.read_text(encoding='utf-8')
+    assert 'approved_religious_content_batch_001.json' in seed
+    assert 'insertOnConflictUpdate' not in seed
+    assert 'db.delete(' not in seed
+    assert "verificationStatus: 'approved'" in seed
+
+
+def test_virtue_hadiths_are_shown_in_their_dedicated_tab():
+    screen = SCREEN.read_text(encoding='utf-8')
+    assert "hadiths.where((e) => e.topic.startsWith('فضل الذكر'))" in screen
