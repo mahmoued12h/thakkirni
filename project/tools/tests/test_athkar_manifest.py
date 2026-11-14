@@ -140,3 +140,35 @@ def test_seed_installs_both_batches_and_routes_duas_and_sunnah():
     assert "e.topic.startsWith('سنة نبوية:')" in screen
     assert "e.topic.startsWith('أدب نبوي:')" in screen
     assert 'db.delete(' not in seed
+
+
+BATCH_003 = ROOT / 'assets' / 'data' / 'approved_religious_content_batch_003.json'
+
+
+def test_third_batch_records_are_unique_and_reference_declared_sources():
+    data = json.loads(BATCH_003.read_text(encoding='utf-8'))
+    assert data['release_status'] == 'approved_source_checked'
+    source_ids = {source['source_id'] for source in data['sources']}
+    assert len(source_ids) == len(data['sources'])
+    for source in data['sources']:
+        assert source['source_url'].startswith('https://')
+        assert source['verification_status'] == 'approved'
+        assert source['license'].strip()
+        assert source['sha256'] == '' or len(source['sha256']) == 64
+    ids = []
+    for item in data['athkar']:
+        ids.append(item['item_id'])
+        assert item['arabic_text'].strip()
+        assert item['source_reference'].startswith('المصدر: حصن المسلم')
+        assert item['source_id'] in source_ids
+        assert item['category'] in ('morning', 'evening')
+        assert item['repeat_count'] >= 1
+    assert not data['hadiths']
+    assert len(ids) == len(set(ids))
+
+
+def test_seed_installs_all_three_batches():
+    seed = SEED.read_text(encoding='utf-8')
+    assert 'approved_religious_content_batch_001.json' in seed
+    assert 'approved_religious_content_batch_002.json' in seed
+    assert 'approved_religious_content_batch_003.json' in seed
