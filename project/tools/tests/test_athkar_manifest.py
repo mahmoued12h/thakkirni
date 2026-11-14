@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets' / 'data' / 'ATHKAR_CONTENT_REVIEW.json'
+SCREEN = ROOT / 'lib' / 'features' / 'athkar' / 'presentation' / 'athkar_screen.dart'
 
 
 def test_manifest_never_claims_public_release_approval():
@@ -39,3 +40,16 @@ def test_candidate_content_is_traceable_and_not_approved():
         assert item['source_url'].startswith('https://')
         assert item['review_status'] == 'pending_editorial_review'
         assert 'required_checks' in item
+
+
+def test_screen_has_separate_arabic_tabs_for_new_content_areas():
+    screen = SCREEN.read_text(encoding='utf-8')
+    assert "'سنن وآداب نبوية'" in screen
+    assert "'فضل الذكر'" in screen or "'أذكار عظيمة الفضل'" in screen
+    assert 'المحتوى قيد الجمع والمراجعة' in screen
+
+
+def test_only_approved_content_is_selected_for_display():
+    screen = SCREEN.read_text(encoding='utf-8')
+    assert screen.count("verificationStatus.equals('approved')") >= 2
+    assert 'بانتظار المراجعة' not in screen
