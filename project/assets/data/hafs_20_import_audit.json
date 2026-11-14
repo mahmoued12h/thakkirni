@@ -48,7 +48,95 @@
     "font_redistribution_permission": "embedded EULA grants free use, copy and distribution subject to restrictions",
     "csv_redistribution_license": "not_verified",
     "official_page_line_layout": "not_in_incoming_bundle",
-    "page_layout_source": "Tanzil metadata distributed alongside current Tanzil Uthmani v1.1 text selected as matching source; 604 page boundaries, 114 surahs and 30 juz structurally validated"
+    "page_layout_source": "Tanzil metadata distributed alongside current Tanzil Uthmani v1.1 text selected as matching source; 604 page boundaries, 114 surahs and 30 juz structurally validated",
+    "csv_character_inventory": {
+      "status": "automated_inventory_pass_visual_and_scholarly_review_pending",
+      "unique_unicode_codepoints_in_ayah_text": 73,
+      "all_unique_codepoints_present_in_paired_ttf_cmap": true,
+      "missing_ttf_cmap_codepoints": 0,
+      "distinct_arabic_combining_marks": 30,
+      "includes_sajdah_marker_u06e9": true,
+      "sajdah_marker_occurrences": 15,
+      "includes_rub_el_hizb_marker_u06de": true,
+      "rub_el_hizb_marker_occurrences": 199,
+      "includes_waqf_related_marks": true,
+      "note": "Codepoint presence in cmap is only a font-coverage check; it does not prove correct shaping, mark positioning, ligatures, readability, or visual fidelity on Android."
+    },
+    "numbering_and_layout": {
+      "surah_ayah_keys": "6236 rows; sequential IDs; 114 surahs; structurally valid",
+      "ayah_end_medallions": "not represented as a separate verified visual numbering layer in this CSV",
+      "juz_hizb_rub_and_sajdah": "rub_el_hizb and sajdah Unicode markers present; exact placement not independently proofread",
+      "page_numbers": "not included in Hafs_20.zip",
+      "line_start_line_end": "not included in Hafs_20.zip",
+      "official_604_page_layout": "not included; v18 community mirror is not authenticated for v20"
+    },
+    "pause_marks": {
+      "status": "partial_character_inventory_only",
+      "observed": "Some Quranic stop/waqf-related marks occur in the Unicode text.",
+      "complete_reference_validation": "not_performed",
+      "note": "No claim is made that every waqf mark, its placement, or the stop/start rule is correct. This requires exact comparison with the selected printed edition and qualified review."
+    },
+    "text_comparison": {
+      "full_6236_ayah_codepoint_comparison_to_official_same_version": "not_performed",
+      "comparison_to_100_independent_mushaf_editions": "not_performed",
+      "reason": "No set of 100 independent, publisher-identified, version-pinned Hafs editions with redistribution permission was available. Many apps reuse common upstream sources, so counting them as independent checks would be misleading."
+    },
+    "institutional_review": {
+      "sources_examined": [
+        {
+          "name": "King Fahd Glorious Quran Printing Complex",
+          "type": "primary publisher/developer source",
+          "finding": "Official portal documents separate smart-device ayah font and full developer data containing page and line fields; official published font checksum is for a distinct release, not this v20 package."
+        },
+        {
+          "name": "QuranEnc",
+          "type": "package documentation/source distributor",
+          "finding": "Identifies Hafs_20.zip, paired font and CSV as matching Uthmanic Hafs v20; no archive checksum or clear standalone CSV redistribution licence was found in the reviewed documentation."
+        },
+        {
+          "name": "Al-Azhar Islamic Research Academy Mushaf Review Committee",
+          "type": "institutional review authority/process",
+          "finding": "Published review scope explicitly includes text, rasm, ضبط, verse numbering, page numbering, juz, hizb, rub, sajdah, pause/stop signs and layout. This archive has not received that committee's approval."
+        },
+        {
+          "name": "King Saud University Ayat Project",
+          "type": "university electronic mushaf",
+          "finding": "Offers Hafs and page-image reading; its own source acknowledgements identify KFGQPC for page images and Tanzil for Quran text, so it is not an independent third text lineage."
+        },
+        {
+          "name": "Quran Foundation / Quran.com",
+          "type": "nonprofit Quran data/API provider",
+          "finding": "Documents distinct Mushaf IDs including KFGQPC Hafs (ID 5), and requires authenticated page lookup; it is a useful reference but not a public static checksum match to this v20 CSV."
+        },
+        {
+          "name": "Tanzil Project",
+          "type": "Quran text project",
+          "finding": "Publishes its own carefully verified Uthmani text and license; it is a cross-check source, not proof of exact KFGQPC v20 edition identity."
+        },
+        {
+          "name": "Egyptian Ministry of Awqaf",
+          "type": "religious institution",
+          "finding": "Relevant Quran/Islamic material found, but no machine-readable exact Hafs edition matching this v20 CSV was identified in this review."
+        },
+        {
+          "name": "Islamweb",
+          "type": "Islamic reference portal",
+          "finding": "No version-pinned authoritative digital corpus matching this v20 package was identified in this review."
+        },
+        {
+          "name": "IslamQA",
+          "type": "religious Q&A portal",
+          "finding": "Not a publisher of a version-pinned Hafs digital mushaf matching this v20 package; not counted as an independent text witness."
+        },
+        {
+          "name": "Al-Azhar official portal",
+          "type": "religious institution",
+          "finding": "Documents the committee's review process and criteria; it does not provide a downloadable byte-identical corpus for this package."
+        }
+      ],
+      "independent_text_witnesses_verified_against_all_6236_ayahs": 0,
+      "note": "This is a source-and-method review, not a claim that all ten sites independently publish or certify the same text."
+    }
   },
   "existing_app_content": {
     "source": "Tanzil Project",
@@ -115,5 +203,19 @@
       "obtain and validate the matching official 604-page and 15-line layout data if page-faithful rendering is claimed",
       "complete named qualified editorial review"
     ]
+  },
+  "final_assessment": {
+    "selected_edition": "KFGQPC Uthmanic Hafs v20 as distributed in QuranEnc Hafs_20.zip",
+    "source_selection": "user-selected",
+    "structural_integrity": "passed",
+    "paired_font_unicode_coverage": "passed_for_all_73_codepoints_in_csv",
+    "font_visual_qa": "not_performed",
+    "full_text_authenticity_comparison": "not_performed",
+    "waqf_and_dabt_proofreading": "not_performed",
+    "verse_page_juz_hizb_layout_review": "partial_only; page and line data absent",
+    "font_distribution": "embedded EULA grants free use/copy/distribution subject to restrictions; preserve font bytes unchanged and comply with prohibitions",
+    "csv_distribution": "not_verified",
+    "institutional_or_scholarly_approval": "not_obtained",
+    "activation": "blocked_pending_required_verification"
   }
 }
