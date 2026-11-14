@@ -605,16 +605,47 @@ class _Hafs20PreviewScreen extends StatefulWidget {
 
 class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
   late final Future<Hafs20CsvAudit> _audit = _load();
+  int _selectedSurah = 1;
+  double _fontSize = 27;
 
   Future<Hafs20CsvAudit> _load() async {
     final csv = await rootBundle.loadString('assets/data/hafs20/Quran_text.csv');
     return const Hafs20AyahCsvParser().parseAndValidate(csv);
   }
 
+  static const List<int> _ayahCounts = [
+    7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99,
+    128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60,
+    34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35,
+    38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11,
+    11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40,
+    46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8,
+    8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6
+  ];
+
+  void _changeSurah(int delta) {
+    final next = (_selectedSurah + delta).clamp(1, 114);
+    if (next != _selectedSurah) setState(() => _selectedSurah = next);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('اختبار حفص 20')),
+      appBar: AppBar(
+        title: const Text('معاينة حفص 20'),
+        actions: [
+          IconButton(
+            tooltip: 'السورة السابقة',
+            onPressed: _selectedSurah > 1 ? () => _changeSurah(-1) : null,
+            icon: const Icon(Icons.chevron_right),
+          ),
+          IconButton(
+            tooltip: 'السورة التالية',
+            onPressed: _selectedSurah < 114 ? () => _changeSurah(1) : null,
+            icon: const Icon(Icons.chevron_left),
+          ),
+        ],
+      ),
       body: FutureBuilder<Hafs20CsvAudit>(
         future: _audit,
         builder: (context, snapshot) {
@@ -622,36 +653,147 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text('تعذر تحميل حزمة الاختبار: ${snapshot.error}'),
-            ));
-          }
-          final audit = snapshot.data!;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              const Text(
-                'معاينة داخلية فقط — النص غير معتمد للنشر، ولا توجد بيانات صفحات في هذه الحزمة.',
-                style: TextStyle(color: Colors.deepOrange),
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('تعذر تحميل حزمة الاختبار: \${snapshot.error}'),
               ),
-              const SizedBox(height: 8),
-              Text('تم فحص ${audit.records.length} آية في ${audit.surahCounts.length} سورة · ${audit.uniqueCodePoints} محرفًا فريدًا'),
-              const SizedBox(height: 16),
-              for (final record in audit.records.take(30))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text(
-                    record.uthmani,
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontFamily: 'Hafs20',
-                      fontSize: 25,
-                      height: 2.0,
-                    ),
+            );
+          }
+
+          final audit = snapshot.data!;
+          final ayahs = audit.records
+              .where((record) => record.surah == _selectedSurah)
+              .toList(growable: false);
+
+          return Column(
+            children: [
+              Material(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'معاينة داخلية للمراجعة — ليست اعتمادًا للنشر',
+                        style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepOrange),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'تم التحقق بنيويًا من \${audit.records.length} آية في \${audit.surahCounts.length} سورة. '
+                        'عدد المحارف الفريدة: \${audit.uniqueCodePoints}.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<int>(
+                        value: _selectedSurah,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'اختيار السورة',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                        items: List.generate(114, (index) {
+                          final surah = index + 1;
+                          return DropdownMenuItem<int>(
+                            value: surah,
+                            child: Text('السورة $surah · \${_ayahCounts[index]} آية'),
+                          );
+                        }),
+                        onChanged: (value) {
+                          if (value != null) setState(() => _selectedSurah = value);
+                        },
+                      ),
+                      Row(
+                        children: [
+                          const Text('حجم الخط'),
+                          Expanded(
+                            child: Slider(
+                              value: _fontSize,
+                              min: 20,
+                              max: 40,
+                              divisions: 10,
+                              label: _fontSize.round().toString(),
+                              onChanged: (value) => setState(() => _fontSize = value),
+                            ),
+                          ),
+                          Text(_fontSize.round().toString()),
+                        ],
+                      ),
+                      const Text(
+                        'تنبيه الصفحات: ملف حفص 20 الحالي لا يحتوي أرقام صفحات أو بيانات أسطر. '
+                        'لن نعرض ترقيم صفحات تقديريًا أو نخلطه بخريطة إصدار آخر.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                  itemCount: ayahs.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(
+                          children: [
+                            Text(
+                              'سورة $_selectedSurah',
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text('\${ayahs.length} آية · بداية السورة $_selectedSurah:1'),
+                            const Divider(height: 24),
+                          ],
+                        ),
+                      );
+                    }
+                    final record = ayahs[index - 1];
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              record.uthmani,
+                              textAlign: TextAlign.justify,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontFamily: 'Hafs20',
+                                fontSize: _fontSize,
+                                height: 2.15,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '$_selectedSurah:\${record.ayah}',
+                                  textDirection: TextDirection.ltr,
+                                  style: Theme.of(context).textTheme.labelMedium,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ],
           );
         },
