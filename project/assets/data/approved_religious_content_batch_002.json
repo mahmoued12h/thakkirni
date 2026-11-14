@@ -34,9 +34,9 @@
       "content_type": "hadith_and_dhikr",
       "publisher": "سنن أبي داود؛ النص الرقمي للمراجعة: Sunnah.com",
       "edition": "ترقيم Sunnah.com: كتاب الأدب",
-      "license": "نقل نص الحديث العربي من صفحة الرواية؛ لا يُعاد نشر أي ترجمة",
+      "license": "بيانات المصدر المهيكلة ضمن أرشيف Open Hadith Data v1.1.0 بترخيص CC0-1.0؛ تم التحقق من نص الرواية عبر الصفحة المباشرة. لا يُعاد نشر أي ترجمة.",
       "source_url": "https://sunnah.com/abudawud",
-      "sha256": "",
+      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
       "verification_status": "approved",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "لم يُنشر hash لملف المصدر؛ المرجع صفحة الحديث المباشرة. الدرجة منقولة كما تظهر في الصفحة عن الألباني."
