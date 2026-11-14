@@ -297,32 +297,6 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
         visualDensity: VisualDensity.compact,
       );
 
-  Widget _buildEditorialLibraryState({
-    required IconData icon,
-    required String title,
-    required String message,
-  }) => Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 48),
-              const SizedBox(height: 14),
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 10),
-              Text(message, textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.7)),
-              const SizedBox(height: 14),
-              const Chip(
-                avatar: Icon(Icons.fact_check_outlined, size: 16),
-                label: Text('المحتوى قيد الجمع والمراجعة'),
-              ),
-            ],
-          ),
-        ),
-      );
-
   Widget _buildEmptyCategory(String message) => Center(
         child: Padding(
           padding: const EdgeInsets.all(28),
