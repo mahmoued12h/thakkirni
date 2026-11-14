@@ -623,6 +623,15 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
     8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6
   ];
 
+  String _arabicDigits(int value) {
+    const western = '0123456789';
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    return value.toString().split('').map((digit) {
+      final index = western.indexOf(digit);
+      return index < 0 ? digit : arabic[index];
+    }).join();
+  }
+
   void _changeSurah(int delta) {
     final next = (_selectedSurah + delta).clamp(1, 114);
     if (next != _selectedSurah) setState(() => _selectedSurah = next);
@@ -656,7 +665,7 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('تعذر تحميل حزمة الاختبار: \${snapshot.error}'),
+                child: Text('تعذر تحميل حزمة الاختبار: ${snapshot.error}'),
               ),
             );
           }
@@ -681,8 +690,8 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'تم التحقق بنيويًا من \${audit.records.length} آية في \${audit.surahCounts.length} سورة. '
-                        'عدد المحارف الفريدة: \${audit.uniqueCodePoints}.',
+                        'تم التحقق بنيويًا من ${audit.records.length} آية في ${audit.surahCounts.length} سورة. '
+                        'عدد المحارف الفريدة: ${audit.uniqueCodePoints}.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 10),
@@ -698,7 +707,7 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                           final surah = index + 1;
                           return DropdownMenuItem<int>(
                             value: surah,
-                            child: Text('السورة $surah · \${_ayahCounts[index]} آية'),
+                            child: Text('السورة $surah · ${_ayahCounts[index]} آية'),
                           );
                         }),
                         onChanged: (value) {
@@ -747,43 +756,51 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                                   ),
                             ),
                             const SizedBox(height: 4),
-                            Text('\${ayahs.length} آية · بداية السورة $_selectedSurah:1'),
+                            Text('${ayahs.length} آية · بداية السورة $_selectedSurah:1'),
                             const Divider(height: 24),
                           ],
                         ),
                       );
                     }
                     final record = ayahs[index - 1];
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                      child: RichText(
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.justify,
+                        text: TextSpan(
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontFamily: 'Hafs20',
+                            fontSize: _fontSize,
+                            height: 2.15,
+                          ),
                           children: [
-                            Text(
-                              record.uthmani,
-                              textAlign: TextAlign.justify,
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                fontFamily: 'Hafs20',
-                                fontSize: _fontSize,
-                                height: 2.15,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
+                            TextSpan(text: record.uthmani),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                width: 34,
+                                height: 34,
+                                margin: const EdgeInsets.symmetric(horizontal: 5),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(20),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    width: 1.4,
+                                  ),
                                 ),
+                                alignment: Alignment.center,
                                 child: Text(
-                                  '$_selectedSurah:\${record.ayah}',
+                                  _arabicDigits(record.ayah),
                                   textDirection: TextDirection.ltr,
-                                  style: Theme.of(context).textTheme.labelMedium,
+                                  style: TextStyle(
+                                    fontFamily: 'Hafs20',
+                                    fontSize: 13,
+                                    height: 1,
+                                    color: Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),
