@@ -100,5 +100,20 @@
     "visual_page_comparison": "not_performed",
     "activation": "not_adopted",
     "reason": "The external Hafs v18 mapping came from a community-maintained mirror, is not directly authenticated with the publisher, and is not proven compatible with the app's Tanzil Uthmani v1.1 text."
+  },
+  "user_decision": {
+    "decision": "user_selected_hafs20_as_the_intended_final_hafs_edition_for_thakkirni",
+    "scope": "product_source_selection_only",
+    "selected_at": "2026-11-14",
+    "note": "The user explicitly requested final adoption of the Hafs edition. This records the user's selection as the target edition; it does not certify exact text correctness, publisher provenance, CSV redistribution rights, font-to-text compatibility, page-layout fidelity, or scholarly editorial review.",
+    "activation_status": "blocked_pending_required_verification",
+    "required_before_activation": [
+      "verify exact publisher provenance and byte-for-byte source identity",
+      "verify CSV redistribution license and attribution requirements",
+      "compare all 6236 ayahs codepoint-by-codepoint against the exact official Hafs edition",
+      "verify font glyph coverage and rendering against the exact text",
+      "obtain and validate the matching official 604-page and 15-line layout data if page-faithful rendering is claimed",
+      "complete named qualified editorial review"
+    ]
   }
 }
