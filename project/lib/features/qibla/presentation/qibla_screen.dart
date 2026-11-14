@@ -6,7 +6,6 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/localization/app_strings.dart';
-import '../../../core/theme/thakkirni_theme.dart';
 import '../data/qibla_bearing.dart';
 
 class QiblaScreen extends StatefulWidget {
@@ -113,7 +112,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             action: FilledButton.icon(onPressed: () { setState(() { _loading = true; _error = null; }); _initialize(); },
               icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'إعادة المحاولة', 'Try again'))),
           )
-        else if (heading == null)
+        else if (heading == null || bearing == null || difference == null)
           _QiblaStatusCard(
             icon: Icons.explore_off_rounded,
             title: appText(context, 'البوصلة غير متاحة', 'Compass unavailable'),
@@ -144,20 +143,20 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(appText(context, 'زاوية القبلة', 'Qibla bearing'), style: theme.textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant)),
                   const SizedBox(height: 4),
-                  Text('${_localizedDegrees(bearing!)}°', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: colors.primary)),
+                  Text('${_localizedDegrees(bearing)}°', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: colors.primary)),
                 ])),
                 Container(width: 1, height: 42, color: colors.outlineVariant),
                 const SizedBox(width: 18),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(appText(context, 'انحراف الهاتف', 'Phone alignment'), style: theme.textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant)),
                   const SizedBox(height: 4),
-                  Text('${_localizedDegrees(difference!.abs())}°', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  Text('${_localizedDegrees(difference.abs())}°', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
                 ])),
               ]),
             ),
             const SizedBox(height: 14),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(ready && difference!.abs() < 3 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+              Icon(ready && difference.abs() < 3 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
                 color: ready && difference!.abs() < 3 ? Colors.green : colors.secondary, size: 18),
               const SizedBox(width: 8),
               Text(ready && difference!.abs() < 3
