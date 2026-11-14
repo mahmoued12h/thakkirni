@@ -217,21 +217,26 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                       Text(item.virtue!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                     ],
                     const SizedBox(height: 12),
-                    LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
-                    const SizedBox(height: 8),
+                    if (item.category != 'dua') ...[
+                      LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
+                      const SizedBox(height: 8),
+                    ],
                     Row(
                       children: [
-                        Expanded(child: Text(completed ? 'اكتمل الذكر بفضل الله' : 'المتبقي: $remaining من ${item.repeatCount}')),
+                        if (item.category != 'dua')
+                          Expanded(child: Text(completed ? 'اكتمل الذكر بفضل الله' : 'المتبقي: $remaining من ${item.repeatCount}')),
+                        if (item.category == 'dua') const Spacer(),
                         IconButton(
                           tooltip: appText(context, 'مشاركة الذكر', 'Share dhikr'),
                           onPressed: () => Share.share('${item.arabicText}\n${item.sourceReference}'),
                           icon: const Icon(Icons.share_outlined),
                         ),
-                        FilledButton.tonalIcon(
-                          onPressed: completed ? null : () => _decrement(item),
-                          icon: Icon(completed ? Icons.check_circle : Icons.touch_app),
-                          label: Text(completed ? 'تم' : 'تسبيح'),
-                        ),
+                        if (item.category != 'dua')
+                          FilledButton.tonalIcon(
+                            onPressed: completed ? null : () => _decrement(item),
+                            icon: Icon(completed ? Icons.check_circle : Icons.touch_app),
+                            label: Text(completed ? 'تم' : 'تسبيح'),
+                          ),
                       ],
                     ),
                     const Divider(height: 20),
