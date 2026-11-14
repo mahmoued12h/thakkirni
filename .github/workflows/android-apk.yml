@@ -82,6 +82,11 @@ jobs:
                   target.write_bytes(data)
                   print(f"Verified {name}: {actual}")
           PY
+      - name: Compare Hafs 20 text against Tanzil reference
+        run: |
+          set -euo pipefail
+          python3 project/tools/compare_hafs20_tanzil.py
+
       - name: Upload canonical Flutter source for review
         uses: actions/upload-artifact@v4
         with:
