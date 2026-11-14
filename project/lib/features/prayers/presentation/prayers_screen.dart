@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/prayer_schedule.dart';
 import 'prayer_providers.dart';
 import 'adhan_settings_card.dart';
+import 'fasting_reminder_card.dart';
 
 class PrayersScreen extends ConsumerStatefulWidget {
   const PrayersScreen({super.key});
@@ -136,6 +137,8 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
           ),
           const SizedBox(height: 14),
           const AdhanSettingsCard(),
+          const SizedBox(height: 12),
+          const FastingReminderCard(),
           const SizedBox(height: 12),
           Row(children: [
             const Icon(Icons.wb_sunny_outlined, size: 20),
