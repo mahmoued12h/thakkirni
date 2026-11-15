@@ -1,15 +1,14 @@
 import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart';
 import 'dart:convert';
 
 import '../../../core/database/app_database.dart';
-import 'quran_content_gateway.dart';
 import 'quran_content_sync_service.dart';
 
 class QuranMushafSyncService {
-  QuranMushafSyncService({required this.database, required this.gateway, required this.sync});
+  QuranMushafSyncService({required this.database, required this.sync});
 
   final AppDatabase database;
-  final QuranContentGateway gateway;
   final QuranContentSyncService sync;
 
   static const _resources = <({String group, int id})>[
