@@ -38,7 +38,6 @@ final quranContentSyncServiceProvider = Provider.autoDispose<QuranContentSyncSer
   if (gateway == null) return null;
   return QuranContentSyncService(
     database: ref.watch(appDatabaseProvider),
-    gateway: gateway,
   );
 });
 
