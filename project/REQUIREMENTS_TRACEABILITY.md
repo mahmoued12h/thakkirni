@@ -37,9 +37,9 @@
 
 | ID | المتطلب | الحالة | دليل/موضع | اختبار القبول |
 |---|---|---|---|---|
-| QR-001 | قرآن كامل برواية حفص عن عاصم، نص مضبوط ومراجع | محجوب؛ تم اعتماد QCF V2 (Quran Foundation Mushaf ID 1) كمصدر/تخطيط مستهدف، لكن الإنتاج والوصول والمزامنة والاستيراد والمراجعة لم تكتمل | `assets/data/quran_foundation_mushaf_manifest.json`, `backend/quran-foundation-proxy/` | مزامنة `quran_core:1` و`mushafs:1` من الإنتاج، التحقق من 114 سورة و6236 آية وصفحات 604 والكلمات/الأسطر، ثم مراجعة الطبعة المستوردة |
+| QR-001 | قرآن كامل برواية حفص عن عاصم، نص مضبوط ومراجع | موجود بالكود — غير مختبر ومحجوب؛ تمت إضافة تخزين Content Sync محلي والتحقق من أعداد snapshot، لكن لم يتم تشغيل مزامنة إنتاجية أو مراجعة الطبعة | `assets/data/quran_foundation_mushaf_manifest.json`, `lib/features/quran/data/quran_mushaf_sync_service.dart`, `lib/core/database/app_database.dart` | مزامنة `quran_core:1` و`mushafs:1` من الإنتاج، التحقق من 114 سورة و6236 آية و83,665 كلمة وصفحات 604 و15 سطرًا/صفحة، ثم مراجعة الطبعة المستوردة |
 | QR-002 | اعتماد QCF V2 من Quran Foundation وعدم وصف Tanzil بأنه محتوى QCF/KFGQPC | قرار المالك معتمد؛ التنفيذ محجوب حتى اعتماد حساب الإنتاج ومراجعة شروط الاستخدام | `assets/data/quran_foundation_mushaf_manifest.json`, `assets/data/tanzil_manifest.json` | توثيق حساب/صلاحيات الإنتاج، موارد Content Sync، شروط التخزين والمزامنة كل 7 أيام، الإسناد، وبصمات snapshots محليًا |
-| QR-003 | صفحات المصحف الفعلية وتخطيط الصفحات المطابق لـQCF V2 | غير مكتمل؛ QCF V2 محدد (ID 1، 604 صفحة)، لكن بيانات الصفحات والخط/الأصول لم تُدمج في القارئ بعد | `assets/data/quran_foundation_mushaf_manifest.json`, `quran_screen.dart` | مزامنة `mushafs:1`، عرض glyphs `code_v2` مع خط QCF V2 الموافق، والتحقق من الصفحات الـ604 بصريًا وعلى أجهزة فعلية |
+| QR-003 | صفحات المصحف الفعلية وتخطيط الصفحات المطابق لـQCF V2 | جزئي؛ خدمة المزامنة تخزن `mushaf_page` و`mushaf_word` محليًا، لكن عرض الصفحات وخطوط QCF V2 لم يدمجا بعد | `quran_mushaf_sync_service.dart`, `app_database.dart`, `quran_screen.dart` | تحميل خطوط الصفحات الـ604 وفق الترخيص، تجميع الكلمات حسب `page_number` و`line_number`، إضافة رؤوس السور والبسملة، ثم فحص بصري شامل |
 | QR-004 | بحث في السور والآيات | جزئي/موجود بالكود | `quran_screen.dart` | اختبارات بحث عربي وتشكيل ونتائج دقيقة |
 | QR-005 | حفظ موضع القراءة والعلامات المرجعية | جزئي/موجود بالكود | `quran_screen.dart`, `app_database.dart` | إغلاق التطبيق وإعادة فتحه والتحقق من الاستعادة |
 | QR-006 | خطة ختمة ومتابعة القراءة | جزئي/موجود بالكود | `quran_screen.dart`, `QuranDailyLogs` | اختبار تقدم الختمة وتزامن السجل محليًا |
@@ -251,3 +251,13 @@
 6. حصل الدمج على موافقة صريحة من صاحب المشروع.
 
 **تذكير ثابت:** لا توجد طريقة تضمن خلو أي تطبيق من كل عطل، لكن يمكن منع الادعاءات غير المثبتة عبر اختبارات قابلة للتكرار وسجل واضح. لا نعلن «جاهز» إلا بقدر ما تثبته الأدلة.
+
+
+## سجل التنفيذ — تكامل QCF V2 (2026-11-15)
+
+- أضيفت خدمة `QuranMushafSyncService` لمزامنة `quran_core:1` و`mushafs:1` كل مورد بمرشح ورمز مزامنة مستقلين، مع bootstrap ثم incremental sync، واستمرار pagination عبر `next_page_url` كما يعيده المصدر.
+- أضيفت طبقة تخزين SQLite محلية عامة لسجلات Content Sync باستخدام SQL managed table ومفتاح مركب (resource group/id/record type/record key)، لتجنب الحاجة إلى Drift code generation لجدول جديد. استبدال snapshot يتم داخل transaction، وتطبق row/resource mutations على النسخة المحلية.
+- التحقق قبل استبدال البيانات: عدم وجود مفاتيح ناقصة/مكررة؛ Quran Core يتطلب 114 chapter و6,236 verse و83,665 word مع نص Uthmani؛ QCF V2 يتطلب Mushaf ID 1 و604 سجل `mushaf_page`.
+- أضيف زر مزامنة يدوي في شاشة المصحف، ومزامنة تلقائية عند فتح القارئ إذا مرّت 7 أيام منذ آخر مزامنة ناجحة. تظل النسخة المحلية السابقة متاحة عند فشل الشبكة.
+- أضيفت ملفات إعداد الخادم `.env.example` و`.gitignore` و`package.json`. يجب وضع أسرار OAuth على الخادم فقط.
+- **غير مختبر:** لم تتوفر صلاحيات/بيانات إنتاج أو أسرار OAuth في هذه الجلسة، ولم تُنفذ مزامنة فعلية. لم يُشغل Node check أو Flutter analyze/codegen/tests/build أو اختبار جهاز. كما لم يتم بعد دمج خطوط QCF V2 وعرض الصفحات الفعلي.
