@@ -1,0 +1,43 @@
+name: Validate Thakkirni
+
+on:
+  push:
+    branches:
+      - work/requirements-baseline-2026-11
+  pull_request:
+    branches:
+      - main
+      - work/requirements-baseline-2026-11
+
+permissions:
+  contents: read
+
+jobs:
+  quran-proxy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/backend/quran-foundation-proxy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm run check
+
+  flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter analyze
+      - run: flutter test
