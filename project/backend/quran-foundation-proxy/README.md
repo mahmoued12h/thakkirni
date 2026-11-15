@@ -26,6 +26,8 @@ flutter run --dart-define=QURAN_BACKEND_URL=https://your-proxy.example.com
 ## Routes exposed to the app
 
 - `GET /quran/chapters?language=ar`
+- `GET /quran/pages/lookup?chapter_number=1` — fixed to Mushaf ID 1 (QCF V2)
+- `GET /quran/pages/:page/verses` — fixed to Mushaf ID 1 and requests `words=true&word_fields=code_v2,text_qpc_hafs`
 - `GET /quran/chapters/:chapter/verses?page=1&per_page=50`
 - `GET /quran/tafsir-resources?language=ar`
 - `GET /quran/tafsirs/:resourceId/by_chapter/:chapter?page=1&per_page=50`
