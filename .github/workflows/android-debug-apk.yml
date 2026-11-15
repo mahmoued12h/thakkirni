@@ -84,6 +84,65 @@ jobs:
           test -f android/app/build.gradle.kts -o -f android/app/build.gradle
           test -f android/app/src/main/AndroidManifest.xml
 
+      - name: Enable core library desugaring for notifications
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.is_file():
+              path = kts
+              source = path.read_text(encoding="utf-8")
+              if "isCoreLibraryDesugaringEnabled = true" not in source:
+                  marker = "compileOptions {"
+                  if marker not in source:
+                      raise SystemExit("compileOptions block missing from build.gradle.kts")
+                  source = source.replace(
+                      marker,
+                      marker + "\n        isCoreLibraryDesugaringEnabled = true",
+                      1,
+                  )
+              if 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")' not in source:
+                  marker = "dependencies {"
+                  if marker not in source:
+                      source += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+                  else:
+                      source = source.replace(
+                          marker,
+                          marker + '\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
+                          1,
+                      )
+          elif groovy.is_file():
+              path = groovy
+              source = path.read_text(encoding="utf-8")
+              if "coreLibraryDesugaringEnabled true" not in source:
+                  marker = "compileOptions {"
+                  if marker not in source:
+                      raise SystemExit("compileOptions block missing from build.gradle")
+                  source = source.replace(
+                      marker,
+                      marker + "\n        coreLibraryDesugaringEnabled true",
+                      1,
+                  )
+              if "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'" not in source:
+                  marker = "dependencies {"
+                  if marker not in source:
+                      source += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+                  else:
+                      source = source.replace(
+                          marker,
+                          marker + "\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'",
+                          1,
+                      )
+          else:
+              raise SystemExit("Android app Gradle build file is missing")
+          path.write_text(source, encoding="utf-8")
+          print("Core library desugaring enabled.")
+          PY
+
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get
