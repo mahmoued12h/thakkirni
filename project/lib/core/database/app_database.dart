@@ -59,16 +59,6 @@ class QuranAyahs extends Table {
   List<Set<Column>> get uniqueKeys => [{verseKey}];
 }
 
-class QuranFoundationContentRows extends Table {
-  TextColumn get resourceGroup => text()();
-  IntColumn get resourceId => integer()();
-  TextColumn get recordType => text()();
-  TextColumn get recordKey => text()();
-  TextColumn get dataJson => text()();
-  @override
-  Set<Column> get primaryKey => {resourceGroup, resourceId, recordType, recordKey};
-}
-
 class QuranTafsirEntries extends Table {
   TextColumn get entryId => text()();
   TextColumn get verseKey => text()();
@@ -212,7 +202,7 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [TasbihLogs, AthkarProgress, Bookmarks, AppSettings, QuranChapters, QuranAyahs, QuranTafsirEntries, ContentSourceRegistry, QuranFoundationContentRows, QuranReadingPositions, QuranAudioCache, LocalQuranAudioFiles, AthkarCatalog, HadithCatalog, CustomDhikrPhrases, TasbihSessionStates, NightPrayerLogs, QuranDailyLogs])
+@DriftDatabase(tables: [TasbihLogs, AthkarProgress, Bookmarks, AppSettings, QuranChapters, QuranAyahs, QuranTafsirEntries, ContentSourceRegistry, QuranReadingPositions, QuranAudioCache, LocalQuranAudioFiles, AthkarCatalog, HadithCatalog, CustomDhikrPhrases, TasbihSessionStates, NightPrayerLogs, QuranDailyLogs])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   @override
@@ -222,6 +212,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      await customStatement('CREATE TABLE IF NOT EXISTS quran_foundation_content_rows (resource_group TEXT NOT NULL, resource_id INTEGER NOT NULL, record_type TEXT NOT NULL, record_key TEXT NOT NULL, data_json TEXT NOT NULL, PRIMARY KEY (resource_group, resource_id, record_type, record_key))');
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -259,7 +250,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(quranDailyLogs);
       }
       if (from < 11) {
-        await m.createTable(quranFoundationContentRows);
+        await customStatement('CREATE TABLE IF NOT EXISTS quran_foundation_content_rows (resource_group TEXT NOT NULL, resource_id INTEGER NOT NULL, record_type TEXT NOT NULL, record_key TEXT NOT NULL, data_json TEXT NOT NULL, PRIMARY KEY (resource_group, resource_id, record_type, record_key))');
       }
     },
   );
@@ -270,26 +261,30 @@ class AppDatabase extends _$AppDatabase {
     required int resourceId,
     required List<Map<String, dynamic>> records,
   }) async {
-    final rows = <QuranFoundationContentRowsCompanion>[];
+    final rows = <({String type, String key, String json})>[];
     for (final record in records) {
       final type = record['record_type']?.toString();
       final rawKey = record['id'] ?? record['record_key'];
       if (type == null || type.isEmpty || rawKey == null) {
         throw const FormatException('Quran Foundation snapshot contains a row without record_type/id.');
       }
-      rows.add(QuranFoundationContentRowsCompanion.insert(
-        resourceGroup: group,
-        resourceId: resourceId,
-        recordType: type,
-        recordKey: rawKey.toString(),
-        dataJson: jsonEncode(record),
-      ));
+      rows.add((type: type, key: rawKey.toString(), json: jsonEncode(record)));
     }
     await transaction(() async {
-      await (delete(quranFoundationContentRows)
-        ..where((row) => row.resourceGroup.equals(group) & row.resourceId.equals(resourceId))).go();
-      if (rows.isNotEmpty) {
-        await batch((b) => b.insertAll(quranFoundationContentRows, rows));
+      await customStatement(
+        'DELETE FROM quran_foundation_content_rows WHERE resource_group = ? AND resource_id = ?',
+        [Variable.withString(group), Variable.withInt(resourceId)],
+      );
+      for (var offset = 0; offset < rows.length; offset += 400) {
+        final chunk = rows.skip(offset).take(400);
+        await batch((batch) {
+          for (final row in chunk) {
+            batch.customStatement(
+              'INSERT INTO quran_foundation_content_rows (resource_group, resource_id, record_type, record_key, data_json) VALUES (?, ?, ?, ?, ?)',
+              [Variable.withString(group), Variable.withInt(resourceId), Variable.withString(row.type), Variable.withString(row.key), Variable.withString(row.json)],
+            );
+          }
+        });
       }
     });
   }
@@ -302,8 +297,10 @@ class AppDatabase extends _$AppDatabase {
       throw const FormatException('Invalid Quran Foundation Content Sync mutation.');
     }
     if (type == 'RESOURCE_DELETE') {
-      await (delete(quranFoundationContentRows)
-        ..where((row) => row.resourceGroup.equals(group) & row.resourceId.equals(resourceId))).go();
+      await customStatement(
+        'DELETE FROM quran_foundation_content_rows WHERE resource_group = ? AND resource_id = ?',
+        [Variable.withString(group), Variable.withInt(resourceId)],
+      );
       return;
     }
     if (type == 'RESOURCE_UPDATE') return;
@@ -313,32 +310,28 @@ class AppDatabase extends _$AppDatabase {
       throw const FormatException('Quran Foundation row mutation has no record_type/record_key.');
     }
     if (type == 'ROW_DELETE') {
-      await (delete(quranFoundationContentRows)..where((row) =>
-        row.resourceGroup.equals(group) & row.resourceId.equals(resourceId) &
-        row.recordType.equals(recordType) & row.recordKey.equals(recordKey))).go();
+      await customStatement(
+        'DELETE FROM quran_foundation_content_rows WHERE resource_group = ? AND resource_id = ? AND record_type = ? AND record_key = ?',
+        [Variable.withString(group), Variable.withInt(resourceId), Variable.withString(recordType), Variable.withString(recordKey)],
+      );
       return;
     }
     if (type == 'ROW_CREATE' || type == 'ROW_UPDATE') {
       final data = mutation['data'];
       if (data is! Map) throw const FormatException('Quran Foundation row mutation has no data object.');
-      final row = Map<String, dynamic>.from(data);
-      await into(quranFoundationContentRows).insertOnConflictUpdate(
-        QuranFoundationContentRowsCompanion.insert(
-          resourceGroup: group,
-          resourceId: resourceId,
-          recordType: recordType,
-          recordKey: recordKey,
-          dataJson: jsonEncode(row),
-        ),
+      await customStatement(
+        'INSERT OR REPLACE INTO quran_foundation_content_rows (resource_group, resource_id, record_type, record_key, data_json) VALUES (?, ?, ?, ?, ?)',
+        [Variable.withString(group), Variable.withInt(resourceId), Variable.withString(recordType), Variable.withString(recordKey), Variable.withString(jsonEncode(data))],
       );
     }
   }
 
   Future<List<Map<String, dynamic>>> getQfResourceRecords(String group, int resourceId) async {
-    final rows = await (select(quranFoundationContentRows)
-      ..where((row) => row.resourceGroup.equals(group) & row.resourceId.equals(resourceId))
-      ..orderBy([(row) => OrderingTerm.asc(row.recordType), (row) => OrderingTerm.asc(row.recordKey)])).get();
-    return rows.map((row) => Map<String, dynamic>.from(jsonDecode(row.dataJson) as Map)).toList();
+    final rows = await customSelect(
+      'SELECT data_json FROM quran_foundation_content_rows WHERE resource_group = ? AND resource_id = ? ORDER BY record_type, record_key',
+      variables: [Variable.withString(group), Variable.withInt(resourceId)],
+    ).get();
+    return rows.map((row) => Map<String, dynamic>.from(jsonDecode(row.read<String>('data_json')) as Map)).toList();
   }
 
   Future<int> incrementDhikr(String phraseId, String phraseText) async {
