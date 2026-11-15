@@ -1,0 +1,105 @@
+name: Build Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "project/**"
+      - "Hafs_20.zip"
+      - ".github/workflows/android-debug-apk.yml"
+  pull_request:
+    paths:
+      - "project/**"
+      - "Hafs_20.zip"
+      - ".github/workflows/android-debug-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+
+      - name: Restore and verify Hafs 20 font
+        working-directory: project
+        run: |
+          set -euo pipefail
+          test -s ../Hafs_20.zip
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("../Hafs_20.zip")
+          expected = "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a"
+          with ZipFile(archive) as bundle:
+              font = bundle.read("Hafs_20.ttf")
+          actual = sha256(font).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Hafs 20 font checksum mismatch: {actual}")
+          target = Path("assets/fonts/Hafs_20.ttf")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(font)
+          print(f"Verified Hafs 20 font: {actual}")
+          PY
+
+      - name: Generate Android platform scaffolding when absent
+        working-directory: project
+        run: |
+          set -euo pipefail
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.thakkirni --project-name thakkirni .
+          fi
+          test -f android/gradlew
+          test -f android/app/build.gradle.kts -o -f android/app/build.gradle
+
+      - name: Resolve dependencies
+        working-directory: project
+        run: flutter pub get
+
+      - name: Generate Drift database code
+        working-directory: project
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run Flutter tests
+        working-directory: project
+        run: flutter test
+
+      - name: Analyze Flutter source
+        working-directory: project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build installable debug APK
+        working-directory: project
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-android-debug-apk
+          path: project/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
