@@ -32,7 +32,21 @@ Flutter/Dart SDK is unavailable in this environment, and network access to fetch
 - Complete privacy, consent, export/delete, accessibility, migration, and store compliance checks.
 
 
-## Qur'an source migration — King Fahd Complex (2026-11-14)
+## Qur'an source migration — QCF V2 / Quran Foundation (owner-approved 2026-11-15)
+
+The project owner explicitly approved **QCF V2 (Mushaf ID 1, 604-page Madinah layout)** as the target Quran source/layout, replacing the previous pending King Fahd package choice. This is a source-selection decision only; no production corpus has yet been imported or independently verified.
+
+Implementation contract:
+- Sync `quran_core:1` for canonical verse text and navigation boundaries, and `mushafs:1` for QCF V2 metadata, page mappings, and positioned words.
+- Use Quran Foundation Content Sync as the only permitted offline-copy path for resources available through that API. Persist sync state per canonical resource filter, apply snapshots/mutations transactionally, and sync at least every 7 days when connectivity permits.
+- Use `code_v2` with the compatible QCF V2 font for pixel-accurate page rendering. Content Sync snapshots do not include font files or Mushaf page images.
+- Keep OAuth credentials server-side. Production access, exact approved scopes, font asset conditions, attribution, and Developer Terms must be verified before release.
+- Do not use Tanzil page metadata with QCF V2. Keep Tanzil as legacy reference only.
+- Verify 114 surahs, 6,236 verses, 604 pages, page/line placement, full word coverage, font rendering, and update/sync behavior. Record hashes for acquired snapshots and font assets where applicable; then obtain qualified review of the exact integrated edition.
+
+Previous decision superseded:
+
+## Qur'an source migration — King Fahd Complex (historical decision, superseded 2026-11-15)
 
 The project owner selected the King Fahd Glorious Qur'an Printing Complex developer platform as the primary source for the Hafs 'an Asim Qur'an text:
 https://qurancomplex.gov.sa/quran-dev/
