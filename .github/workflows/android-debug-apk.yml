@@ -179,7 +179,11 @@ jobs:
           print("Android compile SDK set to 36.")
           PY
 
-      - name: Align Android library modules with required compile SDK
+      - name: Resolve dependencies
+        working-directory: project
+        run: flutter pub get
+
+      - name: Align cached Android plugins with required compile SDK
         working-directory: project
         run: |
           set -euo pipefail
@@ -187,65 +191,31 @@ jobs:
           import re
           from pathlib import Path
 
-          candidates = (Path("android/build.gradle"), Path("android/build.gradle.kts"))
-          path = next((candidate for candidate in candidates if candidate.is_file()), None)
-          if path is None:
-              raise SystemExit("Root Android Gradle build file is missing")
-          source = path.read_text(encoding="utf-8")
-          source = re.sub(
-              r"\nsubprojects \{\n    afterEvaluate \{.*?\n    \}\n\}\n?$",
-              "",
-              source,
-              flags=re.S,
-          )
-          if path.suffix == ".kts":
-              block = """
-          subprojects {
-              plugins.withId("com.android.library") {
-                  val androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      val setter = androidExtension.javaClass.methods.firstOrNull {
-                          it.name == "compileSdkVersion" && it.parameterCount == 1
-                      }
-                      setter?.invoke(androidExtension, 36)
-                  }
-              }
-              plugins.withId("com.android.application") {
-                  val androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      val setter = androidExtension.javaClass.methods.firstOrNull {
-                          it.name == "compileSdkVersion" && it.parameterCount == 1
-                      }
-                      setter?.invoke(androidExtension, 36)
-                  }
-              }
-          }
-          """
-          else:
-              block = """
-          subprojects {
-              plugins.withId("com.android.library") {
-                  def androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      androidExtension.compileSdkVersion(36)
-                  }
-              }
-              plugins.withId("com.android.application") {
-                  def androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      androidExtension.compileSdkVersion(36)
-                  }
-              }
-          }
-          """
-          source += "\\n" + block + "\\n"
-          path.write_text(source, encoding="utf-8")
-          print("All Android app and library modules will compile against SDK 36.")
+          root = Path.home() / ".pub-cache/hosted/pub.dev"
+          if not root.is_dir():
+              raise SystemExit("Pub cache not found after dependency resolution")
+          changed = []
+          for path in list(root.rglob("build.gradle")) + list(root.rglob("build.gradle.kts")):
+              if "android" not in path.parts:
+                  continue
+              source = path.read_text(encoding="utf-8")
+              updated = re.sub(
+                  r"compileSdkVersion\s*(?:=\s*)?(?:flutter\.compileSdkVersion|[0-9]+)",
+                  "compileSdkVersion 36",
+                  source,
+              )
+              updated = re.sub(
+                  r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)",
+                  "compileSdk = 36",
+                  updated,
+              )
+              if updated != source:
+                  path.write_text(updated, encoding="utf-8")
+                  changed.append(str(path))
+          print(f"Aligned {len(changed)} cached Android plugin Gradle files to SDK 36")
+          if not changed:
+              raise SystemExit("No cached Android plugin Gradle files required compile SDK alignment")
           PY
-
-      - name: Resolve dependencies
-        working-directory: project
-        run: flutter pub get
 
       - name: Generate Drift database code
         working-directory: project
