@@ -179,6 +179,49 @@ jobs:
           print("Android compile SDK set to 36.")
           PY
 
+      - name: Align Android library modules with required compile SDK
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          candidates = (Path("android/build.gradle"), Path("android/build.gradle.kts"))
+          path = next((candidate for candidate in candidates if candidate.is_file()), None)
+          if path is None:
+              raise SystemExit("Root Android Gradle build file is missing")
+          source = path.read_text(encoding="utf-8")
+          if path.suffix == ".kts":
+              block = """
+          subprojects {
+              afterEvaluate {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "compileSdkVersion" && it.parameterCount == 1
+                      }
+                      setter?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          """
+          else:
+              block = """
+          subprojects {
+              afterEvaluate {
+                  def androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      androidExtension.compileSdkVersion(36)
+                  }
+              }
+          }
+          """
+          if "androidExtension.compileSdkVersion(36)" not in source and "setter?.invoke(androidExtension, 36)" not in source:
+              source += "\n" + block + "\n"
+          path.write_text(source, encoding="utf-8")
+          print("All Android app and library modules will compile against SDK 36.")
+          PY
+
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get
