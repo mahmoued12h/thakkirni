@@ -63,3 +63,21 @@ Before activation:
 - Obtain qualified editorial sign-off for the exact imported edition. Do not set any Quran review flag to approved/verified until that sign-off is recorded.
 
 The King Fahd platform's published package metadata and checksums are source evidence, not a claim that Thakkirni itself has passed independent review or received institutional endorsement.
+
+
+## QCF V2 Content Sync implementation — 2026-11-15
+
+Implemented on `work/requirements-baseline-2026-11`:
+- A server-side proxy exposes the Content Sync endpoint and validates relative snapshot/cursor paths before forwarding them to the configured Quran Foundation environment.
+- Flutter now has a QCF V2 sync service for `quran_core:1` and `mushafs:1`, each with its own canonical resource filter and sync token.
+- A SQLite-managed local content table stores snapshots and row mutations. Snapshot replacement is transactional; checkpoints are written only after the sync service has applied all pages and snapshots.
+- Snapshot validation checks Quran Core counts (114 chapters, 6,236 verses, 83,665 words), non-empty Uthmani verse text, and QCF V2 metadata plus 604 `mushaf_page` records.
+- The reader starts due sync on entry and offers a manual sync action. Existing local content remains available if network sync fails.
+- Added server environment template, secret exclusions, and Node package scripts.
+
+Not verified / still blocked:
+- No production Developer Console credentials, approved production scopes, or production resource access were available; no live bootstrap/snapshot was run.
+- Prelive is unsuitable as a full-Quran release dataset.
+- QCF V2 page font assets, per-page font loading, page line rendering, surah headings/basmala, and visual page-by-page review remain unimplemented.
+- Current local content storage and migrations have not been executed against an existing database.
+- Flutter/Dart SDK is not available in the prior execution environment; no `flutter pub get`, Drift generation, analyzer, test, Android build, or physical-device validation is claimed.
