@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+import 'dart:convert';
 part 'app_database.g.dart';
 
 class TasbihLogs extends Table {
@@ -56,6 +57,16 @@ class QuranAyahs extends Table {
   Set<Column> get primaryKey => {id};
   @override
   List<Set<Column>> get uniqueKeys => [{verseKey}];
+}
+
+class QuranFoundationContentRows extends Table {
+  TextColumn get resourceGroup => text()();
+  IntColumn get resourceId => integer()();
+  TextColumn get recordType => text()();
+  TextColumn get recordKey => text()();
+  TextColumn get dataJson => text()();
+  @override
+  Set<Column> get primaryKey => {resourceGroup, resourceId, recordType, recordKey};
 }
 
 class QuranTafsirEntries extends Table {
@@ -201,11 +212,11 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [TasbihLogs, AthkarProgress, Bookmarks, AppSettings, QuranChapters, QuranAyahs, QuranTafsirEntries, ContentSourceRegistry, QuranReadingPositions, QuranAudioCache, LocalQuranAudioFiles, AthkarCatalog, HadithCatalog, CustomDhikrPhrases, TasbihSessionStates, NightPrayerLogs, QuranDailyLogs])
+@DriftDatabase(tables: [TasbihLogs, AthkarProgress, Bookmarks, AppSettings, QuranChapters, QuranAyahs, QuranTafsirEntries, ContentSourceRegistry, QuranFoundationContentRows, QuranReadingPositions, QuranAudioCache, LocalQuranAudioFiles, AthkarCatalog, HadithCatalog, CustomDhikrPhrases, TasbihSessionStates, NightPrayerLogs, QuranDailyLogs])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -247,8 +258,88 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(nightPrayerLogs);
         await m.createTable(quranDailyLogs);
       }
+      if (from < 11) {
+        await m.createTable(quranFoundationContentRows);
+      }
     },
   );
+
+  /// Atomically replaces one Quran Foundation Content Sync resource snapshot.
+  Future<void> replaceQfResourceSnapshot({
+    required String group,
+    required int resourceId,
+    required List<Map<String, dynamic>> records,
+  }) async {
+    final rows = <QuranFoundationContentRowsCompanion>[];
+    for (final record in records) {
+      final type = record['record_type']?.toString();
+      final rawKey = record['id'] ?? record['record_key'];
+      if (type == null || type.isEmpty || rawKey == null) {
+        throw const FormatException('Quran Foundation snapshot contains a row without record_type/id.');
+      }
+      rows.add(QuranFoundationContentRowsCompanion.insert(
+        resourceGroup: group,
+        resourceId: resourceId,
+        recordType: type,
+        recordKey: rawKey.toString(),
+        dataJson: jsonEncode(record),
+      ));
+    }
+    await transaction(() async {
+      await (delete(quranFoundationContentRows)
+        ..where((row) => row.resourceGroup.equals(group) & row.resourceId.equals(resourceId))).go();
+      if (rows.isNotEmpty) {
+        await batch((b) => b.insertAll(quranFoundationContentRows, rows));
+      }
+    });
+  }
+
+  Future<void> applyQfResourceMutation(Map<String, dynamic> mutation) async {
+    final group = mutation['resource_group']?.toString();
+    final resourceId = (mutation['resource_id'] as num?)?.toInt();
+    final type = mutation['type']?.toString();
+    if (group == null || resourceId == null || type == null) {
+      throw const FormatException('Invalid Quran Foundation Content Sync mutation.');
+    }
+    if (type == 'RESOURCE_DELETE') {
+      await (delete(quranFoundationContentRows)
+        ..where((row) => row.resourceGroup.equals(group) & row.resourceId.equals(resourceId))).go();
+      return;
+    }
+    if (type == 'RESOURCE_UPDATE') return;
+    final recordType = mutation['record_type']?.toString();
+    final recordKey = mutation['record_key']?.toString();
+    if (recordType == null || recordKey == null) {
+      throw const FormatException('Quran Foundation row mutation has no record_type/record_key.');
+    }
+    if (type == 'ROW_DELETE') {
+      await (delete(quranFoundationContentRows)..where((row) =>
+        row.resourceGroup.equals(group) & row.resourceId.equals(resourceId) &
+        row.recordType.equals(recordType) & row.recordKey.equals(recordKey))).go();
+      return;
+    }
+    if (type == 'ROW_CREATE' || type == 'ROW_UPDATE') {
+      final data = mutation['data'];
+      if (data is! Map) throw const FormatException('Quran Foundation row mutation has no data object.');
+      final row = Map<String, dynamic>.from(data);
+      await into(quranFoundationContentRows).insertOnConflictUpdate(
+        QuranFoundationContentRowsCompanion.insert(
+          resourceGroup: group,
+          resourceId: resourceId,
+          recordType: recordType,
+          recordKey: recordKey,
+          dataJson: jsonEncode(row),
+        ),
+      );
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getQfResourceRecords(String group, int resourceId) async {
+    final rows = await (select(quranFoundationContentRows)
+      ..where((row) => row.resourceGroup.equals(group) & row.resourceId.equals(resourceId))
+      ..orderBy([(row) => OrderingTerm.asc(row.recordType), (row) => OrderingTerm.asc(row.recordKey)])).get();
+    return rows.map((row) => Map<String, dynamic>.from(jsonDecode(row.dataJson) as Map)).toList();
+  }
 
   Future<int> incrementDhikr(String phraseId, String phraseText) async {
     final now = DateTime.now();
