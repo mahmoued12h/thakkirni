@@ -29,6 +29,7 @@ class QuranMushafSyncService {
   }
 
   Future<void> _syncResource(String group, int id, {required bool force}) async {
+    var resourceDeleted = false;
     final filter = '$group:$id';
     await sync.syncResource(
       resourcesFilter: filter,
@@ -48,10 +49,12 @@ class QuranMushafSyncService {
         await database.replaceQfResourceSnapshot(group: group, resourceId: id, records: normalized);
       },
       onMutation: (mutation) async {
+        if (mutation['type'] == 'RESOURCE_DELETE') resourceDeleted = true;
         await database.applyQfResourceMutation(mutation);
       },
       onComplete: () async {
         final finalRecords = await database.getQfResourceRecords(group, id);
+        if (finalRecords.isEmpty && resourceDeleted) return;
         _validateSnapshot(group, finalRecords);
         await _writeAudit(group, id, finalRecords);
       },
