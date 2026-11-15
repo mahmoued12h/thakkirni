@@ -8,8 +8,6 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
-import '../../prayers/domain/prayer_schedule.dart';
-import '../../prayers/presentation/prayer_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onNavigate});
@@ -71,7 +69,7 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 14),
-        _PrayerCard(schedule: ref.watch(prayerScheduleProvider), onTap: () => onNavigate(4)),
+        _PrayerCard(onTap: () => onNavigate(4)),
         const SizedBox(height: 12),
         _DailyHabitCard(database: database),
         const SizedBox(height: 20),
@@ -138,126 +136,44 @@ class _ShortcutCard extends StatelessWidget {
 }
 
 class _PrayerCard extends StatelessWidget {
-  const _PrayerCard({required this.schedule, required this.onTap});
+  const _PrayerCard({required this.onTap});
 
-  final AsyncValue<PrayerSchedule> schedule;
   final VoidCallback onTap;
-
-  String _time(DateTime date) {
-    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
-    final raw = '${hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} ${date.hour < 12 ? 'ص' : 'م'}';
-    return raw
-        .replaceAll('0', '٠').replaceAll('1', '١').replaceAll('2', '٢')
-        .replaceAll('3', '٣').replaceAll('4', '٤').replaceAll('5', '٥')
-        .replaceAll('6', '٦').replaceAll('7', '٧').replaceAll('8', '٨')
-        .replaceAll('9', '٩');
-  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Card(
-      color: colors.primary,
+      color: theme.colorScheme.primary,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(17),
-          child: schedule.when(
-            loading: () => const _PrayerCardMessage(
-              icon: Icons.location_searching_rounded,
-              title: 'جارٍ حساب مواقيت الصلاة',
-              subtitle: 'يتم الحساب على جهازك',
-            ),
-            error: (_, __) => _PrayerCardMessage(
-              icon: Icons.location_off_outlined,
-              title: 'فعّل الموقع لحساب المواقيت',
-              subtitle: 'اضغط لفتح إعدادات الصلاة وتحديد موقعك',
-            ),
-            data: (value) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Row(
+            children: [
+              const Icon(Icons.mosque_rounded, color: AppColors.iceBlue, size: 27),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.mosque_rounded, color: AppColors.iceBlue),
-                    const SizedBox(width: 9),
-                    const Expanded(
-                      child: Text(
-                        'الصلاة القادمة',
-                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    Icon(Icons.arrow_forward_ios_rounded,
-                        size: 14, color: Colors.white.withValues(alpha: .7)),
+                    const Text('مواقيت الصلاة',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    const Text('افتح لمعرفة الصلاة القادمة ومواقيت يومك',
+                        style: TextStyle(color: Colors.white70, fontSize: 12)),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        value.nextPrayer.arabicName,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      _time(value.nextPrayer.time),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: AppColors.iceBlue,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  'المواقيت محسوبة حسب موقعك الحالي',
-                  style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
-                ),
-              ],
-            ),
+              ),
+              const Icon(Icons.arrow_forward_ios_rounded,
+                  size: 15, color: Colors.white70),
+            ],
           ),
         ),
       ),
     );
   }
-}
-
-class _PrayerCardMessage extends StatelessWidget {
-  const _PrayerCardMessage({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Icon(icon, color: AppColors.iceBlue, size: 25),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text(subtitle, style: const TextStyle(color: Colors.white70)),
-              ],
-            ),
-          ),
-          const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.white70),
-        ],
-      );
 }
 
 class _DailyHabitCard extends StatelessWidget {
