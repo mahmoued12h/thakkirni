@@ -143,6 +143,42 @@ jobs:
           print("Core library desugaring enabled.")
           PY
 
+      - name: Set Android compile SDK required by current plugins
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.is_file():
+              path = kts
+              source = path.read_text(encoding="utf-8")
+              source, count = re.subn(
+                  r"compileSdk\\s*=\\s*(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  "compileSdk = 36",
+                  source,
+                  count=1,
+              )
+          elif groovy.is_file():
+              path = groovy
+              source = path.read_text(encoding="utf-8")
+              source, count = re.subn(
+                  r"compileSdkVersion\\s+(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  "compileSdkVersion 36",
+                  source,
+                  count=1,
+              )
+          else:
+              raise SystemExit("Android app Gradle build file is missing")
+          if count != 1:
+              raise SystemExit("Could not safely set Android compile SDK to 36")
+          path.write_text(source, encoding="utf-8")
+          print("Android compile SDK set to 36.")
+          PY
+
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get
