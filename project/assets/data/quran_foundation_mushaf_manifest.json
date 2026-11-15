@@ -1,0 +1,56 @@
+{
+  "source": "Quran Foundation",
+  "source_url": "https://api-docs.quran.foundation/docs/tutorials/fonts/page-layout/",
+  "decision": "owner_approved_target_source",
+  "decision_date": "2026-11-15",
+  "mushaf": {
+    "id": 1,
+    "name": "QCF V2",
+    "edition": "Madinah Mushaf / Quran Complex Font V2",
+    "pages": 604,
+    "rendering": "QCF V2 glyph rendering using code_v2 and compatible QCF V2 font"
+  },
+  "content_sync": {
+    "required_resources": [
+      "quran_core:1",
+      "mushafs:1"
+    ],
+    "quran_core": "Canonical Uthmani verse text and navigation boundaries",
+    "mushaf_resource": "Mushaf metadata, page mappings, and positioned words",
+    "offline_policy": "Content Sync is the only permitted path for offline copies when a resource is available through Content Sync",
+    "minimum_sync_interval_days": 7,
+    "sync_when_connectivity_returns": true
+  },
+  "api": {
+    "page_lookup": "GET /pages/lookup?chapter_number={1..114}&mushaf=1",
+    "page_words": "GET /verses/by_page/{1..604}?mushaf=1&words=true&word_fields=code_v2"
+  },
+  "access": {
+    "production_access": "pending",
+    "developer_console_account": "pending",
+    "approved_oauth_scopes": "pending",
+    "credentials_location": "server_only",
+    "prelive_warning": "Prelive Quran data contains only Al-Fatihah and Al-Baqarah; it is not a full-Quran release source."
+  },
+  "assets": {
+    "font_included_in_content_sync": false,
+    "font_license_and_bundling": "Must comply with current Quran Foundation Developer Terms; active Developer Console account and attribution are required for font/image caching or bundling.",
+    "attribution": "Quran data provided by Quran Foundation."
+  },
+  "validation": {
+    "expected_surahs": 114,
+    "expected_ayahs": 6236,
+    "expected_pages": 604,
+    "imported": false,
+    "snapshots_sha256": null,
+    "page_visual_audit": false,
+    "qualified_review": false,
+    "release_approved": false
+  },
+  "status": "selected_pending_production_access_content_sync_import_license_review_and_validation",
+  "constraints": [
+    "Do not mix Tanzil page metadata or text with QCF V2 page mappings or glyph rendering.",
+    "Do not substitute QCF V1, Uthmani Hafs ID 4, or KFGQPC Hafs ID 5 without a new owner decision.",
+    "Do not mark the Quran content approved until the exact integrated corpus and rendering have been validated and reviewed."
+  ]
+}
