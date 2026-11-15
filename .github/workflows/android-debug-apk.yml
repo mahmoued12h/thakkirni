@@ -183,49 +183,53 @@ jobs:
         working-directory: project
         run: flutter pub get
 
-      - name: Align cached Android plugins with required compile SDK
-        working-directory: project
+      - name: Install Android API 36
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
 
-          root = Path.home() / ".pub-cache/hosted/pub.dev"
-          if not root.is_dir():
-              raise SystemExit("Pub cache not found after dependency resolution")
-          changed = []
-          for path in list(root.rglob("build.gradle")) + list(root.rglob("build.gradle.kts")):
-              if "android" not in path.parts:
+      - name: Align Flutter plugin Android compile SDK with API 36
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
+          if not plugin_root.is_dir():
+              raise SystemExit("Resolved pub.dev package cache was not found.")
+          declaration = re.compile(r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$")
+          patched = []
+          inspected = 0
+          for package in plugin_root.iterdir():
+              android = package / "android"
+              if not android.is_dir():
                   continue
-              source = path.read_text(encoding="utf-8")
-              updated = re.sub(
-                  r"compileSdkVersion\s*(?:=\s*)?(?:flutter\.compileSdkVersion|[0-9]+)",
-                  "compileSdkVersion 36",
-                  source,
-              )
-              updated = re.sub(
-                  r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)",
-                  "compileSdk = 36",
-                  updated,
-              )
-              if updated != source:
-                  path.write_text(updated, encoding="utf-8")
-                  changed.append(str(path))
-          picker_files = list(root.glob("file_picker-*/android/build.gradle")) + list(root.glob("file_picker-*/android/build.gradle.kts"))
+              for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
+                  inspected += 1
+                  source = gradle_file.read_text(encoding="utf-8")
+                  updated = source
+                  matches = list(declaration.finditer(source))
+                  for match in reversed(matches):
+                      line = match.group(0)
+                      if re.search(r"\\b36\\b", line):
+                          continue
+                      updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
+                  if updated != source:
+                      gradle_file.write_text(updated, encoding="utf-8")
+                      patched.append(str(gradle_file))
+          if not inspected:
+              raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
+          print(f"Inspected {inspected} Flutter plugin Gradle files; updated {len(patched)} to API 36.")
+          picker_files = list(plugin_root.glob("file_picker-*/android/build.gradle")) + list(plugin_root.glob("file_picker-*/android/build.gradle.kts"))
+          if not picker_files:
+              raise SystemExit("Resolved file_picker plugin Gradle file was not found.")
           for path in picker_files:
               source = path.read_text(encoding="utf-8")
-              print(f"file_picker Gradle config before final alignment ({path}):")
-              print("\n".join(line for line in source.splitlines() if "compileSdk" in line))
-              updated = re.sub(
-                  r"(?:compileSdkVersion|compileSdk)\s*(?:=\s*)?(?:flutter\.compileSdkVersion|[0-9]+)",
-                  "compileSdkVersion 36",
-                  source,
-              )
-              if updated == source and not re.search(r"compileSdk(?:Version)?\s*=?\s*36", source):
-                  raise SystemExit(f"Could not align file_picker compile SDK in {path}")
-              path.write_text(updated, encoding="utf-8")
-          print(f"Aligned {len(changed)} cached Android plugin Gradle files to SDK 36")
+              if not re.search(r"compileSdk\\s*=\\s*36|compileSdkVersion\\s+36", source):
+                  raise SystemExit(f"file_picker compileSdk was not verified as API 36: {path}")
+          print("Verified file_picker compiles against Android API 36.")
           PY
 
       - name: Generate Drift database code
