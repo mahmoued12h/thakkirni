@@ -301,6 +301,8 @@ class AppDatabase extends _$AppDatabase {
         'DELETE FROM quran_foundation_content_rows WHERE resource_group = ? AND resource_id = ?',
         [Variable.withString(group), Variable.withInt(resourceId)],
       );
+      await (delete(contentSourceRegistry)
+        ..where((source) => source.sourceId.equals('quran-foundation-$group-$resourceId'))).go();
       return;
     }
     if (type == 'RESOURCE_UPDATE') return;
