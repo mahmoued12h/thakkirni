@@ -199,7 +199,7 @@ jobs:
           plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
           if not plugin_root.is_dir():
               raise SystemExit("Resolved pub.dev package cache was not found.")
-          declaration = re.compile(r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$")
+          declaration = re.compile(r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$")
           patched = []
           inspected = 0
           for package in plugin_root.iterdir():
@@ -213,7 +213,7 @@ jobs:
                   matches = list(declaration.finditer(source))
                   for match in reversed(matches):
                       line = match.group(0)
-                      if re.search(r"\\b36\\b", line):
+                      if re.search(r"\b36\b", line):
                           continue
                       updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
                   if updated != source:
@@ -227,7 +227,7 @@ jobs:
               raise SystemExit("Resolved file_picker plugin Gradle file was not found.")
           for path in picker_files:
               source = path.read_text(encoding="utf-8")
-              if not re.search(r"compileSdk\\s*=\\s*36|compileSdkVersion\\s+36", source):
+              if not re.search(r"compileSdk\s*=\s*36|compileSdkVersion\s+36", source):
                   raise SystemExit(f"file_picker compileSdk was not verified as API 36: {path}")
           print("Verified file_picker compiles against Android API 36.")
           PY
