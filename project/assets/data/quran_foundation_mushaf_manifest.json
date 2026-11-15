@@ -47,10 +47,21 @@
     "qualified_review": false,
     "release_approved": false
   },
-  "status": "selected_pending_production_access_content_sync_import_license_review_and_validation",
+  "status": "integration_code_added_pending_production_credentials_live_sync_font_integration_visual_review_and_flutter_validation",
   "constraints": [
     "Do not mix Tanzil page metadata or text with QCF V2 page mappings or glyph rendering.",
     "Do not substitute QCF V1, Uthmani Hafs ID 4, or KFGQPC Hafs ID 5 without a new owner decision.",
     "Do not mark the Quran content approved until the exact integrated corpus and rendering have been validated and reviewed."
-  ]
+  ],
+  "integration": {
+    "server_proxy_routes_added": true,
+    "flutter_sync_service_added": true,
+    "local_sqlite_snapshot_storage_added": true,
+    "manual_sync_control_added": true,
+    "automatic_sync_interval_days": 7,
+    "production_sync_executed": false,
+    "page_renderer_complete": false,
+    "font_assets_integrated": false,
+    "flutter_tests_executed": false
+  }
 }
