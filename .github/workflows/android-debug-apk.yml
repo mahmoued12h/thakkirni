@@ -157,7 +157,7 @@ jobs:
               path = kts
               source = path.read_text(encoding="utf-8")
               source, count = re.subn(
-                  r"compileSdk\\s*=\\s*(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)",
                   "compileSdk = 36",
                   source,
                   count=1,
@@ -166,7 +166,7 @@ jobs:
               path = groovy
               source = path.read_text(encoding="utf-8")
               source, count = re.subn(
-                  r"compileSdkVersion\\s+(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  r"compileSdkVersion\s+(?:flutter\.compileSdkVersion|[0-9]+)",
                   "compileSdkVersion 36",
                   source,
                   count=1,
