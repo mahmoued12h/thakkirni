@@ -184,6 +184,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
+          import re
           from pathlib import Path
 
           candidates = (Path("android/build.gradle"), Path("android/build.gradle.kts"))
@@ -191,10 +192,25 @@ jobs:
           if path is None:
               raise SystemExit("Root Android Gradle build file is missing")
           source = path.read_text(encoding="utf-8")
+          source = re.sub(
+              r"\\nsubprojects \\{\\n    afterEvaluate \\{.*?\\n    \\}\\n\\}\\n?$",
+              "",
+              source,
+              flags=re.S,
+          )
           if path.suffix == ".kts":
               block = """
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "compileSdkVersion" && it.parameterCount == 1
+                      }
+                      setter?.invoke(androidExtension, 36)
+                  }
+              }
+              plugins.withId("com.android.application") {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
@@ -208,7 +224,13 @@ jobs:
           else:
               block = """
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
+                  def androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      androidExtension.compileSdkVersion(36)
+                  }
+              }
+              plugins.withId("com.android.application") {
                   def androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       androidExtension.compileSdkVersion(36)
@@ -216,8 +238,7 @@ jobs:
               }
           }
           """
-          if "androidExtension.compileSdkVersion(36)" not in source and "setter?.invoke(androidExtension, 36)" not in source:
-              source += "\n" + block + "\n"
+          source += "\\n" + block + "\\n"
           path.write_text(source, encoding="utf-8")
           print("All Android app and library modules will compile against SDK 36.")
           PY
