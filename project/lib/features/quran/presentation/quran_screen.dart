@@ -20,6 +20,8 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   final _searchController = TextEditingController();
   Future<List<dynamic>>? _searchFuture;
   int _khatmahDays = 30;
+  bool _qcfSyncing = false;
+  String? _qcfSyncMessage;
 
   @override
   void initState() {
@@ -44,6 +46,25 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     });
   }
 
+  Future<void> _syncQcfV2() async {
+    final service = ref.read(quranMushafSyncServiceProvider);
+    if (service == null || _qcfSyncing) return;
+    setState(() {
+      _qcfSyncing = true;
+      _qcfSyncMessage = null;
+    });
+    try {
+      await service.syncNow();
+      if (!mounted) return;
+      setState(() => _qcfSyncMessage = 'اكتملت مزامنة بيانات QCF V2 محليًا. يلزم التحقق من الخط وعرض الصفحات قبل اعتماد المصحف.');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _qcfSyncMessage = 'تعذرت المزامنة: ${error.toString()}');
+    } finally {
+      if (mounted) setState(() => _qcfSyncing = false);
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -63,6 +84,20 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         Text(appText(context, 'المصحف الشريف', 'The Holy Quran'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         Text('قراءة موثوقة، وحفظ تلقائي لموضعك، واستخدام دون إنترنت بعد تثبيت حزمة المصحف المعتمدة.', style: Theme.of(context).textTheme.bodyMedium),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.sync_rounded),
+            title: const Text('مزامنة المصحف QCF V2'),
+            subtitle: Text(_qcfSyncMessage ?? 'تحديث نسخة المصحف المحلية من Quran Foundation عند توفر صلاحية الإنتاج'),
+            trailing: _qcfSyncing
+                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                : IconButton(
+                    tooltip: 'مزامنة الآن',
+                    onPressed: () => _syncQcfV2(),
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
+          ),
+        ),
         const SizedBox(height: 16),
         _buildSearch(repository),
         if (_searchFuture != null) _searchResults(context),
