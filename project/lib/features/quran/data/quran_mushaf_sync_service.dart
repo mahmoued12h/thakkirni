@@ -66,9 +66,10 @@ class QuranMushafSyncService {
     }
     if (group == 'quran_core') {
       final verses = records.where((row) => row['record_type'] == 'verse').toList();
+      final words = records.where((row) => row['record_type'] == 'word').toList();
       final chapters = records.where((row) => row['record_type'] == 'chapter').toList();
-      if (verses.length != 6236 || chapters.length != 114) {
-        throw FormatException('Quran core snapshot count mismatch: ${chapters.length} chapters, ${verses.length} verses.');
+      if (verses.length != 6236 || chapters.length != 114 || words.length != 83665) {
+        throw FormatException('Quran core snapshot count mismatch: ${chapters.length} chapters, ${verses.length} verses, ${words.length} words.');
       }
       for (var i = 0; i < verses.length; i++) {
         if (verses[i]['verse_index'] is! num || (verses[i]['text_uthmani']?.toString().trim().isEmpty ?? true)) {
@@ -76,9 +77,9 @@ class QuranMushafSyncService {
         }
       }
     } else if (group == 'mushafs') {
-      final pages = records.where((row) => row['record_type'] == 'page').toList();
+      final pages = records.where((row) => row['record_type'] == 'mushaf_page').toList();
       final mushafs = records.where((row) => row['record_type'] == 'mushaf').toList();
-      if (pages.length != 604 || mushafs.isEmpty) {
+      if (pages.length != 604 || mushafs.length != 1 || mushafs.single['pages_count'] != 604 || mushafs.single['name'] != 'QCF V2') {
         throw FormatException('QCF V2 snapshot count mismatch: ${pages.length} pages; expected 604.');
       }
     }
