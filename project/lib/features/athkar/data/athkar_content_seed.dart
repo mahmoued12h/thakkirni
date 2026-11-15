@@ -30,7 +30,16 @@ class AthkarContentSeed {
           final existing = await (db.select(db.contentSourceRegistry)
                 ..where((row) => row.sourceId.equals(sourceId)))
               .getSingleOrNull();
-          if (existing != null) continue;
+          if (existing != null) {
+            await (db.update(db.contentSourceRegistry)
+                  ..where((row) => row.sourceId.equals(sourceId)))
+                .write(const ContentSourceRegistryCompanion(
+              verificationStatus: Value('pending_editorial_review'),
+              verifiedAt: Value(null),
+              reviewer: Value(null),
+            ));
+            continue;
+          }
 
           await db.into(db.contentSourceRegistry).insert(
             ContentSourceRegistryCompanion.insert(
@@ -41,10 +50,10 @@ class AthkarContentSeed {
               license: item['license'] as String,
               sourceUrl: item['source_url'] as String,
               sha256: item['sha256'] as String,
-              verificationStatus: item['verification_status'] as String,
+              verificationStatus: 'pending_editorial_review',
               retrievedAt: now,
-              verifiedAt: Value(now),
-              reviewer: Value(item['reviewer'] as String?),
+              verifiedAt: const Value(null),
+              reviewer: const Value(null),
               notes: Value(item['notes'] as String?),
             ),
           );
@@ -56,7 +65,14 @@ class AthkarContentSeed {
           final existing = await (db.select(db.athkarCatalog)
                 ..where((row) => row.itemId.equals(itemId)))
               .getSingleOrNull();
-          if (existing != null) continue;
+          if (existing != null) {
+            await (db.update(db.athkarCatalog)
+                  ..where((row) => row.itemId.equals(itemId)))
+                .write(const AthkarCatalogCompanion(
+              verificationStatus: Value('pending_editorial_review'),
+            ));
+            continue;
+          }
 
           await db.into(db.athkarCatalog).insert(
             AthkarCatalogCompanion.insert(
@@ -68,7 +84,7 @@ class AthkarContentSeed {
               virtue: Value(item['virtue'] as String?),
               sourceReference: item['source_reference'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'pending_editorial_review',
             ),
           );
         }
@@ -79,7 +95,14 @@ class AthkarContentSeed {
           final existing = await (db.select(db.hadithCatalog)
                 ..where((row) => row.hadithId.equals(hadithId)))
               .getSingleOrNull();
-          if (existing != null) continue;
+          if (existing != null) {
+            await (db.update(db.hadithCatalog)
+                  ..where((row) => row.hadithId.equals(hadithId)))
+                .write(const HadithCatalogCompanion(
+              verificationStatus: Value('pending_editorial_review'),
+            ));
+            continue;
+          }
 
           await db.into(db.hadithCatalog).insert(
             HadithCatalogCompanion.insert(
@@ -90,7 +113,7 @@ class AthkarContentSeed {
               grade: item['grade'] as String,
               topic: item['topic'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'pending_editorial_review',
             ),
           );
         }
