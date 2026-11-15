@@ -5,6 +5,7 @@ import 'quran_content_gateway.dart';
 
 typedef ContentSyncSnapshotHandler = Future<void> Function(Map<String, dynamic> snapshot);
 typedef ContentSyncMutationHandler = Future<void> Function(Map<String, dynamic> mutation);
+typedef ContentSyncCompletionHandler = Future<void> Function();
 
 /// Implements Quran Foundation's supported offline-content synchronization
 /// protocol. A sync token is committed only after every page and snapshot has
@@ -21,6 +22,7 @@ class QuranContentSyncService {
     required int resourceId,
     required ContentSyncSnapshotHandler onSnapshot,
     required ContentSyncMutationHandler onMutation,
+    ContentSyncCompletionHandler? onComplete,
     bool force = true,
   }) async {
     final environment = Uri.tryParse(gateway.backendBaseUrl)?.authority ?? 'unknown-environment';
@@ -113,6 +115,8 @@ class QuranContentSyncService {
       newToken = await run(bootstrap: true);
     }
 
+    // Finalize derived integrity metadata before committing the checkpoint.
+    await onComplete?.call();
     // Commit checkpoint only after all data callbacks completed successfully.
     await _writeSetting(tokenKey, newToken);
     await _writeSetting(lastSyncKey, DateTime.now().toUtc().toIso8601String());
