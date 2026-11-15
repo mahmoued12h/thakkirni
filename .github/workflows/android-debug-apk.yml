@@ -213,8 +213,6 @@ jobs:
                   path.write_text(updated, encoding="utf-8")
                   changed.append(str(path))
           print(f"Aligned {len(changed)} cached Android plugin Gradle files to SDK 36")
-          if not changed:
-              raise SystemExit("No cached Android plugin Gradle files required compile SDK alignment")
           PY
 
       - name: Generate Drift database code
