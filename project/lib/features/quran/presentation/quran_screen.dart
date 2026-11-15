@@ -25,12 +25,21 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final service = ref.read(quranTafsirServiceProvider);
-      if (service == null) return;
-      try {
-        await service.syncSelectedIfDue();
-      } catch (_) {
-        // Keep the last successful offline copy available during outages.
+      final mushafSync = ref.read(quranMushafSyncServiceProvider);
+      if (mushafSync != null) {
+        try {
+          await mushafSync.syncIfDue();
+        } catch (_) {
+          // Preserve the last successful local Quran copy during outages.
+        }
+      }
+      final tafsir = ref.read(quranTafsirServiceProvider);
+      if (tafsir != null) {
+        try {
+          await tafsir.syncSelectedIfDue();
+        } catch (_) {
+          // Preserve the last successful local tafsir copy during outages.
+        }
       }
     });
   }
