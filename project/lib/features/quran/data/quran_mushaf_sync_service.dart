@@ -46,10 +46,14 @@ class QuranMushafSyncService {
             .map((row) => Map<String, dynamic>.from(row)).toList(growable: false);
         _validateSnapshot(group, normalized);
         await database.replaceQfResourceSnapshot(group: group, resourceId: id, records: normalized);
-        await _writeAudit(group, id, normalized);
       },
       onMutation: (mutation) async {
         await database.applyQfResourceMutation(mutation);
+      },
+      onComplete: () async {
+        final finalRecords = await database.getQfResourceRecords(group, id);
+        _validateSnapshot(group, finalRecords);
+        await _writeAudit(group, id, finalRecords);
       },
     );
   }
