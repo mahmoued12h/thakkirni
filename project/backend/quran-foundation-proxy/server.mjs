@@ -2,7 +2,7 @@ import http from 'node:http';
 import { URL } from 'node:url';
 
 const port = Number(process.env.PORT ?? 8787);
-const environment = process.env.QF_ENV ?? 'prelive';
+const environment = process.env.QF_ENV ?? 'production';
 const authHosts = {
   prelive: 'https://prelive-oauth2.quran.foundation',
   production: 'https://oauth2.quran.foundation',
@@ -18,7 +18,7 @@ for (const name of ['QF_CLIENT_ID', 'QF_CLIENT_SECRET']) {
 
 // Set QF_SCOPES to the scopes approved for this app in Quran Foundation's
 // Developer Console. New server apps commonly use granular scopes.
-const scopes = (process.env.QF_SCOPES ?? 'content.quran.read content.tafsirs.read content.audio.read content.metadata.read content.sync.read')
+const scopes = (process.env.QF_SCOPES ?? 'content.quran.read content.metadata.read content.sync.read')
   .trim().split(/\s+/).filter(Boolean);
 const clientId = process.env.QF_CLIENT_ID;
 const clientSecret = process.env.QF_CLIENT_SECRET;
@@ -100,7 +100,32 @@ const server = http.createServer(async (req, res) => {
   try {
     let data;
     if (url.pathname === '/health') {
-      return send(res, 200, { status: 'ok', provider: 'Quran Foundation', environment });
+      return send(res, 200, {
+        status: 'ok',
+        provider: 'Quran Foundation',
+        environment,
+        credentialsConfigured: Boolean(clientId && clientSecret),
+        requiredScopes: ['content.quran.read', 'content.metadata.read', 'content.sync.read'],
+      });
+    } else if (url.pathname === '/ready') {
+      try {
+        await getToken();
+        return send(res, 200, {
+          status: 'ready',
+          provider: 'Quran Foundation',
+          environment,
+          oauth: 'authenticated',
+          requestedScopes: scopes,
+        }, { noStore: true });
+      } catch (error) {
+        return send(res, 503, {
+          status: 'not_ready',
+          provider: 'Quran Foundation',
+          environment,
+          oauth: 'unavailable',
+          reason: error.message,
+        }, { noStore: true });
+      }
     } else if (url.pathname === '/quran/chapters') {
       data = await qfGet('/chapters', { language: url.searchParams.get('language') ?? 'ar' });
     } else if (url.pathname === '/quran/pages/lookup') {
