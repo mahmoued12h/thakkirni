@@ -193,7 +193,7 @@ jobs:
               raise SystemExit("Root Android Gradle build file is missing")
           source = path.read_text(encoding="utf-8")
           source = re.sub(
-              r"\\nsubprojects \\{\\n    afterEvaluate \\{.*?\\n    \\}\\n\\}\\n?$",
+              r"\nsubprojects \{\n    afterEvaluate \{.*?\n    \}\n\}\n?$",
               "",
               source,
               flags=re.S,
