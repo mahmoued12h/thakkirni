@@ -15,7 +15,9 @@ Required server environment variables:
 - `QF_CLIENT_ID`
 - `QF_CLIENT_SECRET`
 - `QF_ENV=prelive|production`
-- `QF_SCOPES` — must match scopes actually approved in Developer Console, including `content.sync.read` for Content Sync.
+- `QF_SCOPES` — must match scopes actually approved in Developer Console. The template requests only Quran, metadata, and Content Sync scopes; add other scopes only after approval.
+
+Check process health with `GET /health` and OAuth readiness with `GET /ready`. The readiness route requests a token and returns HTTP 503 if authentication or scope approval fails; it never returns the token or client secret.
 
 Set the Flutter build URL:
 
