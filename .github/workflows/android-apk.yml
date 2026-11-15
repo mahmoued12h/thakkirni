@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -44,14 +46,6 @@ jobs:
               script.write_text(source, encoding="utf-8")
           PY
           python3 project/tools/fetch_tanzil_quran.py
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("project/lib/features/athkar/data/athkar_content_seed.dart")
-          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-          filtered = [line for line in lines if line.strip() != "import 'package:drift/drift.dart';"]
-          if len(filtered) != len(lines):
-              path.write_text("".join(filtered), encoding="utf-8")
-          PY
       - name: Extract and verify isolated Hafs 20 test assets
         run: |
           set -euo pipefail
