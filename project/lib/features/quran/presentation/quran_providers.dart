@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/quran_mushaf_sync_service.dart';
+
 import '../../../core/database/database_provider.dart';
 import '../data/quran_content_gateway.dart';
 import '../data/quran_content_sync_service.dart';
@@ -49,5 +51,16 @@ final quranTafsirServiceProvider = Provider.autoDispose<QuranTafsirService?>((re
     gateway: gateway,
     contentSync: contentSync,
     repository: ref.watch(quranRepositoryProvider),
+  );
+});
+
+final quranMushafSyncServiceProvider = Provider.autoDispose<QuranMushafSyncService?>((ref) {
+  final gateway = ref.watch(quranContentGatewayProvider);
+  final contentSync = ref.watch(quranContentSyncServiceProvider);
+  if (gateway == null || contentSync == null) return null;
+  return QuranMushafSyncService(
+    database: ref.watch(appDatabaseProvider),
+    gateway: gateway,
+    sync: contentSync,
   );
 });
