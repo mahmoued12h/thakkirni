@@ -1,34 +1,49 @@
 import 'package:flutter/material.dart';
 
+/// Canonical Thakkirni palette: deep navy, icy blue, warm ivory and restrained gold.
 abstract final class AppColors {
-  static const emerald = Color(0xFF0D4A3E);
-  static const midEmerald = Color(0xFF146354);
-  static const turquoise = Color(0xFF1C7764);
-  static const gold = Color(0xFFD4AF37);
-  static const cream = Color(0xFFFAF7F0);
-  static const midnight = Color(0xFF0B1622);
-  static const darkCard = Color(0xFF142820);
-  static const softGold = Color(0xFFE5C158);
-  static const ice = Color(0xFFFAF7F0);
-  static const iceBlue = Color(0xFFE5C158);
-  static const iceMuted = Color(0xFFC7A84B);
+  static const navy = Color(0xFF101D35);
+  static const navyDeep = Color(0xFF091426);
+  static const navySoft = Color(0xFF1B2D4B);
+  static const iceBlue = Color(0xFFDCEBFA);
+  static const iceBlueStrong = Color(0xFF9FC5EA);
+  static const iceMuted = Color(0xFFB8CDE2);
+  static const ivory = Color(0xFFFAF7F0);
+  static const ivoryDeep = Color(0xFFF1EBDD);
+  static const gold = Color(0xFFD6B66A);
+  static const goldSoft = Color(0xFFE8D6A6);
+  static const white = Color(0xFFFFFFFF);
+
+  // Compatibility aliases for older feature code.
+  static const emerald = navy;
+  static const midEmerald = navySoft;
+  static const turquoise = iceBlueStrong;
+  static const cream = ivory;
+  static const midnight = navyDeep;
+  static const darkCard = navySoft;
+  static const softGold = goldSoft;
+  static const ice = iceBlue;
 }
 
 abstract final class ThakkirniTheme {
   static ThemeData get light => _build(
         brightness: Brightness.light,
-        scaffold: AppColors.cream,
-        surface: Colors.white,
-        primary: AppColors.emerald,
+        scaffold: AppColors.ivory,
+        surface: AppColors.white,
+        primary: AppColors.navy,
         accent: AppColors.gold,
+        secondary: AppColors.iceBlueStrong,
+        onPrimary: AppColors.white,
       );
 
   static ThemeData get dark => _build(
         brightness: Brightness.dark,
-        scaffold: AppColors.midnight,
-        surface: AppColors.darkCard,
-        primary: AppColors.softGold,
+        scaffold: AppColors.navyDeep,
+        surface: AppColors.navySoft,
+        primary: AppColors.iceBlue,
         accent: AppColors.gold,
+        secondary: AppColors.iceBlueStrong,
+        onPrimary: AppColors.navyDeep,
       );
 
   static ThemeData _build({
@@ -37,14 +52,22 @@ abstract final class ThakkirniTheme {
     required Color surface,
     required Color primary,
     required Color accent,
+    required Color secondary,
+    required Color onPrimary,
   }) {
     final scheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: brightness,
       surface: surface,
       primary: primary,
-      secondary: accent,
+      onPrimary: onPrimary,
+      secondary: secondary,
+      onSecondary: AppColors.navyDeep,
     );
+    final outline = brightness == Brightness.light
+        ? AppColors.navy.withValues(alpha: .14)
+        : AppColors.iceBlue.withValues(alpha: .16);
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -56,24 +79,25 @@ abstract final class ThakkirniTheme {
         margin: const EdgeInsets.symmetric(vertical: 4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: .45),
-            width: 0.7,
-          ),
+          side: BorderSide(color: outline, width: 0.8),
         ),
       ),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
+        scrolledUnderElevation: 0,
         backgroundColor: scaffold,
-        foregroundColor: scheme.onSurface,
+        foregroundColor:
+            brightness == Brightness.light ? AppColors.navy : AppColors.ivory,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
-        indicatorColor: accent.withValues(alpha: .18),
+        indicatorColor: secondary.withValues(alpha: .28),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
           color: states.contains(WidgetState.selected)
-              ? scheme.primary
+              ? (brightness == Brightness.light
+                  ? AppColors.navy
+                  : AppColors.iceBlue)
               : scheme.onSurfaceVariant,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
@@ -84,10 +108,11 @@ abstract final class ThakkirniTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: scheme.onPrimary,
+          foregroundColor: onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -95,12 +120,21 @@ abstract final class ThakkirniTheme {
         fillColor: surface,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderSide: BorderSide(color: outline),
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: accent, width: 1.5),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: outline,
+        thickness: 0.8,
+        space: 24,
       ),
     );
   }
