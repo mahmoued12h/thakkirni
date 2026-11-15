@@ -1,0 +1,145 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+import '../../calendar/domain/hijri_date.dart';
+
+/// Optional Monday, Thursday and estimated white-day reminders.
+class FastingReminderService {
+  FastingReminderService({FlutterLocalNotificationsPlugin? notifications})
+      : _notifications = notifications ?? FlutterLocalNotificationsPlugin();
+
+  static const _mondayThursdayKey = 'fasting_monday_thursday_enabled';
+  static const _whiteDaysKey = 'fasting_white_days_enabled';
+  static const _idMonday = 45201;
+  static const _idThursday = 45202;
+  static const _whiteDayIdBase = 45300;
+  final FlutterLocalNotificationsPlugin _notifications;
+  bool _initialized = false;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+    tz_data.initializeTimeZones();
+    try {
+      final zone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(zone));
+    } catch (_) {
+      tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
+    }
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@drawable/ic_launcher'),
+      iOS: DarwinInitializationSettings(),
+    );
+    await _notifications.initialize(settings);
+    await _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+    await _notifications.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, sound: true);
+    _initialized = true;
+  }
+
+  Future<bool> mondayThursdayEnabled() async =>
+      (await SharedPreferences.getInstance()).getBool(_mondayThursdayKey) ?? false;
+  Future<bool> whiteDaysEnabled() async =>
+      (await SharedPreferences.getInstance()).getBool(_whiteDaysKey) ?? false;
+
+  Future<void> setMondayThursdayEnabled(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_mondayThursdayKey, value);
+    await reschedule();
+  }
+  Future<void> setWhiteDaysEnabled(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_whiteDaysKey, value);
+    await reschedule();
+  }
+
+  Future<void> reschedule({DateTime? now}) async {
+    await initialize();
+    final weekly = await mondayThursdayEnabled();
+    final white = await whiteDaysEnabled();
+    await _notifications.cancel(_idMonday);
+    await _notifications.cancel(_idThursday);
+    for (var i = 0; i < 65; i++) {
+      await _notifications.cancel(_whiteDayIdBase + i);
+    }
+    if (!weekly && !white) return;
+
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'thakkirni_fasting_reminders',
+        'تذكيرات الصيام',
+        channelDescription: 'تذكيرات اختيارية قبل أيام الصيام',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+      ),
+      iOS: DarwinNotificationDetails(),
+    );
+    final current = now ?? DateTime.now();
+    if (weekly) {
+      final sunday = _nextReminder(current, DateTime.sunday);
+      final wednesday = _nextReminder(current, DateTime.wednesday);
+      await _notifications.zonedSchedule(
+        _idMonday, 'تذكير بصيام يوم الاثنين',
+        'غدًا يوم الاثنين؛ إن كنت تنوي الصيام فاستعد له.',
+        tz.TZDateTime.from(sunday, tz.local), details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: 'fasting_monday',
+      );
+      await _notifications.zonedSchedule(
+        _idThursday, 'تذكير بصيام يوم الخميس',
+        'غدًا يوم الخميس؛ إن كنت تنوي الصيام فاستعد له.',
+        tz.TZDateTime.from(wednesday, tz.local), details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: 'fasting_thursday',
+      );
+    }
+    if (white) {
+      final dates = upcomingWhiteDayReminders(current, horizonDays: 65);
+      for (var i = 0; i < dates.length; i++) {
+        final item = dates[i];
+        await _notifications.zonedSchedule(
+          _whiteDayIdBase + i,
+          'تذكير بالأيام البيض',
+          'غدًا موعد اليوم الأبيض ' + item.hijriDay.toString() +
+              ' من الشهر الهجري (بحسب التقويم الحسابي التقريبي).',
+          tz.TZDateTime.from(item.reminderAt, tz.local), details,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          payload: 'fasting_white_day',
+        );
+      }
+    }
+  }
+
+  static DateTime _nextReminder(DateTime now, int weekday) {
+    var days = (weekday - now.weekday) % 7;
+    var result = DateTime(now.year, now.month, now.day + days, 20);
+    if (!result.isAfter(now)) result = result.add(const Duration(days: 7));
+    return result;
+  }
+
+  static List<WhiteDayReminder> upcomingWhiteDayReminders(DateTime now, {int horizonDays = 65}) {
+    final result = <WhiteDayReminder>[];
+    for (var offset = 1; offset <= horizonDays; offset++) {
+      final date = DateTime(now.year, now.month, now.day + offset);
+      final hijri = HijriDate.fromGregorian(date);
+      if (hijri.day < 13 || hijri.day > 15) continue;
+      final reminder = DateTime(date.year, date.month, date.day - 1, 20);
+      if (reminder.isAfter(now)) {
+        result.add(WhiteDayReminder(fastingDate: date, reminderAt: reminder, hijriDay: hijri.day));
+      }
+    }
+    return result;
+  }
+}
+
+class WhiteDayReminder {
+  const WhiteDayReminder({required this.fastingDate, required this.reminderAt, required this.hijriDay});
+  final DateTime fastingDate;
+  final DateTime reminderAt;
+  final int hijriDay;
+}

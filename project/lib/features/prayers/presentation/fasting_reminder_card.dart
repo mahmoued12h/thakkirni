@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../data/fasting_reminder_service.dart';
+
+final fastingReminderServiceProvider = Provider<FastingReminderService>((ref) => FastingReminderService());
+
+class FastingReminderCard extends ConsumerStatefulWidget {
+  const FastingReminderCard({super.key});
+  @override
+  ConsumerState<FastingReminderCard> createState() => _FastingReminderCardState();
+}
+
+class _FastingReminderCardState extends ConsumerState<FastingReminderCard> {
+  bool _weekly = false, _white = false, _loading = true, _saving = false;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    final service = ref.read(fastingReminderServiceProvider);
+    try {
+      await service.initialize();
+      _weekly = await service.mondayThursdayEnabled();
+      _white = await service.whiteDaysEnabled();
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر تهيئة تذكيرات الصيام.')),
+      );
+    } finally { if (mounted) setState(() => _loading = false); }
+  }
+
+  Future<void> _save({bool? weekly, bool? white}) async {
+    final oldWeekly = _weekly, oldWhite = _white;
+    setState(() { if (weekly != null) _weekly = weekly; if (white != null) _white = white; _saving = true; });
+    try {
+      final service = ref.read(fastingReminderServiceProvider);
+      if (weekly != null) await service.setMondayThursdayEnabled(weekly);
+      if (white != null) await service.setWhiteDaysEnabled(white);
+    } catch (_) {
+      if (mounted) {
+        setState(() { _weekly = oldWeekly; _white = oldWhite; });
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر حفظ إعدادات تذكير الصيام.')));
+      }
+    } finally { if (mounted) setState(() => _saving = false); }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.event_available_outlined, color: colors.primary),
+          const SizedBox(width: 9),
+          Expanded(child: Text('التذكير بصيام النوافل', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
+          if (_saving) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        ]),
+        const SizedBox(height: 4),
+        Text('اختر الأيام التي تريد تذكيرك بها مساء اليوم السابق.', style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 8),
+        if (_loading) const LinearProgressIndicator() else ...[
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero, value: _weekly, onChanged: _saving ? null : (v) => _save(weekly: v),
+            title: const Text('الاثنين والخميس'), subtitle: const Text('تذكير أسبوعي الساعة ٨ مساءً'),
+          ),
+          const Divider(height: 1),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero, value: _white, onChanged: _saving ? null : (v) => _save(white: v),
+            title: const Text('الأيام البيض (١٣ و١٤ و١٥)'),
+            subtitle: const Text('الحساب هجري تقريبي وقد يختلف عن إعلان الرؤية المحلية.'),
+          ),
+        ],
+      ]),
+    ));
+  }
+}
