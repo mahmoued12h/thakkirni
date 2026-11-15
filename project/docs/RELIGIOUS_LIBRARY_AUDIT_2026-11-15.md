@@ -33,13 +33,21 @@ The following cited pages were located and their displayed Arabic text, narrator
 - Bukhari 6234 — Abu Hurairah; greeting order wording matches the batch. https://sunnah.com/bukhari/79/8
 
 ## Publication decision
-**Not approved as a complete public-release library.** This audit confirms the cited references and the displayed source wording for the listed records; it is not a qualified scholarly/editorial sign-off, and it does not establish redistribution rights for every bundled source. All 19 rows must remain `pending_editorial_review` until a qualified reviewer is recorded in the database/source registry and licensing/provenance is resolved.
+**Decision: do not approve the current library for public release.** The source pages and selected wording can be used as reference checks, but they do not constitute a qualified scholarly sign-off or grant a blanket right to bundle and redistribute a collection. IslamHouse identifies downloadable editions of Hisn al-Muslim, but the specific reuse terms for the bundled excerpts/edition have not been established here. The repository's earlier identical SHA-256 values across unrelated source records were not evidence of source integrity and have been removed from the batch source metadata. The three batch files are being normalized to `reference_checked_not_publication_approved`; each row remains `pending_editorial_review` until exact payload review, qualified sign-off, and rights clearance.
 
 ## Remaining work, prioritized
-1. Record source edition and exact content provenance; resolve the missing Hisn al-Muslim digest and document redistribution permission for bundled excerpts.
+1. Obtain written reuse permission or a clearly applicable license for the exact Hisn al-Muslim edition and any bundled digital source; do not treat a download link as a redistribution license.
 2. Have a qualified reviewer sign off on the exact in-app Arabic payloads, diacritics, narrator attribution, route variants, and grades; store reviewer identity/date/edition.
-3. Recompute SHA-256 for frozen app payloads (separate from source-site hashes).
+3. Recompute SHA-256 for the frozen app payload files after the approved text is fixed; do not copy a source-level digest into multiple records.
 4. Expand the hadith library toward the owner's target of 200 distinct, non-duplicated records; this current seed has only 6.
 5. Update the manifest/review register after the sign-off; do not mark the whole library approved based only on source-page availability.
 
 This audit was performed from repository contents and public source pages. No Flutter analyzer, app build, or device test was run as part of this content audit.
+
+
+## Final disposition update — 2026-11-15
+- Corrected the three batch release labels to `reference_checked_not_publication_approved`.
+- Corrected source metadata in batch 001–003: removed unsubstantiated repeated SHA-256 values and narrowed license statements; source reference checks are not a publication license or scholarly approval.
+- Batch 001, 002, and 003 now carry explicit non-publication status. No record was promoted to approved for in-app release.
+- IslamHouse's page identifies a downloadable approved edition and links to PDF/DOCX variants, but this alone does not establish the rights to repackage excerpts in this app. See source page: https://islamhouse.com/ar/books/2522.
+- No qualified human reviewer sign-off, complete 200-hadith library, Flutter test, build, or device validation was completed in this pass.
