@@ -140,13 +140,13 @@ const server = http.createServer(async (req, res) => {
         words: 'true',
         word_fields: 'code_v2,text_qpc_hafs',
       });
-    } else if ((url.pathname.match(/^\\/quran\\/ayahs\\/(\\d+):(\\d+)\\/hadith-references$/))) {
-      const [, chapter, verse] = url.pathname.match(/^\\/quran\\/ayahs\\/(\\d+):(\\d+)\\/hadith-references$/);
+    } else if ((url.pathname.match(/^\/quran\/ayahs\/(\d+):(\d+)\/hadith-references$/))) {
+      const [, chapter, verse] = url.pathname.match(/^\/quran\/ayahs\/(\d+):(\d+)\/hadith-references$/);
       data = await qfGet(`/verses/by_ayah/${number(chapter, 1, 114, 'chapter')}/hadith_references`, {
         language: url.searchParams.get('language') ?? 'ar',
       });
-    } else if ((url.pathname.match(/^\\/quran\\/ayahs\\/(\\d+):(\\d+)\\/hadiths$/))) {
-      const [, chapter, verse] = url.pathname.match(/^\\/quran\\/ayahs\\/(\\d+):(\\d+)\\/hadiths$/);
+    } else if ((url.pathname.match(/^\/quran\/ayahs\/(\d+):(\d+)\/hadiths$/))) {
+      const [, chapter, verse] = url.pathname.match(/^\/quran\/ayahs\/(\d+):(\d+)\/hadiths$/);
       data = await qfGet(`/verses/by_ayah/${number(chapter, 1, 114, 'chapter')}/hadiths`, {
         language: url.searchParams.get('language') ?? 'ar',
         page: number(url.searchParams.get('page') ?? '1', 1, 100000, 'page'),
