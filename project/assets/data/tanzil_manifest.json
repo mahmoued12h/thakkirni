@@ -137,7 +137,7 @@
   "editor_reviewed": false,
   "reviewer": null,
   "retrieved_utc": "2026-11-13T11:10:39.807415+00:00",
-  "note": "Raw XML is retained byte-for-byte. Do not edit Quran text. The sidecar manifest is not a scholar approval.",
+  "note": "Legacy reference bundle only. The project owner selected the King Fahd Complex official Hafs package as the publication source. This Tanzil text and its page metadata must not be represented as King Fahd content, must not be mixed with King Fahd page art/data, and must not be activated as the final Mushaf until the exact official King Fahd package is acquired, validated and reviewed by a qualified Quran specialist.",
   "page_layout_source": {
     "publisher": "Tanzil Project",
     "edition": "Quran metadata 1.0 distributed with Uthmani text v1.1",
@@ -149,8 +149,8 @@
       "juz": 30,
       "page_boundaries_ordered": true
     },
-    "policy": "Use this page-boundary metadata with the matching Tanzil Uthmani v1.1 text bundle only. Do not mix page maps from another Mushaf edition/version.",
-    "status": "selected_as_current_app_source_of_truth_for_text_and_page_boundaries"
+    "policy": "Tanzil Uthmani v1.1 text may only be paired with its own Tanzil metadata. It is not the selected publication edition and must not be combined with King Fahd Complex page images, fonts or page maps.",
+    "status": "legacy_reference_only_not_publication_approved"
   },
   "alternate_layouts": {
     "kfgqpc_hafs_v18": {
