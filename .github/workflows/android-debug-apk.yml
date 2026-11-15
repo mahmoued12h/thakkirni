@@ -216,13 +216,13 @@ jobs:
           for path in picker_files:
               source = path.read_text(encoding="utf-8")
               print(f"file_picker Gradle config before final alignment ({path}):")
-              print("\\n".join(line for line in source.splitlines() if "compileSdk" in line))
+              print("\n".join(line for line in source.splitlines() if "compileSdk" in line))
               updated = re.sub(
-                  r"(?:compileSdkVersion|compileSdk)\\s*(?:=\\s*)?(?:flutter\\.compileSdkVersion|[0-9]+)",
+                  r"(?:compileSdkVersion|compileSdk)\s*(?:=\s*)?(?:flutter\.compileSdkVersion|[0-9]+)",
                   "compileSdkVersion 36",
                   source,
               )
-              if updated == source and not re.search(r"compileSdk(?:Version)?\\s*=?\\s*36", source):
+              if updated == source and not re.search(r"compileSdk(?:Version)?\s*=?\s*36", source):
                   raise SystemExit(f"Could not align file_picker compile SDK in {path}")
               path.write_text(updated, encoding="utf-8")
           print(f"Aligned {len(changed)} cached Android plugin Gradle files to SDK 36")
