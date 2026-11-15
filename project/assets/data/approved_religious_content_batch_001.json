@@ -1,33 +1,33 @@
 {
   "schema_version": 1,
   "batch_id": "trusted_sources_batch_001",
-  "release_status": "approved_source_checked",
+  "release_status": "reference_checked_not_publication_approved",
   "locale": "ar",
-  "editorial_note": "Arabic matn transcribed from the cited hadith pages and checked against their displayed source references. English translations are excluded. Distinct Bukhari and Muslim wordings remain separate.",
+  "editorial_note": "Arabic matn transcribed from the cited hadith pages and checked against their displayed source references. English translations are excluded. Distinct Bukhari and Muslim wordings remain separate. تنبيه اعتماد: فحص المرجع لا يساوي إجازة علمية أو إذن إعادة نشر. جميع المواد تبقى pending_editorial_review حتى اعتماد مراجع مؤهل وحسم حقوق النسخة.",
   "sources": [
     {
       "source_id": "sahih_bukhari_sunnahcom_v1",
       "content_type": "hadith_and_dhikr",
       "publisher": "صحيح البخاري؛ النص الرقمي للمراجعة: Sunnah.com",
       "edition": "ترقيم Sunnah.com: كتاب الدعوات وكتاب مواقيت الصلاة",
-      "license": "CC0-1.0 للبيانات المهيكلة في Open Hadith Data v1.1.0؛ النص العربي الأصلي بحسب تصريح الناشر ضمن الملك العام",
+      "license": "يسمح Sunnah.com بإعادة نشر أحاديث/اختيارات فردية لأغراض تعليمية مع الإحالة؛ يمنع الكشط وإعادة إنتاج كتب/مجموعات كاملة. API يتطلب مفتاحًا، والنسخة غير المتصلة غير متاحة حاليًا. لا يوجد هنا ترخيص CC0 مثبت لهذا النص أو لهذا الملف؛ لا تستخدمه كقاعدة بيانات أو إعادة توزيع جماعي.",
       "source_url": "https://sunnah.com/bukhari",
-      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
-      "reviewer": "مراجعة مطابقة النص والمرجع",
-      "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر."
+      "sha256": "",
+      "verification_status": "individual_reference_checked_republication_scope_limited",
+      "reviewer": "فحص مرجع ومطابقة أولية آليًا — ليس مراجعًا شرعيًا معتمدًا",
+      "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر. تم حذف ادعاء CC0/بصمة المصدر غير المثبتة؛ هذه المعلومة لا تمنح ترخيصًا لتجميع/توزيع مجموعة أحاديث."
     },
     {
       "source_id": "sahih_muslim_sunnahcom_v1",
       "content_type": "hadith_and_dhikr",
       "publisher": "صحيح مسلم؛ النص الرقمي للمراجعة: Sunnah.com",
       "edition": "ترقيم Sunnah.com: كتاب الذكر والدعاء والتوبة والاستغفار",
-      "license": "CC0-1.0 للبيانات المهيكلة في Open Hadith Data v1.1.0؛ النص العربي الأصلي بحسب تصريح الناشر ضمن الملك العام",
+      "license": "يسمح Sunnah.com بإعادة نشر أحاديث/اختيارات فردية لأغراض تعليمية مع الإحالة؛ يمنع الكشط وإعادة إنتاج كتب/مجموعات كاملة. API يتطلب مفتاحًا، والنسخة غير المتصلة غير متاحة حاليًا. لا يوجد هنا ترخيص CC0 مثبت لهذا النص أو لهذا الملف؛ لا تستخدمه كقاعدة بيانات أو إعادة توزيع جماعي.",
       "source_url": "https://sunnah.com/muslim",
-      "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
-      "reviewer": "مراجعة مطابقة النص والمرجع",
-      "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر."
+      "sha256": "",
+      "verification_status": "individual_reference_checked_republication_scope_limited",
+      "reviewer": "فحص مرجع ومطابقة أولية آليًا — ليس مراجعًا شرعيًا معتمدًا",
+      "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر. تم حذف ادعاء CC0/بصمة المصدر غير المثبتة؛ هذه المعلومة لا تمنح ترخيصًا لتجميع/توزيع مجموعة أحاديث."
     }
   ],
   "athkar": [
