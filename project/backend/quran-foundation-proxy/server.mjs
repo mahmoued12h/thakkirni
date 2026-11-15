@@ -103,6 +103,18 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { status: 'ok', provider: 'Quran Foundation', environment });
     } else if (url.pathname === '/quran/chapters') {
       data = await qfGet('/chapters', { language: url.searchParams.get('language') ?? 'ar' });
+    } else if (url.pathname === '/quran/pages/lookup') {
+      data = await qfGet('/pages/lookup', {
+        chapter_number: number(url.searchParams.get('chapter_number'), 1, 114, 'chapter_number'),
+        mushaf: 1,
+      });
+    } else if ((url.pathname.match(/^\/quran\/pages\/(\d+)\/verses$/))) {
+      const [, page] = url.pathname.match(/^\/quran\/pages\/(\d+)\/verses$/);
+      data = await qfGet(`/verses/by_page/${number(page, 1, 604, 'page')}`, {
+        mushaf: 1,
+        words: 'true',
+        word_fields: 'code_v2,text_qpc_hafs',
+      });
     } else if (url.pathname === '/quran/tafsir-resources') {
       data = await qfGet('/resources/tafsirs', { language: url.searchParams.get('language') ?? 'ar' });
     } else if ((url.pathname.match(/^\/quran\/tafsirs\/(\d+)\/by_chapter\/(\d+)$/))) {
