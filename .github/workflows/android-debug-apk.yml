@@ -66,15 +66,23 @@ jobs:
           print(f"Verified Hafs 20 font: {actual}")
           PY
 
-      - name: Generate Android platform scaffolding when absent
+      - name: Generate missing Android platform scaffolding safely
         working-directory: project
         run: |
           set -euo pipefail
-          if [ ! -d android ]; then
+          if [ ! -f android/gradlew ] || { [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; }; then
+            mkdir -p /tmp/thakkirni-android
+            if [ -f android/app/src/main/AndroidManifest.xml ]; then
+              cp android/app/src/main/AndroidManifest.xml /tmp/thakkirni-android/AndroidManifest.xml
+            fi
             flutter create --platforms=android --org com.thakkirni --project-name thakkirni .
+            if [ -f /tmp/thakkirni-android/AndroidManifest.xml ]; then
+              cp /tmp/thakkirni-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+            fi
           fi
           test -f android/gradlew
           test -f android/app/build.gradle.kts -o -f android/app/build.gradle
+          test -f android/app/src/main/AndroidManifest.xml
 
       - name: Resolve dependencies
         working-directory: project
