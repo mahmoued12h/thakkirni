@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
-"""Fetch and verify the pinned Arabic Sahih Muslim edition for offline review."""
+"""Fetch and verify the exact pinned Arabic Sahih Muslim Git blob for offline review."""
 from __future__ import annotations
-import hashlib, json, urllib.request
+import hashlib, json, subprocess, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "project" / "assets" / "data"
-MANIFEST_PATH = ASSETS / "sahih_muslim_source_manifest.json"
-OUTPUT = ASSETS / "sahih_muslim_review.json"
-manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+manifest = json.loads((ASSETS / "sahih_muslim_source_manifest.json").read_text(encoding="utf-8"))
 edition = manifest["edition"]
-url = edition["raw_url"]
-request = urllib.request.Request(url, headers={"User-Agent": "Thakkirni-content-ingestion/1.0"})
-with urllib.request.urlopen(request, timeout=90) as response:
-    raw = response.read()
-if len(raw) != edition["size_bytes"]:
-    raise SystemExit(f"Source size mismatch: expected {edition['size_bytes']}, got {len(raw)}")
+with tempfile.TemporaryDirectory(prefix="thakkirni-muslim-") as temporary:
+    repo = Path(temporary) / "source"
+    subprocess.run(["git", "init", str(repo)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", manifest["edition"]["repository"]], check=True)
+    subprocess.run(["git", "-C", str(repo), "fetch", "--depth=1", "origin", edition["ref"]], check=True)
+    raw = subprocess.check_output([
+        "git", "-C", str(repo), "cat-file", "blob",
+        f"FETCH_HEAD:{edition['path']}"
+    ])
+
+expected_size = edition["size_bytes"]
+if len(raw) != expected_size:
+    raise SystemExit(f"Source size mismatch: expected {expected_size}, got {len(raw)}")
 git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
 if git_blob != edition["git_blob_sha1"]:
     raise SystemExit(f"Git blob SHA-1 mismatch: expected {edition['git_blob_sha1']}, got {git_blob}")
 payload = json.loads(raw.decode("utf-8"))
 if not isinstance(payload, dict) or not isinstance(payload.get("hadiths"), list):
     raise SystemExit("Pinned Arabic edition has an unexpected schema.")
-section_names = {str(k): str(v) for k, v in payload.get("metadata", {}).get("section", {}).items()}
+metadata = payload.get("metadata") or {}
+section_names = metadata.get("sections") or metadata.get("section") or {}
 records = []
 seen = set()
 empty = []
@@ -37,7 +43,9 @@ for row in payload["hadiths"]:
         continue
     reference = row.get("reference") or {}
     book = str(reference.get("book", ""))
-    section = section_names.get(book, f"قسم {book}" if book else "غير مصنف في بيانات المصدر")
+    section = str(section_names.get(book, section_names.get(str(book), "")))
+    if not section:
+        section = f"قسم المصدر {book}" if book else "غير مصنف في بيانات المصدر"
     arabic_number = row.get("arabicnumber")
     records.append({
         "hadith_id": f"sahih_muslim_api_v1_{number}",
@@ -56,6 +64,7 @@ if len(records) + len(empty) != len(payload["hadiths"]):
     raise SystemExit("Record accounting mismatch.")
 if len(records) < 1000:
     raise SystemExit(f"Suspiciously small Sahih Muslim import: {len(records)} records")
+digest = hashlib.sha256(raw).hexdigest()
 output = {
     "schema_version": 1,
     "collection": "Sahih Muslim",
@@ -64,12 +73,15 @@ output = {
     "source_ref": edition["ref"],
     "source_path": edition["path"],
     "source_git_blob_sha1": git_blob,
-    "source_sha256": hashlib.sha256(raw).hexdigest(),
+    "source_sha256": digest,
     "source_bytes": len(raw),
     "record_count": len(records),
     "empty_text_record_numbers": empty,
     "editorial_status": "review_pending",
     "records": records
 }
-OUTPUT.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
-print(f"Verified pinned Sahih Muslim edition: {len(records)} Arabic records; {len(empty)} empty-text records excluded from display; SHA-256={output['source_sha256']}")
+(ASSETS / "sahih_muslim_review.json").write_text(
+    json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n",
+    encoding="utf-8"
+)
+print(f"Verified pinned Sahih Muslim edition: {len(records)} Arabic records; {len(empty)} empty-text records excluded from display; SHA-256={digest}")
