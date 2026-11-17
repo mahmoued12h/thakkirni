@@ -132,7 +132,7 @@ class AthkarContentSeed {
             license: 'Unlicense; provenance and attribution retained; editorial review pending',
             sourceUrl: 'https://github.com/fawazahmed0/hadith-api/tree/1/editions/ara-muslim.min.json',
             sha256: decoded['source_sha256'] as String,
-            verificationStatus: 'source_checksum_verified_pending_editorial_review',
+            verificationStatus: 'source_checksum_verified',
             retrievedAt: now,
             verifiedAt: Value(now),
             reviewer: const Value(null),
