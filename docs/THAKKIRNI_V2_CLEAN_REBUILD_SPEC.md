@@ -104,3 +104,54 @@ The user explicitly approves and adopts the following as the current V2 foundati
 - The final approved visual identity remains navy #0B1F3B, petrol #0F4C5C, turquoise #1F7A7A, gold #D4AF37, and warm ivory #F8F4E8, with the original approved logo artwork. External and internal identity must match.
 
 Acceptance boundary: this approval does not mark the 604-page Mushaf, approximately 200 fully sourced hadith, complete adhkar library, bundled/licensed Adhan recordings, spiritual companion, six-destination navigation, original launcher/adaptive/round icon and splash, full visual QA, Flutter analysis/tests, APK build, or real-device testing as completed. These remain explicit implementation and verification gates. No APK or production-release readiness is implied.
+
+## Additional approved product scope — mandatory V2 features (user confirmed 2026-11-17)
+
+The following capabilities are explicitly added to the approved V2 product scope. They are required features, not optional ideas. Existing partial implementations are foundations only; each feature must meet the behavior and acceptance criteria below before it can be called complete.
+
+### 1. Unified smart search
+- Add a prominent, accessible search entry point without displacing the six primary bottom-navigation destinations.
+- Search across Quran (surah/ayah and verified text), hadith, athkar/du'a, and app sections; show categorized results with clear source/reference and direct navigation.
+- Work offline against the locally installed canonical content; Arabic normalization may be used for matching only and must never alter displayed Quran or canonical religious text.
+- Include useful Arabic/English behavior, empty/no-results states, and tests for diacritics, hamza/alif variants, RTL, and exact source navigation.
+
+### 2. Hadith library
+- Add a dedicated browsable/searchable hadith library and daily hadith surface.
+- Target approximately 200 hadith as a content goal, but publish only exact, source-verified matn with narrator, collection, hadith number/reference, grading and grading authority, source edition/link, and review status.
+- Never fabricate, paraphrase, duplicate to inflate the count, or infer grading. Unreviewed candidates remain unpublished.
+- Offline access, category/filter/search, source details, and editorial audit tests are required.
+
+### 3. Hijri calendar
+- Include a full Hijri calendar screen with month navigation, selected-day details, Gregorian/Hijri correspondence, and important Islamic dates.
+- Make the calculation/conversion method and adjustment policy explicit; account for regional moon-sighting differences and allow a user-controlled day adjustment where appropriate.
+- Connect relevant dates to fasting reminders. The current Hijri date utility/screen is a starting point, not proof that calendar accuracy and event coverage are complete.
+
+### 4. Fasting reminders
+- Provide configurable reminders for Monday/Thursday fasting and the three White Days (13th, 14th, 15th Hijri), with clear labeling that calculated dates can differ by local moon sighting.
+- Allow enable/disable, reminder time, notification permission handling, timezone-safe scheduling, rescheduling after date/timezone changes and device reboot where supported.
+- Do not imply a fast is obligatory; wording must remain advisory. Existing FastingReminderService is a partial foundation and requires lifecycle/device verification.
+
+### 5. Qiyam al-Layl tracking
+- Add a dedicated Qiyam al-Layl experience to record whether the user prayed, number of rak'ahs, optional duration/notes, and daily/weekly/monthly progress.
+- Persist entries locally, support edit/delete, and present gentle non-judgmental progress. Do not invent religious rewards, rulings, or pressure the user with guilt-based streak messaging.
+- Include privacy-conscious local storage and tests for date boundaries, edits, and summaries.
+
+### 6. Spiritual companion
+- Add an interactive spiritual companion on Home, not merely a decorative card.
+- It should offer short supportive prompts, relevant shortcuts (Quran, athkar, prayer, Qiyam, fasting), a sourced daily hadith, and context-aware encouragement based on user-selected check-ins.
+- All religious quotations and claims must be sourced; the companion must not issue fatwas, diagnose mental-health conditions, or claim divine judgment.
+
+### 7. Mood / psychological state check-in
+- Add an optional, private mood check-in with simple user-selected states (for example: calm, grateful, hopeful, tired, worried, sad) and optional notes.
+- Offer compassionate, non-clinical supportive language and relevant user-chosen practices; never diagnose, score mental illness, or present worship as a substitute for professional mental-health care.
+- Keep entries private and local by default, allow review/edit/delete, and do not expose mood data in notifications or analytics. Provide a clear skip/opt-out path and avoid streak pressure.
+- If a user expresses imminent self-harm or danger, the app must direct them to immediate human/emergency support rather than relying on spiritual prompts.
+
+### Acceptance gates for this added scope
+- Search returns correct categorized local results with exact references and no mutation of canonical text.
+- Hadith items pass source and grading audit individually; release count reflects only approved records.
+- Hijri dates and fasting reminders are timezone-aware, configurable, and tested against documented regional assumptions.
+- Qiyam entries persist and aggregate correctly across day/week/month boundaries.
+- Companion and mood check-in are interactive, optional, privacy-conscious, accessible, and free of unsupported religious/clinical claims.
+- These additions must be integrated with the approved navy/petrol/turquoise/gold/ivory identity and Arabic RTL/English support.
+
