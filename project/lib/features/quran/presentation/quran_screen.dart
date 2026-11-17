@@ -909,7 +909,7 @@ class _PendingTanzilReviewScreenState extends ConsumerState<PendingTanzilReviewS
                             child: Text(ayah.textUthmani, textDirection: TextDirection.rtl, textAlign: TextAlign.justify, style: TextStyle(fontSize: _fontSize, height: 2.05)),
                           ),
                         const Divider(),
-                        Center(child: Text('صفحة \${pageIndex + 1} · \${ayahs.first.chapterNumber}:\${ayahs.first.ayahNumber}')),
+                        Center(child: Text('صفحة ${pageIndex + 1} · ${ayahs.first.chapterNumber}:${ayahs.first.ayahNumber}')),
                       ],
                     ),
                   ),
