@@ -49,11 +49,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       '${r.verseKey} · ${r.textUthmani}',
     )).toList(growable: false);
     _hadithCatalog = hadith.map((r) => _SearchEntry(
-      normalizeSearchText(r.arabicText),
-      '${r.arabicText}\n${r.narrator} · ${r.collectionReference} · ${r.grade}',
+      normalizeSearchText('${r.arabicText} ${r.topic} ${r.hadithId} ${r.narrator} ${r.collectionReference} ${r.grade}'),
+      '${r.arabicText}\n${r.topic}\n${r.narrator} · ${r.collectionReference} · ${r.grade}',
     )).toList(growable: false);
     _athkarCatalog = athkar.map((r) => _SearchEntry(
-      normalizeSearchText('${r.title} ${r.arabicText}'),
+      normalizeSearchText('${r.title} ${r.arabicText} ${r.sourceReference} ${r.virtue ?? ''}'),
       '${r.title}\n${r.arabicText}\n${r.sourceReference}',
     )).toList(growable: false);
   }
