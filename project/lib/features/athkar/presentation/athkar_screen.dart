@@ -30,7 +30,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: _tabLabels.length, vsync: this, initialIndex: widget.initialTabIndex.clamp(0, _tabLabels.length - 1));
+    _tabs = TabController(length: _tabLabels.length, vsync: this, initialIndex: widget.initialTabIndex.clamp(0, _tabLabels.length - 1).toInt());
     _hadithSearch = widget.initialQuery;
     _hadithSearchController.text = widget.initialQuery;
   }
