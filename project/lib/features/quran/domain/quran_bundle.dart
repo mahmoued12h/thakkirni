@@ -111,10 +111,13 @@ class QuranBundle {
     final document = XmlDocument.parse(xmlText);
     final surahElements = document.findAllElements('sura').toList();
     final metadata = metadataXmlText == null ? null : XmlDocument.parse(metadataXmlText);
-    final metadataSurahs = <int, XmlElement>{
-      for (final element in metadata?.findAllElements('sura') ?? const <XmlElement>[])
-        if (int.tryParse(element.getAttribute('index') ?? '') case final index?) index: element,
-    };
+    final metadataSurahs = <int, XmlElement>{};
+    if (metadata != null) {
+      for (final element in metadata.findAllElements('sura')) {
+        final index = int.tryParse(element.getAttribute('index') ?? '');
+        if (index != null) metadataSurahs[index] = element;
+      }
+    }
     final pageBoundaries = <MapEntry<int, int>>[];
     final juzBoundaries = <MapEntry<int, int>>[];
     if (metadata != null) {
