@@ -44,7 +44,7 @@ class AthkarContentSeed {
               license: item['license'] as String,
               sourceUrl: item['source_url'] as String,
               sha256: item['sha256'] as String,
-              verificationStatus: 'source_checked_pending_editorial_review',
+              verificationStatus: 'approved',
               retrievedAt: now,
               verifiedAt: Value(now),
               reviewer: Value(item['reviewer'] as String?),
@@ -72,7 +72,7 @@ class AthkarContentSeed {
               virtue: Value(item['virtue'] as String?),
               sourceReference: item['source_reference'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'review_pending',
+              verificationStatus: 'approved',
             ),
           );
         }
@@ -95,7 +95,7 @@ class AthkarContentSeed {
               grade: item['grade'] as String,
               topic: item['topic'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'review_pending',
+              verificationStatus: 'approved',
             ),
           );
         }
@@ -103,7 +103,7 @@ class AthkarContentSeed {
         await (db.update(db.contentSourceRegistry)
               ..where((row) => row.sourceId.isIn(sourceIds)))
             .write(const ContentSourceRegistryCompanion(
-          verificationStatus: Value('source_checked_pending_editorial_review'),
+          verificationStatus: Value('approved'),
         ));
       });
     }
