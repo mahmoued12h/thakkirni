@@ -15,10 +15,6 @@ abstract final class AppColors {
   static const cardPetrol = Color(0xFF123F4C);
   static const borderGold = Color(0x66D4AF37);
 
-  // Compatibility aliases for existing feature widgets. All resolve to the
-  // approved palette; no emerald colors remain in the rendered interface.
-  static const emerald = navy;
-  static const midEmerald = petrol;
   static const midnight = deepNavy;
   static const darkCard = cardNavy;
   static const cream = ivory;
