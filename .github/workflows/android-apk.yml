@@ -135,51 +135,25 @@ jobs:
           import re
 
           candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
-          path = next((p for p in candidates if p.exists()), None)
+          path = next((candidate for candidate in candidates if candidate.exists()), None)
           if path is None:
               raise SystemExit("Android app Gradle file was not generated.")
           source = path.read_text(encoding="utf-8")
           if path.suffix == ".kts":
-              pattern = r'(?m)^\\s*ndkVersion\\s*=.*        working-directory: project
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          kts = Path("android/app/build.gradle.kts")
-          groovy = Path("android/app/build.gradle")
-          if kts.exists():
-              p = kts
-              s = p.read_text()
-              if "isCoreLibraryDesugaringEnabled" not in s:
-                  marker = "compileOptions {"
-                  if marker not in s:
-                      raise SystemExit("compileOptions block not found in build.gradle.kts")
-                  s = s.replace(marker, marker + "\n        isCoreLibraryDesugaringEnabled = true", 1)
-              if "coreLibraryDesugaring(" not in s:
-                  marker = "dependencies {"
-                  line = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
-                  if marker not in s:
-                      s += "\ndependencies {\n" + line + "\n}\n"
-                  else:
-                      s = s.replace(marker, marker + "\n" + line, 1)
-          elif groovy.exists():
-              p = groovy
-              s = p.read_text()
-              if "coreLibraryDesugaringEnabled" not in s:
-                  marker = "compileOptions {"
-                  if marker not in s:
-                      raise SystemExit("compileOptions block not found in build.gradle")
-                  s = s.replace(marker, marker + "\n        coreLibraryDesugaringEnabled true", 1)
-              if "coreLibraryDesugaring " not in s and "coreLibraryDesugaring(" not in s:
-                  marker = "dependencies {"
-                  line = "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
-                  if marker not in s:
-                      s += "\ndependencies {\n" + line + "\n}\n"
-                  else:
-                      s = s.replace(marker, marker + "\n" + line, 1)
+              pattern = r'(?m)^\s*ndkVersion\s*=.*$'
+              replacement = '    ndkVersion = "27.0.12077973"'
           else:
-              raise SystemExit("Android app Gradle build file not found")
-          p.write_text(s)
+              pattern = r'(?m)^\s*ndkVersion\s+.*$'
+              replacement = "    ndkVersion '27.0.12077973'"
+          if re.search(pattern, source):
+              source = re.sub(pattern, replacement, source, count=1)
+          else:
+              marker = "android {"
+              if marker not in source:
+                  raise SystemExit("android block not found in Gradle file.")
+              source = source.replace(marker, marker + "\n" + replacement, 1)
+          path.write_text(source, encoding="utf-8")
+          print(f"Pinned NDK 27.0.12077973 in {path}")
           PY
 
       - name: Install Android API 36 and pinned NDK
