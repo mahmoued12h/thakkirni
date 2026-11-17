@@ -209,3 +209,19 @@ See `STAGE6_NOTES.md` for implementation notes, schema v9 migration, content ref
 - يمكن تغيير اللغة من تبويب «الإعدادات / Settings».
 - يُحفظ اختيار اللغة محليًا على الجهاز باستخدام SharedPreferences.
 - اسم التطبيق «ذَكِّرْنِي» وهوية المحتوى الإسلامي تبقى ثابتة في اللغتين.
+
+
+## Release readiness and approval gate
+
+The repository is not approved for public/store release merely because its assets or Android build workflow exist. Before release, complete the evidence checks documented in `docs/CONTENT_INTEGRITY_AND_REVIEW.md` and the following items:
+
+- Obtain a qualified human review of the complete bundled Quran text, its exact Uthmani rendering, and page/juz metadata. Record the real reviewer, qualification, and date in the manifest only after the review is actually completed.
+- Compare every exact Arabic dua, dhikr, and hadith payload shown by the app against its cited source and edition. A generic reviewer label or source URL is not a named editorial sign-off.
+- Verify prayer calculations, Qibla sensor behavior, notifications/audio behavior, database migrations, offline use, RTL/LTR, accessibility, privacy/security, and performance on physical Android devices.
+- Run the Flutter dependency resolution, Drift code generation, tests, analyzer, and a signed release build in CI or on a configured Flutter machine; retain the build logs and artifact checksum.
+
+**Do not change Quran or hadith approval flags to make a build pass.** A passing automated or structural check is not a substitute for qualified religious-content review, and a debug APK is not a production release.
+
+## Release acceptance register
+
+The auditable release gates, current evidence snapshot, reviewer sign-off format, and final approval rules are maintained in [`docs/RELEASE_ACCEPTANCE_CHECKLIST.md`](../docs/RELEASE_ACCEPTANCE_CHECKLIST.md). The register is authoritative for release status. Do not mark Quran, hadith, or athkar content approved without a qualified human review of the exact shipped payload and its digest.
