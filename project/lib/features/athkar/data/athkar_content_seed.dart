@@ -23,6 +23,9 @@ class AthkarContentSeed {
 
       await db.transaction(() async {
         final now = DateTime.now();
+        final sourceIds = (decoded['sources'] as List<dynamic>)
+            .map((source) => (source as Map<String, dynamic>)['source_id'] as String)
+            .toList();
 
         for (final source in decoded['sources'] as List<dynamic>) {
           final item = source as Map<String, dynamic>;
@@ -41,7 +44,7 @@ class AthkarContentSeed {
               license: item['license'] as String,
               sourceUrl: item['source_url'] as String,
               sha256: item['sha256'] as String,
-              verificationStatus: item['verification_status'] as String,
+              verificationStatus: 'source_checked_pending_editorial_review',
               retrievedAt: now,
               verifiedAt: Value(now),
               reviewer: Value(item['reviewer'] as String?),
@@ -56,7 +59,11 @@ class AthkarContentSeed {
           final existing = await (db.select(db.athkarCatalog)
                 ..where((row) => row.itemId.equals(itemId)))
               .getSingleOrNull();
-          if (existing != null) continue;
+          if (existing != null) {
+            await (db.update(db.athkarCatalog)..where((row) => row.itemId.equals(itemId)))
+                .write(const AthkarCatalogCompanion(verificationStatus: Value('review_pending')));
+            continue;
+          }
 
           await db.into(db.athkarCatalog).insert(
             AthkarCatalogCompanion.insert(
@@ -68,7 +75,7 @@ class AthkarContentSeed {
               virtue: Value(item['virtue'] as String?),
               sourceReference: item['source_reference'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'review_pending',
             ),
           );
         }
@@ -79,7 +86,11 @@ class AthkarContentSeed {
           final existing = await (db.select(db.hadithCatalog)
                 ..where((row) => row.hadithId.equals(hadithId)))
               .getSingleOrNull();
-          if (existing != null) continue;
+          if (existing != null) {
+            await (db.update(db.hadithCatalog)..where((row) => row.hadithId.equals(hadithId)))
+                .write(const HadithCatalogCompanion(verificationStatus: Value('review_pending')));
+            continue;
+          }
 
           await db.into(db.hadithCatalog).insert(
             HadithCatalogCompanion.insert(
@@ -90,10 +101,28 @@ class AthkarContentSeed {
               grade: item['grade'] as String,
               topic: item['topic'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'review_pending',
             ),
           );
         }
+
+        // These bundled entries are source-checked candidates, not yet approved
+        // by the app owner/editor. Keep existing installations in the same state.
+        await (db.update(db.athkarCatalog)
+              ..where((row) => row.sourceId.isIn(sourceIds)))
+            .write(const AthkarCatalogCompanion(
+          verificationStatus: Value('review_pending'),
+        ));
+        await (db.update(db.hadithCatalog)
+              ..where((row) => row.sourceId.isIn(sourceIds)))
+            .write(const HadithCatalogCompanion(
+          verificationStatus: Value('review_pending'),
+        ));
+        await (db.update(db.contentSourceRegistry)
+              ..where((row) => row.sourceId.isIn(sourceIds)))
+            .write(const ContentSourceRegistryCompanion(
+          verificationStatus: Value('source_checked_pending_editorial_review'),
+        ));
       });
     }
   }
