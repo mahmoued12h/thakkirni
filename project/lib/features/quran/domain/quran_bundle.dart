@@ -110,10 +110,14 @@ class QuranBundle {
     }
     final document = XmlDocument.parse(xmlText);
     final surahElements = document.findAllElements('sura').toList();
+    final metadata = metadataXmlText == null ? null : XmlDocument.parse(metadataXmlText);
+    final metadataSurahs = <int, XmlElement>{
+      for (final element in metadata?.findAllElements('sura') ?? const <XmlElement>[])
+        if (int.tryParse(element.getAttribute('index') ?? '') case final index?) index: element,
+    };
     final pageBoundaries = <MapEntry<int, int>>[];
     final juzBoundaries = <MapEntry<int, int>>[];
-    if (metadataXmlText != null) {
-      final metadata = XmlDocument.parse(metadataXmlText);
+    if (metadata != null) {
       final startIds = <int, int>{};
       var nextId = 1;
       for (var index = 0; index < surahElements.length; index++) {
@@ -163,19 +167,22 @@ class QuranBundle {
     for (var chapterIndex = 0; chapterIndex < surahElements.length; chapterIndex++) {
       final surah = surahElements[chapterIndex];
       final number = int.tryParse(surah.getAttribute('index') ?? '') ?? chapterIndex + 1;
-      final arabicName = surah.getAttribute('name');
-      final transliteratedName = surah.getAttribute('tname');
-      final revelationPlace = surah.getAttribute('type');
+      final metadataSurah = metadataSurahs[number];
+      final arabicName = surah.getAttribute('name') ?? metadataSurah?.getAttribute('name');
+      final transliteratedName = surah.getAttribute('tname') ?? metadataSurah?.getAttribute('tname');
+      final revelationPlace = surah.getAttribute('type') ?? metadataSurah?.getAttribute('type');
       final ayaElements = surah.findElements('aya').toList();
+      final metadataAyahCount = int.tryParse(metadataSurah?.getAttribute('ayas') ?? '');
       if (arabicName == null || transliteratedName == null || revelationPlace == null) {
-        throw const FormatException('Tanzil XML is missing required surah metadata.');
+        throw FormatException('Tanzil XML and metadata are missing required surah metadata for surah $number.');
       }
       chapters.add(QuranChapterData(
         number: number,
         arabicName: arabicName,
         transliteratedName: transliteratedName,
         revelationPlace: revelationPlace.toLowerCase().startsWith('mecc') ? 'makkah' : 'madinah',
-        versesCount: int.tryParse(surah.getAttribute('ayas') ?? '') ?? ayaElements.length,
+        versesCount: int.tryParse(surah.getAttribute('ayas') ?? '') ??
+            metadataAyahCount ?? ayaElements.length,
       ));
       for (var ayahIndex = 0; ayahIndex < ayaElements.length; ayahIndex++) {
         final element = ayaElements[ayahIndex];
