@@ -10,7 +10,9 @@ import '../../../core/database/database_provider.dart';
 import '../data/athkar_content_seed.dart';
 
 class AthkarScreen extends ConsumerStatefulWidget {
-  const AthkarScreen({super.key});
+  const AthkarScreen({super.key, this.initialQuery = '', this.initialTabIndex = 0});
+  final String initialQuery;
+  final int initialTabIndex;
 
   @override
   ConsumerState<AthkarScreen> createState() => _AthkarScreenState();
@@ -28,7 +30,9 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: _tabLabels.length, vsync: this);
+    _tabs = TabController(length: _tabLabels.length, vsync: this, initialIndex: widget.initialTabIndex.clamp(0, _tabLabels.length - 1));
+    _hadithSearch = widget.initialQuery;
+    _hadithSearchController.text = widget.initialQuery;
   }
 
   @override
@@ -155,7 +159,8 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     if (!athkarSnapshot.hasData || !hadithSnapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final items = athkarSnapshot.data!;
+                    final rawItems = athkarSnapshot.data!;
+                    final items = query.isEmpty ? rawItems : rawItems.where((item) => _normalizeHadithSearch('${item.title} ${item.arabicText} ${item.sourceReference} ${item.virtue ?? ''}').contains(query)).toList();
                     final allHadiths = hadithSnapshot.data!;
                     final query = _normalizeHadithSearch(_hadithSearch);
                     final hadiths = query.isEmpty ? allHadiths : allHadiths.where((hadith) {
