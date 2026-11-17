@@ -36,7 +36,7 @@ class HomeScreen extends ConsumerWidget {
             gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [AppColors.midEmerald, AppColors.midnight],
+              colors: [AppColors.petrol, AppColors.midnight],
             ),
             border: Border.all(color: AppColors.iceBlue.withValues(alpha: .28)),
           ),
