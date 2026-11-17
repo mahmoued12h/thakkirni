@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix="thakkirni-muslim-") as temporary:
 expected_size = edition["size_bytes"]
 if len(raw) != expected_size:
     raise SystemExit(f"Source size mismatch: expected {expected_size}, got {len(raw)}")
-git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
 if git_blob != edition["git_blob_sha1"]:
     raise SystemExit(f"Git blob SHA-1 mismatch: expected {edition['git_blob_sha1']}, got {git_blob}")
 payload = json.loads(raw.decode("utf-8"))
