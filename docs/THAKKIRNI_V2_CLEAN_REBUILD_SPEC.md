@@ -155,3 +155,19 @@ The following capabilities are explicitly added to the approved V2 product scope
 - Companion and mood check-in are interactive, optional, privacy-conscious, accessible, and free of unsupported religious/clinical claims.
 - These additions must be integrated with the approved navy/petrol/turquoise/gold/ivory identity and Arabic RTL/English support.
 
+## Implementation trace — feature integration pass (2026-11-17)
+This section records code changes made after the scope approval. It is an implementation log, not a claim of tested/release-ready acceptance.
+
+- Search: added `project/lib/features/search/presentation/search_screen.dart`. It queries local Quran ayah searchText, approved hadith Arabic text, and approved athkar Arabic text. It is reachable from the top app-bar search action. Current limitation: literal substring matching only; no Arabic normalization, result deep-links, English/transliteration search, or automated search tests yet.
+- Qiyam: added `project/lib/features/qiyam/presentation/qiyam_screen.dart`, using the existing `NightPrayerLogs` table to save today's Qiyam and Witr rak'ah counts. Reachable from the app-bar action and Home shortcut. Current limitation: one daily record only; no duration/notes, historical edit browsing, weekly/monthly summaries, or dedicated tests yet.
+- Mood check-in: added `project/lib/features/home/presentation/mood_checkin_card.dart` to Home. Optional mood choice is stored locally using SharedPreferences and can be cleared. Current limitation: only the latest selection is stored (not a dated history); local preferences are not encrypted; no notes or dedicated tests yet.
+- Navigation: updated `home_shell.dart` to expose six primary destinations (Home, Tasbih, Quran, Athkar, Prayers, Qibla) and separate app-bar access to Search, Qiyam, and Settings. Hijri calendar remains reachable from the Home shortcut.
+- Fasting: existing `FastingReminderCard` is already mounted in `prayers_screen.dart`; existing service schedules Monday/Thursday and estimated White Days. It remains subject to exact alarm permission, timezone/reboot behavior and real-device notification testing.
+- Hijri calendar: existing screen and arithmetic conversion remain an explicitly approximate day view, not a full month grid or authoritative local moon-sighting calendar.
+- Hadith: existing Athkar screen includes hadith tabs and reads only approved database rows; existing seed batches remain small. No new hadith text was fabricated or added in this pass.
+
+Engineering verification status:
+- Updated the theme widget assertion to check the approved navy and ivory palette.
+- Added a Drift `Value` import to the Qiyam screen.
+- Flutter dependency resolution, Drift code generation, `flutter analyze`, `flutter test`, Android APK build, and real-device checks have NOT been run in this environment. The repository workflow `.github/workflows/flutter-content-validation.yml` currently runs on pull requests or one different branch, not on pushes to this rebuild branch. Therefore no green CI result is claimed.
+- The feature code is committed to the rebuild branch only; no merge to `main` and no APK release approval.
