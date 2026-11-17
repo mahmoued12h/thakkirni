@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../quran/presentation/quran_screen.dart';
+import '../../athkar/presentation/athkar_screen.dart';
 import '../domain/arabic_search_normalizer.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -12,9 +14,11 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchEntry {
-  const _SearchEntry(this.normalized, this.display);
+  const _SearchEntry(this.normalized, this.display, {this.verseKey, this.initialTabIndex = 0});
   final String normalized;
   final String display;
+  final String? verseKey;
+  final int initialTabIndex;
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
@@ -22,7 +26,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Timer? _debounce;
   Future<void>? _catalogLoad;
   List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [];
-  List<String> _quran = const [], _hadith = const [], _athkar = const [];
+  List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [];
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
 
@@ -47,14 +51,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _quranCatalog = quran.map((r) => _SearchEntry(
       normalizeSearchText(r.searchText),
       '${r.verseKey} · ${r.textUthmani}',
+      verseKey: r.verseKey,
     )).toList(growable: false);
     _hadithCatalog = hadith.map((r) => _SearchEntry(
       normalizeSearchText('${r.arabicText} ${r.topic} ${r.hadithId} ${r.narrator} ${r.collectionReference} ${r.grade}'),
       '${r.arabicText}\n${r.topic}\n${r.narrator} · ${r.collectionReference} · ${r.grade}',
+      initialTabIndex: r.sourceId == 'sahih_muslim_fawaz_api_v1' ? 3 : (r.topic.startsWith('سنة نبوية:') || r.topic.startsWith('أدب نبوي:') ? 5 : (r.topic.startsWith('فضل الذكر') ? 6 : 4)),
     )).toList(growable: false);
     _athkarCatalog = athkar.map((r) => _SearchEntry(
       normalizeSearchText('${r.title} ${r.arabicText} ${r.sourceReference} ${r.virtue ?? ''}'),
       '${r.title}\n${r.arabicText}\n${r.sourceReference}',
+      initialTabIndex: r.category == 'morning' ? 0 : (r.category == 'evening' ? 1 : 2),
     )).toList(growable: false);
   }
 
@@ -100,11 +107,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
   }
 
-  List<String> _matches(List<_SearchEntry> catalog, String query) => catalog
+  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query) => catalog
       .where((entry) => entry.normalized.contains(query))
       .take(30)
-      .map((entry) => entry.display)
       .toList(growable: false);
+
+  Future<void> _openEntry(_SearchEntry entry) async {
+    if (entry.verseKey != null) {
+      final parts = entry.verseKey!.split(':');
+      if (parts.length == 2) {
+        final chapter = int.tryParse(parts.first);
+        if (chapter != null && mounted) {
+          await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => QuranReaderScreen(chapterNumber: chapter, initialVerseKey: entry.verseKey!),
+          ));
+        }
+      }
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AthkarScreen(initialQuery: _controller.text, initialTabIndex: entry.initialTabIndex),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +167,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _section(String title, List<String> rows) => Column(
+  Widget _section(String title, List<_SearchEntry> rows) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const SizedBox(height: 16),
@@ -156,10 +181,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         )
       else
-        ...rows.map((r) => Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(r, textDirection: TextDirection.rtl),
+        ...rows.map((entry) => Card(
+          child: ListTile(
+            title: Text(entry.display, textDirection: TextDirection.rtl, maxLines: 4, overflow: TextOverflow.ellipsis),
+            trailing: const Icon(Icons.open_in_new_rounded),
+            onTap: () => _openEntry(entry),
           ),
         )),
     ],
