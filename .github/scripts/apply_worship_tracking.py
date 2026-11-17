@@ -89,7 +89,7 @@ shell=root/"lib/features/home/presentation/home_shell.dart"
 s=shell.read_text()
 report_import = "import '../../reports/presentation/worship_reports_screen.dart';"
 if report_import not in s:
- s=s.replace("import 'settings_screen.dart';", "import 'settings_screen.dart';\\n"+report_import, 1)
+ s=s.replace("import 'settings_screen.dart';", "import 'settings_screen.dart';\n"+report_import, 1)
 if "const WorshipReportsScreen()" not in s:
  s=s.replace("const QiyamScreen()]", "const QiyamScreen(), const WorshipReportsScreen()]", 1)
 shell.write_text(s)
