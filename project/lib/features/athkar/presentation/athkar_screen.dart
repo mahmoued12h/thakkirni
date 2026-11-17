@@ -159,10 +159,10 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     if (!athkarSnapshot.hasData || !hadithSnapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }
+                    final query = _normalizeHadithSearch(_hadithSearch);
                     final rawItems = athkarSnapshot.data!;
                     final items = query.isEmpty ? rawItems : rawItems.where((item) => _normalizeHadithSearch('${item.title} ${item.arabicText} ${item.sourceReference} ${item.virtue ?? ''}').contains(query)).toList();
                     final allHadiths = hadithSnapshot.data!;
-                    final query = _normalizeHadithSearch(_hadithSearch);
                     final hadiths = query.isEmpty ? allHadiths : allHadiths.where((hadith) {
                       final searchable = _normalizeHadithSearch(
                         '${hadith.arabicText} ${hadith.topic} ${hadith.hadithId} ${hadith.collectionReference}',
