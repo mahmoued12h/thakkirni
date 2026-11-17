@@ -90,3 +90,17 @@ Current source facts:
 - Tanzil text verification process: https://tanzil.net/docs/tanzil_project
 - Quran Foundation page layout docs: https://api-docs.quran.foundation/docs/tutorials/fonts/page-layout/
 - King Fahd Complex: https://qurancomplex.gov.sa/
+
+## Approved existing V2 foundation baseline (user explicitly approved 2026-11-17)
+The user explicitly approves and adopts the following as the current V2 foundation baseline. This approval confirms the existing implementation as the starting baseline; it does not certify unfinished features as complete or production-ready.
+
+- Flutter/Dart project foundation, Clean Architecture organization, Riverpod state management, Drift/SQLite local persistence, Arabic RTL and English localization.
+- Existing feature foundations/screens for Home, Tasbih, Quran, Athkar, Prayers, Qibla, Hijri calendar, and settings.
+- Existing Tasbih touch/shake counting and local persistence foundation.
+- Existing Qibla bearing calculation utility and prayer-time calculation adapter foundation.
+- Existing Quran text ingestion/reader scaffolding and source-integrity checks, subject to editorial approval and complete page-artwork integration before activation as the full Mushaf.
+- Existing Athkar seed/content foundation, subject to completing source-backed content review.
+- Existing Adhan import/preview/scheduling foundation, subject to implementing and device-testing actual full playback in foreground/background/terminated states.
+- The final approved visual identity remains navy #0B1F3B, petrol #0F4C5C, turquoise #1F7A7A, gold #D4AF37, and warm ivory #F8F4E8, with the original approved logo artwork. External and internal identity must match.
+
+Acceptance boundary: this approval does not mark the 604-page Mushaf, approximately 200 fully sourced hadith, complete adhkar library, bundled/licensed Adhan recordings, spiritual companion, six-destination navigation, original launcher/adaptive/round icon and splash, full visual QA, Flutter analysis/tests, APK build, or real-device testing as completed. These remain explicit implementation and verification gates. No APK or production-release readiness is implied.
