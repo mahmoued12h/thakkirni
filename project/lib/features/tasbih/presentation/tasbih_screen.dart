@@ -427,7 +427,18 @@ class _InteractiveTasbihBeadsState extends State<InteractiveTasbihBeads> {
         child: SizedBox(
           width: 320, height: 300,
           child: Stack(alignment: Alignment.center, children: [
-            CustomPaint(size: const Size(320, 300), painter: _RealBeadLoopPainter(activeBead: widget.count % beadCount)),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: (widget.count - 1).toDouble(), end: widget.count.toDouble()),
+              duration: const Duration(milliseconds: 170),
+              curve: Curves.easeOutCubic,
+              builder: (context, animatedCount, child) => CustomPaint(
+                size: const Size(320, 300),
+                painter: _RealBeadLoopPainter(
+                  activeBead: widget.count % beadCount,
+                  rotation: animatedCount * 2 * math.pi / beadCount,
+                ),
+              ),
+            ),
             Container(
               width: 150, height: 150,
               decoration: BoxDecoration(
@@ -452,14 +463,15 @@ class _InteractiveTasbihBeadsState extends State<InteractiveTasbihBeads> {
 }
 
 class _RealBeadLoopPainter extends CustomPainter {
-  const _RealBeadLoopPainter({required this.activeBead});
+  const _RealBeadLoopPainter({required this.activeBead, required this.rotation});
   final int activeBead;
+  final double rotation;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final points = List<Offset>.generate(33, (i) {
-      final a = -math.pi / 2 + 2 * math.pi * i / 33;
+      final a = -math.pi / 2 + 2 * math.pi * i / 33 + rotation;
       return Offset(center.dx + math.cos(a) * size.width * .405, center.dy + math.sin(a) * size.height * .365);
     });
     final cord = Path()..moveTo(points.first.dx, points.first.dy);
@@ -488,5 +500,5 @@ class _RealBeadLoopPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RealBeadLoopPainter old) => old.activeBead != activeBead;
+  bool shouldRepaint(covariant _RealBeadLoopPainter old) => old.activeBead != activeBead || old.rotation != rotation;
 }
