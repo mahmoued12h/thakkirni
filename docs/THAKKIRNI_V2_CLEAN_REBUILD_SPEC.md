@@ -200,3 +200,11 @@ Scope inspected on `rebuild/v2-clean-mushaf-first`: recursive repository tree, a
 
 ### Integration decision
 Do not silently activate an unreviewed Quran source or unverified religious text. Next implementation must: (1) select and obtain the exact official Mushaf edition plus its matching page assets/map and reuse terms; (2) complete reproducible checksums, all-page/ayah coverage, text and visual comparisons, and named qualified review; (3) wire deterministic first-run local content bootstrap with visible loading/error/retry and tests; (4) audit every published hadith/dua record's exact wording, narrator, reference, grade/authority, license and reviewer; (5) build out the incomplete features and test all screens. Keep all work on this rebuild branch; do not merge to main or label an APK production-ready before release gates pass.
+
+
+### Sahih Muslim full-book source registration — 2026-11-17
+- Added `project/assets/data/sahih_muslim_source_manifest.json` on this branch.
+- Pinned candidate Arabic source: `fawazahmed0/hadith-api`, ref `1`, `editions/ara-muslim.min.json`, upstream Git blob SHA-1 `aa40fefc6bd7d5f6f030e23502abd3acc4babacb`, declared file size 8,329,204 bytes. Upstream repository license is Unlicense; attribution is retained.
+- This is a source registration, **not yet the full-book integration**. The actual 8.3 MB payload has not been imported into the app, parsed, hashed locally, or checked record-by-record. The manifest deliberately sets `is_publishable=false` and `is_scholarly_reviewed=false`.
+- Do not conflate upstream repository licensing with scholarly verification. Edition numbering/counts differ across digital catalogs; the app must pin one edition and preserve its identifiers, book/chapter structure, and direct references.
+- Release gate: retrieve exact pinned payload; verify blob and SHA-256; audit all records, duplicates, empty text and chapter boundaries; compare against the same named reference edition; add offline import/search/pagination/idempotency/corruption tests; obtain named human editorial review before any “scholarly reviewed” label.
