@@ -179,27 +179,50 @@ class _ShortcutCard extends StatelessWidget {
 
 class _PrayerCard extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Card(
-    color: AppColors.darkCard,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
-              const SizedBox(width: 8),
-              Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-              Text(appText(context, 'تحتاج تحديد الموقع', 'Location required'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text('--:--', style: const TextStyle(color: AppColors.iceBlue, fontSize: 32, fontWeight: FontWeight.w700)),
-          Text(appText(context, 'فعّل الموقع لحساب المواقيت بدقة', 'Enable location for accurate prayer times'), style: const TextStyle(color: Colors.white70)),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF17614F), Color(0xFF0D3D33), Color(0xFF0B2924)],
+        ),
+        border: Border.all(color: AppColors.gold.withValues(alpha: .62)),
+        boxShadow: [
+          BoxShadow(color: AppColors.emerald.withValues(alpha: dark ? .28 : .14), blurRadius: 22, offset: const Offset(0, 9)),
         ],
       ),
-    ),
-  );
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.gold.withValues(alpha: .2)),
+              child: const Icon(Icons.mosque_rounded, color: AppColors.softGold),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(appText(context, 'موعد الصلاة القادمة', 'Next prayer'), style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 16))),
+            const Icon(Icons.auto_awesome, color: AppColors.softGold, size: 20),
+          ]),
+          const SizedBox(height: 15),
+          Text(
+            appText(context, 'اضبط موقعك لحساب المواقيت بدقة', 'Set your location to calculate accurate prayer times'),
+            style: const TextStyle(color: Color(0xFFFFEFC5), fontSize: 18, fontWeight: FontWeight.w700, height: 1.5),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            appText(context, 'ستظهر الصلاة التالية والوقت المتبقي هنا بعد تفعيل الموقع.', 'Your next prayer and countdown will appear here after location setup.'),
+            style: const TextStyle(color: Colors.white70, height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 
