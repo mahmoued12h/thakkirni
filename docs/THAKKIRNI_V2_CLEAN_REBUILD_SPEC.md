@@ -1,6 +1,6 @@
 # Thakkirni V2 — Clean Rebuild Specification
 
-Status: clean rebuild baseline created from main; no production changes merged.
+Status: clean rebuild branch in progress. First visual implementation pass committed on this branch only; no production changes merged. Flutter analyze, tests, APK build, and device review have not yet been run.
 Branch: rebuild/v2-clean-mushaf-first
 
 ## Non-negotiable project rules
@@ -19,6 +19,13 @@ Branch: rebuild/v2-clean-mushaf-first
 - Bottom navigation must expose Home, Tasbih, Quran, Athkar, Prayers, Qibla. Calendar/settings/search remain reachable without displacing core destinations.
 - Tasbih: tactile/animated beads, persistent count and goals, haptics, optional shake counting, daily progress.
 - Apply the same visual language to splash, launcher, home, Quran, Athkar/Hadith, prayer/adhan, Qibla, calendar, and settings. No default Material placeholder screens.
+
+## Visual identity implementation status (2026-11-17)
+- The approved navy/petrol/turquoise/gold/ivory palette is now implemented in the central Flutter ThemeData and AppColors source.
+- Existing feature color references are temporarily mapped through compatibility aliases to the new palette so screens do not retain the previous emerald colors by design.
+- The existing approved SVG logo artwork has been recolored in-place to the approved palette; its emblem and Arabic wordmark structure are preserved.
+- The Home screen's main header gradient and quick-action cards have received the first direct styling pass.
+- This is not yet a full visual acceptance: every feature screen, modal, empty/error/loading state, splash screen, and Android launcher/adaptive icon still requires inspection and adjustment. No analyzer/test/build/device result is claimed.
 
 ## Quran / actual Mushaf acceptance contract
 The user requires an actual Mushaf experience with real pages and Uthmani calligraphy, not a short sample, seven-ayah demo, or a flowing paragraph pretending to be page layout.
