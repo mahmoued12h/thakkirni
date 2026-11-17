@@ -10,6 +10,8 @@ import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
 import 'mood_checkin_card.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
+import '../../prayers/presentation/prayer_providers.dart';
+import '../../prayers/domain/prayer_schedule.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onNavigate});
@@ -154,29 +156,80 @@ class _ShortcutCard extends StatelessWidget {
   );
 }
 
-class _PrayerCard extends StatelessWidget {
+class _PrayerCard extends ConsumerWidget {
+  const _PrayerCard();
+
+  String _formatTime(DateTime value, bool isArabic) {
+    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+    final minute = value.minute.toString().padLeft(2, '0');
+    final suffix = value.hour < 12 ? (isArabic ? 'ص' : 'AM') : (isArabic ? 'م' : 'PM');
+    final raw = '${hour.toString().padLeft(2, '0')}:$minute $suffix';
+    if (!isArabic) return raw;
+    return raw.replaceAll('0', '٠').replaceAll('1', '١').replaceAll('2', '٢').replaceAll('3', '٣').replaceAll('4', '٤').replaceAll('5', '٥').replaceAll('6', '٦').replaceAll('7', '٧').replaceAll('8', '٨').replaceAll('9', '٩');
+  }
+
   @override
-  Widget build(BuildContext context) => Card(
-    color: AppColors.darkCard,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(prayerScheduleProvider);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Card(
+      color: AppColors.darkCard,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: schedule.when(
+          loading: () => const Row(children: [
+            Icon(Icons.location_searching, color: AppColors.iceBlue),
+            SizedBox(width: 10),
+            Expanded(child: Text('جارٍ حساب مواقيت الصلاة…', style: TextStyle(color: Colors.white70))),
+            SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          ]),
+          error: (_, __) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
-              const SizedBox(width: 8),
-              Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-              Text(appText(context, 'تحتاج تحديد الموقع', 'Location required'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+              Row(children: [
+                const Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
+                const SizedBox(width: 8),
+                Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                TextButton(
+                  onPressed: () => ref.invalidate(prayerScheduleProvider),
+                  child: Text(appText(context, 'تفعيل الموقع', 'Enable location')),
+                ),
+              ]),
+              Text(appText(context, 'اسمح بالموقع لحساب المواقيت بدقة على جهازك', 'Allow location to calculate accurate prayer times on your device'), style: const TextStyle(color: Colors.white70)),
             ],
           ),
-          const SizedBox(height: 10),
-          Text('--:--', style: const TextStyle(color: AppColors.iceBlue, fontSize: 32, fontWeight: FontWeight.w700)),
-          Text(appText(context, 'فعّل الموقع لحساب المواقيت بدقة', 'Enable location for accurate prayer times'), style: const TextStyle(color: Colors.white70)),
-        ],
+          data: (value) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                const Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
+                const SizedBox(width: 8),
+                Expanded(child: Text(appText(context, 'الصلاة القادمة', 'Next prayer'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                Text(value.coordinatesLabel, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+              ]),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: Text(
+                    isArabic ? value.nextPrayer.arabicName : switch (value.nextPrayer.name) {
+                      PrayerName.fajr => 'Fajr', PrayerName.sunrise => 'Sunrise',
+                      PrayerName.dhuhr => 'Dhuhr', PrayerName.asr => 'Asr',
+                      PrayerName.maghrib => 'Maghrib', PrayerName.isha => 'Isha',
+                    },
+                    style: const TextStyle(color: AppColors.iceBlue, fontSize: 25, fontWeight: FontWeight.w700),
+                  )),
+                  Text(_formatTime(value.nextPrayer.time, isArabic), textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(appText(context, 'المواقيت محسوبة محليًا حسب موقعك', 'Times calculated locally for your location'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 
