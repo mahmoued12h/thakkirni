@@ -32,7 +32,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   bool _reminderEnabled = true;
   bool _loading = true;
   bool _working = false;
-  String? _audioPath;
+  final Map<PrayerName, String?> _audioPaths = {};
 
   @override
   void initState() {
@@ -48,7 +48,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
         _enabled[prayer] = await service.isPrayerEnabled(prayer);
       }
       _reminderEnabled = await service.isReminderEnabled();
-      _audioPath = await service.getAdhanFilePath();
+      for (final prayer in _prayers) {
+        _audioPaths[prayer] = await service.getAdhanFilePath(prayer: prayer);
+      }
       await _reschedule();
     } catch (error) {
       _showMessage('تعذر إعداد الإشعارات: $error');
@@ -103,21 +105,21 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     }
   }
 
-  Future<void> _importAudio() async {
+  Future<void> _importAudio(PrayerName prayer) async {
     try {
-      final path = await ref.read(adhanAudioServiceProvider).importAdhanRecording();
+      final path = await ref.read(adhanAudioServiceProvider).importAdhanRecording(prayer: prayer);
       if (path != null && mounted) {
-        setState(() => _audioPath = path);
-        _showMessage('تم استيراد التسجيل لمعاينته داخل التطبيق. تشغيله تلقائيًا بالخلفية يحتاج تكاملًا خاصًا بكل نظام.');
+        setState(() => _audioPaths[prayer] = path);
+        _showMessage('تم استيراد تسجيل صلاة ${_arabicName(prayer)} لمعاينته داخل التطبيق.');
       }
     } catch (error) {
       _showMessage('تعذر استيراد الملف: $error');
     }
   }
 
-  Future<void> _previewAudio() async {
+  Future<void> _previewAudio(PrayerName prayer) async {
     try {
-      await ref.read(adhanAudioServiceProvider).previewAdhan();
+      await ref.read(adhanAudioServiceProvider).previewAdhan(prayer: prayer);
     } catch (error) {
       _showMessage(error.toString());
     }
@@ -182,27 +184,41 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                     onChanged: _working ? null : _setReminder,
                   ),
                   const Divider(),
-                  Text('تسجيل الأذان للمعاينة', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  Text('تسجيل أذان مستقل لكل صلاة', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  Text(
-                    _audioPath == null
-                        ? 'لم يتم اختيار تسجيل بعد. يمكنك استيراد ملف أذان واحد ومعاينته داخل التطبيق.'
-                        : 'تم اختيار تسجيل: ${_audioPath!.split('/').last}',
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    OutlinedButton.icon(
-                      onPressed: _working ? null : _importAudio,
-                      icon: const Icon(Icons.audio_file_outlined),
-                      label: const Text('استيراد تسجيل'),
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed: _audioPath == null ? null : _previewAudio,
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('سماع'),
-                    ),
-                  ]),
+                  Text('يمكنك اختيار تسجيل مختلف للفجر والظهر والعصر والمغرب والعشاء، ثم معاينة كل تسجيل قبل استخدامه.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  const SizedBox(height: 8),
+                  ..._prayers.map((prayer) {
+                    final path = _audioPaths[prayer];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(children: [
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('أذان ${_arabicName(prayer)}', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                            Text(path == null ? 'لم يتم اختيار تسجيل' : path.split('/').last,
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                          ])),
+                          IconButton(
+                            tooltip: 'استيراد تسجيل ${_arabicName(prayer)}',
+                            onPressed: _working ? null : () => _importAudio(prayer),
+                            icon: const Icon(Icons.audio_file_outlined),
+                          ),
+                          IconButton(
+                            tooltip: 'معاينة أذان ${_arabicName(prayer)}',
+                            onPressed: path == null ? null : () => _previewAudio(prayer),
+                            icon: const Icon(Icons.play_circle_outline_rounded),
+                          ),
+                        ]),
+                      ),
+                    );
+                  }),
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(10),
