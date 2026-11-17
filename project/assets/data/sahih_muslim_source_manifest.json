@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "collection_id": "sahih_muslim",
+  "display_name_ar": "صحيح مسلم",
+  "compiler": "الإمام مسلم بن الحجاج القشيري",
+  "edition": {
+    "provider": "fawazahmed0/hadith-api",
+    "repository": "https://github.com/fawazahmed0/hadith-api",
+    "ref": "1",
+    "path": "editions/ara-muslim.min.json",
+    "raw_url": "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-muslim.min.json",
+    "git_blob_sha1": "aa40fefc6bd7d5f6f030e23502abd3acc4babacb",
+    "size_bytes": 8329204,
+    "license": "Unlicense (repository LICENSE); verify dataset provenance independently before redistribution",
+    "attribution": "Arabic hadith text dataset: fawazahmed0/hadith-api; collection: Sahih Muslim"
+  },
+  "cross_reference": {
+    "primary_reading_reference": "https://sunnah.com/muslim",
+    "alternate_structural_catalog": "https://www.projecthadith.org/read/muslim",
+    "note": "Different digital editions and numbering systems report different narration totals. Do not merge their identifiers, chapter boundaries, or numbering."
+  },
+  "release_gate": {
+    "status": "not_integrated_pending_full_ingestion_and_validation",
+    "is_publishable": false,
+    "is_scholarly_reviewed": false,
+    "reviewer": null,
+    "required_checks": [
+      "Fetch the exact pinned edition and verify its Git blob SHA-1 and computed SHA-256.",
+      "Parse the complete Arabic dataset and record actual record count, unique identifiers, duplicate identifiers, empty texts, and chapter/book boundaries.",
+      "Compare book/chapter structure and sample texts against the same named reference edition; document numbering differences instead of silently remapping them.",
+      "Preserve original Arabic text verbatim; do not normalize or rewrite display text.",
+      "Store source attribution and exact per-record reference links.",
+      "Add offline database import, idempotency, corruption rejection, pagination, and Arabic search tests.",
+      "Obtain named human editorial review for the selected edition before labeling the collection scholarly reviewed."
+    ],
+    "prohibited_shortcuts": [
+      "Do not mark the whole collection verified merely because the upstream repository has an Unlicense.",
+      "Do not claim that all narrations were individually reviewed by a scholar.",
+      "Do not combine counts or numbering from Sunnah.com, Project Hadith, and other editions."
+    ]
+  }
+}
