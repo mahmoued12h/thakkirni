@@ -16,7 +16,7 @@ String moodCompanionMessage(String mood, {required bool arabic}) {
     ),
     'Tired': (
       'الرفق بنفسك مهم. خذ قسطًا من الراحة إن استطعت، واجعل وردك اليوم يسيرًا بلا مشقة.',
-      'Be gentle with yourself. Rest if you can, and let today's remembrance be light and manageable.',
+      'Be gentle with yourself. Rest if you can, and let today\'s remembrance be light and manageable.',
     ),
     'Worried': (
       'لا يلزم أن تحل كل شيء الآن. خذ نفسًا هادئًا، واستعن بالله، وابدأ بأقرب خطوة ممكنة.',
