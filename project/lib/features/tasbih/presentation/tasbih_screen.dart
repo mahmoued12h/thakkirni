@@ -264,39 +264,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                   ),
                 ),
                 const SizedBox(height: 12),
-                CustomPaint(
-                  size: const Size(double.infinity, 52),
-                  painter: _TasbihBeadsPainter(progress: state.count / state.phrase.target),
-                ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: controller.increment,
-                  onHorizontalDragEnd: (_) => controller.increment(),
-                  child: AnimatedScale(
-                    scale: state.milestone > 0 ? 1.035 : 1,
-                    duration: const Duration(milliseconds: 180),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: 184,
-                      height: 184,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.darkCard,
-                        border: Border.all(color: AppColors.iceBlue, width: 4),
-                        boxShadow: [BoxShadow(color: AppColors.iceBlue.withValues(alpha: .18), blurRadius: 24)],
-                      ),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(_localizedNumber(context, state.count), style: const TextStyle(color: AppColors.iceBlue, fontSize: 54, fontWeight: FontWeight.bold)),
-                            Text(appText(context, 'اضغط للتسبيح', 'Tap to count'), style: TextStyle(color: AppColors.iceBlue)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                InteractiveTasbihBeads(count: state.count, target: state.phrase.target, countLabel: _localizedNumber(context, state.count), onCount: controller.increment),
                 const SizedBox(height: 14),
                 Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 8),
@@ -402,4 +370,123 @@ class _TasbihBeadsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TasbihBeadsPainter oldDelegate) => oldDelegate.progress != progress;
+}
+
+class InteractiveTasbihBeads extends StatefulWidget {
+  const InteractiveTasbihBeads({super.key, required this.count, required this.target, required this.countLabel, required this.onCount});
+  final int count, target;
+  final String countLabel;
+  final VoidCallback onCount;
+  @override
+  State<InteractiveTasbihBeads> createState() => _InteractiveTasbihBeadsState();
+}
+
+class _InteractiveTasbihBeadsState extends State<InteractiveTasbihBeads> {
+  static const int beadCount = 33;
+  int? lastBead;
+
+  int beadAt(Offset p, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final dx = (p.dx - center.dx) / (size.width * .405);
+    final dy = (p.dy - center.dy) / (size.height * .365);
+    final angle = math.atan2(dy, dx) + math.pi / 2;
+    final normalized = (angle % (2 * math.pi) + 2 * math.pi) % (2 * math.pi);
+    return ((normalized / (2 * math.pi) * beadCount).round()) % beadCount;
+  }
+
+  void move(Offset p, Size size) {
+    final next = beadAt(p, size), previous = lastBead;
+    lastBead = next;
+    if (previous == null || previous == next) return;
+    final forward = (next - previous + beadCount) % beadCount;
+    if (forward == 0 || forward > beadCount ~/ 2) return;
+    for (var i = 0; i < forward.clamp(0, 6).toInt(); i++) {
+      widget.onCount();
+    }
+    HapticFeedback.selectionClick();
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Semantics(
+      label: 'سبحة تفاعلية، \${widget.countLabel} من \${widget.target}',
+      hint: 'اسحب إصبعك على الخرز لتحريك السبحة والعد',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onCount,
+        onPanStart: (d) {
+          final box = context.findRenderObject() as RenderBox?;
+          if (box != null) lastBead = beadAt(d.localPosition, box.size);
+        },
+        onPanUpdate: (d) {
+          final box = context.findRenderObject() as RenderBox?;
+          if (box != null) move(d.localPosition, box.size);
+        },
+        onPanEnd: (_) => lastBead = null,
+        onPanCancel: () => lastBead = null,
+        child: SizedBox(
+          width: 320, height: 300,
+          child: Stack(alignment: Alignment.center, children: [
+            CustomPaint(size: const Size(320, 300), painter: _RealBeadLoopPainter(activeBead: widget.count % beadCount)),
+            Container(
+              width: 150, height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const RadialGradient(center: Alignment(-.28, -.35), colors: [Color(0xFF236B58), Color(0xFF0A3028), Color(0xFF061E19)]),
+                border: Border.all(color: const Color(0xFFE5C158), width: 2.2),
+                boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, 9)), BoxShadow(color: Color(0x55E5C158), blurRadius: 18, spreadRadius: 1)],
+              ),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(widget.countLabel, style: const TextStyle(color: Color(0xFFFFE7A0), fontSize: 48, fontWeight: FontWeight.w800, height: 1.1)),
+                const SizedBox(height: 5),
+                const Text('اسحب الخرزة التالية', style: TextStyle(color: Color(0xFFE8DDBB), fontSize: 12)),
+                const SizedBox(height: 3),
+                Text('من \${widget.target}', style: const TextStyle(color: Color(0xFFC7A84B), fontSize: 11)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
+class _RealBeadLoopPainter extends CustomPainter {
+  const _RealBeadLoopPainter({required this.activeBead});
+  final int activeBead;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final points = List<Offset>.generate(33, (i) {
+      final a = -math.pi / 2 + 2 * math.pi * i / 33;
+      return Offset(center.dx + math.cos(a) * size.width * .405, center.dy + math.sin(a) * size.height * .365);
+    });
+    final cord = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) { cord.lineTo(p.dx, p.dy); }
+    cord.close();
+    canvas.drawShadow(cord, const Color(0x99000000), 7, true);
+    canvas.drawPath(cord, Paint()..style = PaintingStyle.stroke..strokeWidth = 5..color = const Color(0xFFB58A36));
+    canvas.drawPath(cord, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = const Color(0xFFFFE6A0));
+    for (var i = 0; i < points.length; i++) {
+      final p = points[i], radius = i == activeBead ? 10.2 : 8.2;
+      final rect = Rect.fromCircle(center: p, radius: radius);
+      canvas.drawCircle(p.translate(1.3, 2.8), radius + .8, Paint()..color = const Color(0x88000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+      canvas.drawCircle(p, radius, Paint()..shader = const RadialGradient(
+        center: Alignment(-.35, -.42), radius: .95,
+        colors: [Color(0xFFB4D5A7), Color(0xFF3E8B69), Color(0xFF12513F), Color(0xFF06271F)],
+        stops: [0, .22, .68, 1],
+      ).createShader(rect));
+      canvas.drawCircle(p.translate(-radius * .28, -radius * .34), radius * .22, Paint()..color = const Color(0xBFFFFFFF));
+      if (i == activeBead) canvas.drawCircle(p, radius + 3, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..color = const Color(0xFFFFE39A));
+    }
+    final imam = points.first;
+    canvas.drawCircle(imam, 12, Paint()..color = const Color(0xFFD4AF37));
+    canvas.drawCircle(imam, 8, Paint()..color = const Color(0xFF174B3B));
+    final tassel = Path()..moveTo(imam.dx, imam.dy - 12)..quadraticBezierTo(imam.dx + 1, imam.dy - 25, imam.dx + 9, imam.dy - 30);
+    canvas.drawPath(tassel, Paint()..color = const Color(0xFFD4AF37)..style = PaintingStyle.stroke..strokeWidth = 2..strokeCap = StrokeCap.round);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RealBeadLoopPainter old) => old.activeBead != activeBead;
 }
