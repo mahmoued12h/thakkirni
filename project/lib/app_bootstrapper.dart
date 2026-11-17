@@ -5,6 +5,7 @@ import 'core/database/database_provider.dart';
 import 'core/widgets/thakkirni_logo.dart';
 import 'features/athkar/data/athkar_content_seed.dart';
 import 'features/quran/data/quran_repository.dart';
+import 'features/home/presentation/home_shell.dart';
 
 /// Performs idempotent offline content installation before the home UI opens.
 /// Quran integrity checks are retained; this does not approve an unreviewed
