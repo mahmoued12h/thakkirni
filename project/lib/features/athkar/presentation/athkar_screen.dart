@@ -120,11 +120,11 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
           Expanded(
             child: StreamBuilder<List<AthkarCatalogData>>(
               stream: (db.select(db.athkarCatalog)
-                  ..where((row) => row.verificationStatus.equals('approved'))).watch(),
+                  ..where((row) => row.verificationStatus.isIn(['approved', 'review_pending']))).watch(),
               builder: (context, athkarSnapshot) {
                 return StreamBuilder<List<HadithCatalogData>>(
                   stream: (db.select(db.hadithCatalog)
-                      ..where((row) => row.verificationStatus.equals('approved'))).watch(),
+                      ..where((row) => row.verificationStatus.isIn(['approved', 'review_pending']))).watch(),
                   builder: (context, hadithSnapshot) {
                     if (athkarSnapshot.hasError || hadithSnapshot.hasError) {
                       return const Center(child: Text('تعذر تحميل المحتوى المحلي.'));
@@ -171,7 +171,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'لا يُعرض أي نص ديني قبل التحقق من لفظه ومصدره ومراجعته واعتماده. المحتوى غير المعتمد غير متاح داخل التطبيق.',
+                'هذه دفعة أولية موثقة المصدر للمراجعة: 6 أحاديث و13 ذكرًا ودعاءً. لا تُعد معتمدة للنشر حتى تنتهي مراجعتك التحريرية.',
                 style: TextStyle(fontSize: 12, height: 1.5),
               ),
             ),
@@ -203,7 +203,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     Row(
                       children: [
                         Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-                        _approvedBadge(),
+                        _reviewBadge(item.verificationStatus),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -265,7 +265,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _approvedBadge()]),
+                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _reviewBadge(hadith.verificationStatus)]),
                 const SizedBox(height: 12),
                 SelectableText(hadith.arabicText, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.9)),
                 const SizedBox(height: 12),
@@ -291,9 +291,15 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
     );
   }
 
-  Widget _approvedBadge() => const Chip(
-        avatar: Icon(Icons.verified_outlined, size: 15),
-        label: Text('معتمد للنشر', style: TextStyle(fontSize: 10)),
+  Widget _reviewBadge(String status) => Chip(
+        avatar: Icon(
+          status == 'approved' ? Icons.verified_outlined : Icons.rate_review_outlined,
+          size: 15,
+        ),
+        label: Text(
+          status == 'approved' ? 'معتمد للنشر' : 'بانتظار مراجعتك',
+          style: const TextStyle(fontSize: 10),
+        ),
         visualDensity: VisualDensity.compact,
       );
 
