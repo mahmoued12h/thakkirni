@@ -167,43 +167,52 @@ jobs:
       - name: Align Flutter plugin Android compile SDK with API 36
         working-directory: project
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
           if not plugin_root.is_dir():
-              raise SystemExit("Resolved pub.dev package cache was not found.")
-          declaration = re.compile(r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$")
-          patched = []
+              raise SystemExit(f"Resolved pub.dev package cache was not found: {plugin_root}")
+
           inspected = 0
+          updated = []
           for package in plugin_root.iterdir():
               android = package / "android"
               if not android.is_dir():
                   continue
-              for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
+              for path in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
                   inspected += 1
-                  source = gradle_file.read_text(encoding="utf-8")
-                  updated = source
-                  for match in reversed(list(declaration.finditer(source))):
-                      line = match.group(0)
-                      if re.search(r"\\b36\\b", line):
-                          continue
-                      updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
-                  if updated != source:
-                      gradle_file.write_text(updated, encoding="utf-8")
-                      patched.append(str(gradle_file))
-          if not inspected:
+                  lines = path.read_text(encoding="utf-8").splitlines()
+                  changed = False
+                  for index, line in enumerate(lines):
+                      stripped = line.strip()
+                      if stripped.startswith("compileSdkVersion "):
+                          indent = line[:len(line) - len(line.lstrip())]
+                          lines[index] = indent + "compileSdkVersion 36"
+                          changed = changed or lines[index] != line
+                      elif stripped.startswith("compileSdk =") or stripped.startswith("compileSdk="):
+                          indent = line[:len(line) - len(line.lstrip())]
+                          lines[index] = indent + "compileSdk = 36"
+                          changed = changed or lines[index] != line
+                  if changed:
+                      path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                      updated.append(str(path))
+
+          if inspected == 0:
               raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
-          print(f"Inspected {inspected} Flutter plugin Gradle files; updated {len(patched)} to API 36.")
+
           picker_files = list(plugin_root.glob("file_picker-*/android/build.gradle")) + list(plugin_root.glob("file_picker-*/android/build.gradle.kts"))
           if not picker_files:
               raise SystemExit("Resolved file_picker plugin Gradle file was not found.")
+
           for path in picker_files:
-              source = path.read_text(encoding="utf-8")
-              if not re.search(r"compileSdk\\s*=\\s*36|compileSdkVersion\\s+36", source):
-                  raise SystemExit(f"file_picker compileSdk was not verified as API 36: {path}")
-          print("Verified file_picker compiles against Android API 36.")
+              lines = path.read_text(encoding="utf-8").splitlines()
+              sdk_lines = [line.strip() for line in lines if line.strip().startswith(("compileSdkVersion ", "compileSdk =", "compileSdk="))]
+              if not any(line in ("compileSdkVersion 36", "compileSdk = 36", "compileSdk=36") for line in sdk_lines):
+                  raise SystemExit(f"file_picker compile SDK 36 was not verified: {path}; found {sdk_lines}")
+
+          print(f"Inspected {inspected} plugin Gradle files; updated {len(updated)}; verified file_picker on API 36.")
           PY
 
       - name: Generate Drift database code
