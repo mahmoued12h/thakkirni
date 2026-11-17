@@ -10,6 +10,7 @@ import '../../calendar/presentation/hijri_calendar_screen.dart';
 import '../../../core/widgets/thakkirni_logo.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
+import '../../search/presentation/smart_search_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
@@ -38,6 +39,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             Text('ذَكِّرْنِي', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
             Text(appText(context, 'رفيقك للذكر والطمأنينة', 'Your companion for remembrance and peace'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).hintColor)),
           ])),
+          IconButton(tooltip: appText(context, 'البحث الذكي', 'Smart search'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SmartSearchScreen())), icon: const Icon(Icons.search_rounded)),
           IconButton(tooltip: appText(context, 'الإعدادات', 'Settings'), onPressed: () => setState(() => index = 7), icon: const Icon(Icons.tune_rounded)),
         ])),
         Expanded(child: IndexedStack(index: index, children: pages)),
