@@ -172,3 +172,31 @@ Engineering verification status:
 - GitHub Actions run `44160031133` completed successfully on commit `16819c6b48c1be4571e048ea279d09a10bf5f242`: Flutter dependency resolution, Drift code generation, `flutter test`, and `flutter analyze --no-fatal-infos` all passed.
 - The Android debug APK workflow was updated on this branch to trigger on pushes to `rebuild/v2-clean-mushaf-first`; the new run must still prove APK compilation and artifact upload.
 - No real-device checks have been performed. The feature code and workflow changes remain on the rebuild branch only; no merge to `main` and no APK release approval.
+
+
+## Full repository and content audit — 2026-11-17
+
+Scope inspected on `rebuild/v2-clean-mushaf-first`: recursive repository tree, app entry point, database/provider wiring, Quran repository/bundle/reader/providers, all three approved religious-content JSON batches and their seeder, Home/navigation, mood, Qiyam, calendar, fasting reminders, and existing Quran/widget tests. This is a code and asset audit; no physical-device inspection is implied.
+
+### Blocking findings — do not mark complete
+- **Quran bootstrap is not wired:** `main.dart` starts `HomeShell` directly; `database_provider.dart` only constructs Drift; no call to `AthkarContentSeed.install` or `QuranRepository.installBundledTanzilQuran` exists in the inspected startup path. Therefore bundled Quran/athkar JSON files do not become usable merely because they are packaged.
+- **Quran source gate is correctly closed:** Tanzil Uthmani v1.1 manifest states `editor_reviewed=false`, `reviewer=null`, and review required before activation. Do not bypass this with a fake reviewer or by marking the registry row verified.
+- **Hafs 20 is not ready for activation:** archive audit confirms 6,236-row structural CSV and font codepoint coverage, but publisher byte identity, CSV redistribution terms, full codepoint comparison against the exact official release, glyph shaping/visual proofing, exact official matching 604-page/15-line mapping, and named qualified editorial review remain unverified. The community KFGQPC v18 map is not an acceptable substitute for v20.
+- **Current Quran reader is not a page-faithful Madinah Mushaf:** it lays out whole-ayah text in a scroll/page-view UI and does not render the official 604 page images or validated page-specific line positions. The existing cross-edition comparison audit has 25 differing page starts between Tanzil metadata and the community v18 map; these are not proof of errors, but they prohibit mixing editions.
+- **Religious content volume:** the three source-checked batches contain 6 hadith and 13 athkar/duas total. They are small excerpts, not a complete hadith/dua library. Never inflate the count or claim 200 hadith.
+- **Seeder invocation:** `AthkarContentSeed` is implemented idempotently, but the inspected application startup/providers do not invoke it. Hadith/athkar screens filter for approved rows, so a clean install may show empty categories.
+- **Qiyam:** current screen saves today's two counts only; no historical browse/edit, notes/duration, weekly/monthly aggregation or test coverage.
+- **Mood:** one latest choice in SharedPreferences only; no dated history or notes; local preference storage is not encrypted.
+- **Hijri calendar:** approximate day-by-day arithmetic display, not month grid/event calendar or local moon-sighting authority.
+- **Fasting reminders:** weekly/white-day toggles exist, but reminder time is fixed at 8 PM; no user-configurable time. Device reboot/timezone/permission lifecycle needs device tests.
+- **Home/prayer:** prayer card remains a location-required placeholder (`--:--`); no live next-prayer countdown in this screen.
+- **Navigation:** six primary destinations are present, but calendar/search/Qiyam/settings are secondary stack indices; validate accessibility/back navigation and screen layout at phone/tablet/text-scale sizes.
+- **UI QA:** current automated widget test checks only brand text/theme colors, not full screen states, overflow, RTL, dialogs, accessibility, or navigation. Real screenshots/device QA are outstanding.
+
+### Android build pipeline correction
+- First Android workflow attempt `44160921888` failed before compilation because its custom plugin-cache mutation/check could not verify `file_picker` API 36; it did not reach Drift generation, tests, analyzer, or APK build.
+- Removed the brittle plugin-cache mutation step rather than patching package-cache source files. A fresh Android build workflow run is required to validate the corrected pipeline.
+- Flutter unit/widget tests and analyzer passed in separate workflow run `44160031133` on commit `16819c6b48c1be4571e048ea279d09a10bf5f242`; that success does not include an Android APK build.
+
+### Integration decision
+Do not silently activate an unreviewed Quran source or unverified religious text. Next implementation must: (1) select and obtain the exact official Mushaf edition plus its matching page assets/map and reuse terms; (2) complete reproducible checksums, all-page/ayah coverage, text and visual comparisons, and named qualified review; (3) wire deterministic first-run local content bootstrap with visible loading/error/retry and tests; (4) audit every published hadith/dua record's exact wording, narrator, reference, grade/authority, license and reviewer; (5) build out the incomplete features and test all screens. Keep all work on this rebuild branch; do not merge to main or label an APK production-ready before release gates pass.
