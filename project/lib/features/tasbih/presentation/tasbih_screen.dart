@@ -389,7 +389,7 @@ class _InteractiveTasbihBeadsState extends State<InteractiveTasbihBeads> {
     final center = Offset(size.width / 2, size.height / 2);
     final dx = (p.dx - center.dx) / (size.width * .405);
     final dy = (p.dy - center.dy) / (size.height * .365);
-    final angle = math.atan2(dy, dx) + math.pi / 2;
+    final angle = math.atan2(dy, dx) + math.pi / 2 - widget.count * 2 * math.pi / beadCount;
     final normalized = (angle % (2 * math.pi) + 2 * math.pi) % (2 * math.pi);
     return ((normalized / (2 * math.pi) * beadCount).round()) % beadCount;
   }
