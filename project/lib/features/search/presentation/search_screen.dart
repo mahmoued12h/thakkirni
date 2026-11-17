@@ -11,18 +11,51 @@ class SearchScreen extends ConsumerStatefulWidget {
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
+class _SearchEntry {
+  const _SearchEntry(this.normalized, this.display);
+  final String normalized;
+  final String display;
+}
+
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
+  Future<void>? _catalogLoad;
+  List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [];
+  List<String> _quran = const [], _hadith = const [], _athkar = const [];
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
-  List<String> _quran = const [], _hadith = const [], _athkar = const [];
 
   @override
   void dispose() {
     _debounce?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadCatalogs() {
+    return _catalogLoad ??= _readCatalogs();
+  }
+
+  Future<void> _readCatalogs() async {
+    final db = ref.read(appDatabaseProvider);
+    final quran = await db.select(db.quranAyahs).get();
+    final hadith = await (db.select(db.hadithCatalog)
+          ..where((r) => r.verificationStatus.equals('approved'))).get();
+    final athkar = await (db.select(db.athkarCatalog)
+          ..where((r) => r.verificationStatus.equals('approved'))).get();
+    _quranCatalog = quran.map((r) => _SearchEntry(
+      normalizeSearchText(r.searchText),
+      '${r.verseKey} · ${r.textUthmani}',
+    )).toList(growable: false);
+    _hadithCatalog = hadith.map((r) => _SearchEntry(
+      normalizeSearchText(r.arabicText),
+      '${r.arabicText}\n${r.narrator} · ${r.collectionReference} · ${r.grade}',
+    )).toList(growable: false);
+    _athkarCatalog = athkar.map((r) => _SearchEntry(
+      normalizeSearchText('${r.title} ${r.arabicText}'),
+      '${r.title}\n${r.arabicText}\n${r.sourceReference}',
+    )).toList(growable: false);
   }
 
   void _onChanged(String value) {
@@ -43,39 +76,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     setState(() => _loading = true);
-    final db = ref.read(appDatabaseProvider);
     try {
-      // Fetch reviewed local content and normalize in Dart so Arabic diacritics,
-      // tatweel, and common alef/ya variants do not break exact substring matching.
-      final quranRows = await db.select(db.quranAyahs).get();
+      // Load approved offline catalogs once per screen; subsequent keystrokes
+      // filter the in-memory index instead of repeatedly reading SQLite.
+      await _loadCatalogs();
       if (!mounted || requestId != _requestId) return;
-      final hadithRows = await (db.select(db.hadithCatalog)
-            ..where((r) => r.verificationStatus.equals('approved'))).get();
-      if (!mounted || requestId != _requestId) return;
-      final athkarRows = await (db.select(db.athkarCatalog)
-            ..where((r) => r.verificationStatus.equals('approved'))).get();
-      if (!mounted || requestId != _requestId) return;
-
       setState(() {
-        _quran = quranRows
-            .where((r) => normalizeSearchText(r.searchText).contains(query))
-            .take(30)
-            .map((r) => '${r.verseKey} · ${r.textUthmani}')
-            .toList();
-        _hadith = hadithRows
-            .where((r) => normalizeSearchText(r.arabicText).contains(query))
-            .take(30)
-            .map((r) => '${r.arabicText}\n${r.narrator} · ${r.collectionReference} · ${r.grade}')
-            .toList();
-        _athkar = athkarRows
-            .where((r) => normalizeSearchText('${r.title} ${r.arabicText}').contains(query))
-            .take(30)
-            .map((r) => '${r.title}\n${r.arabicText}\n${r.sourceReference}')
-            .toList();
+        _quran = _matches(_quranCatalog, query);
+        _hadith = _matches(_hadithCatalog, query);
+        _athkar = _matches(_athkarCatalog, query);
         _hasSearched = true;
       });
     } catch (_) {
       if (mounted && requestId == _requestId) {
+        // Permit retry after a transient database/read failure.
+        _catalogLoad = null;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(appText(context, 'تعذر البحث في المحتوى المحلي.', 'Could not search local content.')),
         ));
@@ -84,6 +99,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       if (mounted && requestId == _requestId) setState(() => _loading = false);
     }
   }
+
+  List<String> _matches(List<_SearchEntry> catalog, String query) => catalog
+      .where((entry) => entry.normalized.contains(query))
+      .take(30)
+      .map((entry) => entry.display)
+      .toList(growable: false);
 
   @override
   Widget build(BuildContext context) {
