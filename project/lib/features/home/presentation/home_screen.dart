@@ -8,6 +8,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
+import 'spiritual_companion_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onNavigate});
@@ -70,6 +71,8 @@ class HomeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         _PrayerCard(),
+        const SizedBox(height: 12),
+        const SpiritualCompanionCard(),
         const SizedBox(height: 12),
         _DailyHabitCard(database: database),
         const SizedBox(height: 20),
