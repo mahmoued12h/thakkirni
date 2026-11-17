@@ -103,6 +103,17 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         ),
         Card(
           child: ListTile(
+            leading: const Icon(Icons.auto_stories_rounded),
+            title: const Text('معاينة المصحف العثماني الكامل · ٦٠٤ صفحات'),
+            subtitle: const Text('نص تنزيل الكامل متاح للقراءة التجريبية بعد فحص البصمة؛ الاعتماد التحريري النهائي ما زال مطلوبًا.'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const PendingTanzilReviewScreen(),
+            )),
+          ),
+        ),
+        Card(
+          child: ListTile(
             leading: const Icon(Icons.menu_book_outlined),
             title: const Text('مراجعة نسخة حفص 20 كاملة'),
             subtitle: const Text('6236 آية مرقمة · النص والخط المتوافقان من الحزمة نفسها'),
@@ -826,6 +837,88 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+
+class PendingTanzilReviewScreen extends ConsumerStatefulWidget {
+  const PendingTanzilReviewScreen({super.key});
+  @override
+  ConsumerState<PendingTanzilReviewScreen> createState() => _PendingTanzilReviewScreenState();
+}
+
+class _PendingTanzilReviewScreenState extends ConsumerState<PendingTanzilReviewScreen> {
+  late final PageController _controller = PageController();
+  int _page = 1;
+  double _fontSize = 25;
+
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final repository = ref.watch(quranRepositoryProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('معاينة قيد المراجعة · $_page / 604'),
+        actions: [
+          IconButton(tooltip: 'تصغير الخط', onPressed: () => setState(() => _fontSize = (_fontSize - 2).clamp(18, 42).toDouble()), icon: const Icon(Icons.text_decrease)),
+          IconButton(tooltip: 'تكبير الخط', onPressed: () => setState(() => _fontSize = (_fontSize + 2).clamp(18, 42).toDouble()), icon: const Icon(Icons.text_increase)),
+        ],
+      ),
+      body: Column(children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          color: Theme.of(context).colorScheme.tertiaryContainer,
+          child: const Text(
+            'نسخة قراءة تجريبية من نص تنزيل العثماني · لا تمثل اعتمادًا شرعيًا أو طبعة نهائية. النص محفوظ كما ورد من المصدر.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, height: 1.6),
+          ),
+        ),
+        Row(children: [
+          IconButton(onPressed: _page > 1 ? () => _controller.previousPage(duration: const Duration(milliseconds: 180), curve: Curves.easeOut) : null, icon: const Icon(Icons.chevron_right)),
+          Expanded(child: Slider(value: _page.toDouble(), min: 1, max: 604, divisions: 603, onChanged: (value) => _controller.jumpToPage(value.round() - 1))),
+          IconButton(onPressed: _page < 604 ? () => _controller.nextPage(duration: const Duration(milliseconds: 180), curve: Curves.easeOut) : null, icon: const Icon(Icons.chevron_left)),
+        ]),
+        Expanded(
+          child: PageView.builder(
+            controller: _controller,
+            reverse: true,
+            itemCount: 604,
+            onPageChanged: (pageIndex) => setState(() => _page = pageIndex + 1),
+            itemBuilder: (context, pageIndex) => FutureBuilder(
+              future: repository.getPendingReviewPageAyahs(pageIndex + 1),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+                if (snapshot.hasError) return const Center(child: Text('تعذر تحميل الصفحة.'));
+                final ayahs = snapshot.data ?? [];
+                if (ayahs.isEmpty) return const Center(child: Text('لا توجد بيانات لهذه الصفحة في النسخة قيد المراجعة.'));
+                return Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Container(
+                    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, border: Border.all(color: Theme.of(context).colorScheme.outlineVariant), borderRadius: BorderRadius.circular(16)),
+                    child: ListView(
+                      padding: const EdgeInsets.all(20),
+                      children: [
+                        for (final ayah in ayahs)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 13),
+                            child: Text(ayah.textUthmani, textDirection: TextDirection.rtl, textAlign: TextAlign.justify, style: TextStyle(fontSize: _fontSize, height: 2.05)),
+                          ),
+                        const Divider(),
+                        Center(child: Text('صفحة ${pageIndex + 1} · ${ayahs.first.chapterNumber}:${ayahs.first.ayahNumber}')),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

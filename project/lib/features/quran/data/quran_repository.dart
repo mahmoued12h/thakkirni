@@ -22,6 +22,23 @@ class QuranRepository {
             .watch();
       });
 
+  /// Read-only access to the checksum-validated bundled text while its
+  /// editorial review is pending. The UI must label this as a review preview.
+  Future<List<QuranAyah>> getPendingReviewPageAyahs(int pageNumber) async {
+    if (pageNumber < 1 || pageNumber > 604) return const [];
+    final source = await (db.select(db.contentSourceRegistry)
+          ..where((row) => row.sourceId.equals('tanzil-uthmani-v1.1')))
+        .getSingleOrNull();
+    if (source == null ||
+        source.verificationStatus != 'checksum_verified_pending_review') {
+      return const [];
+    }
+    return (db.select(db.quranAyahs)
+          ..where((ayah) => ayah.pageNumber.equals(pageNumber))
+          ..orderBy([(ayah) => OrderingTerm.asc(ayah.id)]))
+        .get();
+  }
+
   Future<List<QuranAyah>> getChapterAyahs(int chapterNumber) async {
     if (!await hasPublishableQuran) return const [];
     return (db.select(db.quranAyahs)
@@ -47,6 +64,22 @@ class QuranRepository {
         .get();
   }
 
+  Future<List<QuranAyah>> searchPendingReview(String query, {int limit = 100}) async {
+    final normalized = normalizeArabicSearch(query);
+    if (normalized.isEmpty) return const [];
+    final source = await (db.select(db.contentSourceRegistry)
+          ..where((row) => row.sourceId.equals('tanzil-uthmani-v1.1')))
+        .getSingleOrNull();
+    if (source == null ||
+        source.verificationStatus != 'checksum_verified_pending_review') {
+      return const [];
+    }
+    return (db.select(db.quranAyahs)
+          ..where((ayah) => ayah.searchText.like('%$normalized%'))
+          ..limit(limit))
+        .get();
+  }
+
   Future<List<QuranAyah>> search(String query, {int limit = 100}) async {
     final normalized = normalizeArabicSearch(query);
     if (normalized.isEmpty || !await hasPublishableQuran) return const [];
@@ -62,6 +95,16 @@ class QuranRepository {
               s.verificationStatus.equals('verified')))
         .get();
     return sources.isNotEmpty;
+  }
+
+  /// Installs the bundled source once. A checksum-valid but unreviewed bundle
+  /// remains pending and is never silently promoted to a publishable Mushaf.
+  Future<void> ensureBundledTanzilQuranInstalled() async {
+    final existing = await (db.select(db.contentSourceRegistry)
+          ..where((source) => source.sourceId.equals('tanzil-uthmani-v1.1')))
+        .getSingleOrNull();
+    if (existing != null) return;
+    await installBundledTanzilQuran();
   }
 
   /// Imports the raw Tanzil XML and sidecar manifest shipped in assets.

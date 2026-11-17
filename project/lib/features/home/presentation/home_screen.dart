@@ -8,6 +8,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
+import 'spiritual_companion_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onNavigate});
@@ -71,6 +72,8 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 14),
         _PrayerCard(),
         const SizedBox(height: 12),
+        const SpiritualCompanionCard(),
+        const SizedBox(height: 12),
         _DailyHabitCard(database: database),
         const SizedBox(height: 20),
         Row(
@@ -109,55 +112,117 @@ class _ShortcutCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon, size: 30, color: Theme.of(context).colorScheme.secondary),
-            Column(
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final foreground = dark ? const Color(0xFFF8EBC7) : AppColors.emerald;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: dark
+                  ? const [Color(0xFF173F35), Color(0xFF102B25)]
+                  : const [Color(0xFFFFFFFF), Color(0xFFF6F0E2)],
+            ),
+            border: Border.all(color: AppColors.gold.withValues(alpha: dark ? .45 : .35)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.emerald.withValues(alpha: dark ? .12 : .07),
+                blurRadius: 18,
+                offset: const Offset(0, 7),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 3),
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor)),
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFE9D28B), Color(0xFFD4AF37)],
+                    ),
+                    boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .2), blurRadius: 12)],
+                  ),
+                  child: Icon(icon, size: 24, color: AppColors.emerald),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: foreground.withValues(alpha: .72))),
+                  ],
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _PrayerCard extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Card(
-    color: AppColors.darkCard,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
-              const SizedBox(width: 8),
-              Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-              Text(appText(context, 'تحتاج تحديد الموقع', 'Location required'), style: const TextStyle(color: Colors.white70, fontSize: 11)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text('--:--', style: const TextStyle(color: AppColors.iceBlue, fontSize: 32, fontWeight: FontWeight.w700)),
-          Text(appText(context, 'فعّل الموقع لحساب المواقيت بدقة', 'Enable location for accurate prayer times'), style: const TextStyle(color: Colors.white70)),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF17614F), Color(0xFF0D3D33), Color(0xFF0B2924)],
+        ),
+        border: Border.all(color: AppColors.gold.withValues(alpha: .62)),
+        boxShadow: [
+          BoxShadow(color: AppColors.emerald.withValues(alpha: dark ? .28 : .14), blurRadius: 22, offset: const Offset(0, 9)),
         ],
       ),
-    ),
-  );
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.gold.withValues(alpha: .2)),
+              child: const Icon(Icons.mosque_rounded, color: AppColors.softGold),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(appText(context, 'موعد الصلاة القادمة', 'Next prayer'), style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 16))),
+            const Icon(Icons.auto_awesome, color: AppColors.softGold, size: 20),
+          ]),
+          const SizedBox(height: 15),
+          Text(
+            appText(context, 'اضبط موقعك لحساب المواقيت بدقة', 'Set your location to calculate accurate prayer times'),
+            style: const TextStyle(color: Color(0xFFFFEFC5), fontSize: 18, fontWeight: FontWeight.w700, height: 1.5),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            appText(context, 'ستظهر الصلاة التالية والوقت المتبقي هنا بعد تفعيل الموقع.', 'Your next prayer and countdown will appear here after location setup.'),
+            style: const TextStyle(color: Colors.white70, height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 
