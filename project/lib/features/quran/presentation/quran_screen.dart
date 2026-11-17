@@ -53,7 +53,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       children: [
         Text(appText(context, 'المصحف الشريف', 'The Holy Quran'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
-        Text('نسخة المصحف للمراجعة التحريرية، مع حفظ موضع القراءة وإتاحة النص المحلي دون إنترنت.', style: Theme.of(context).textTheme.bodyMedium),
+        Text('نصٌّ عثماني من Tanzil Uthmani v1.1، اجتاز فحوص البصمة الرقمية وعدد السور والآيات وترتيبها. يعمل دون إنترنت؛ ولا ندّعي أنه صورة مطابقة لطبعة ورقية بعينها.', style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 16),
         _buildSearch(repository),
         if (_searchFuture != null) _searchResults(context),
@@ -186,13 +186,13 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           Row(children: [
             Icon(Icons.verified_user_outlined),
             SizedBox(width: 8),
-            Expanded(child: Text('نسخة المصحف قيد المراجعة التحريرية', style: TextStyle(fontWeight: FontWeight.bold))),
+            Expanded(child: Text('نص القرآن اجتاز التحقق التقني', style: TextStyle(fontWeight: FontWeight.bold))),
           ]),
           SizedBox(height: 8),
           Text(
-            'تم تجهيز نص Tanzil Uthmani v1.1 وملف نص حفص 20 للمراجعة داخل التطبيق. '
-            'تظهر نسخة حفص 20 من زر المراجعة، بينما يظل نشر المصحف متوقفًا حتى مطابقة النص والصفحات والبيانات مع طبعة موثقة واستكمال المراجعة التحريرية. '
-            'لا تُعرض أرقام صفحات تقديرية ولا تُخلط خرائط إصدارات مختلفة.',
+            'النص الكامل 114 سورة و6236 آية، وبصمته الرقمية وبيانات الصفحات والأجزاء اجتازت اختبارات المطابقة الداخلية. '
+            'هذه مطابقة تقنية لملفات Tanzil المحددة وليست شهادة من مجمع المصحف أو مراجعة عالم مختص، كما أن العرض نصّي وليس صور صفحات طبعة المدينة. '
+            'نسخة Hafs 20 متاحة للمعاينة منفصلة، ولا تُخلط بياناتها مع خريطة صفحات Tanzil.',
           ),
         ],
       ),
