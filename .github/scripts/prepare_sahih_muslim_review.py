@@ -81,7 +81,7 @@ output = {
     "records": records
 }
 (ASSETS / "sahih_muslim_review.json").write_text(
-    json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\\n",
+    json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n",
     encoding="utf-8"
 )
 print(f"Verified pinned Sahih Muslim edition: {len(records)} Arabic records; {len(empty)} empty-text records excluded from display; SHA-256={digest}")
