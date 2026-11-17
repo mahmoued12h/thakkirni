@@ -54,7 +54,10 @@ with zipfile.ZipFile(apk) as archive:
     source_assets = []
     missing_assets = []
     if asset_root.exists():
-        for file in sorted(p for p in asset_root.rglob("*") if p.is_file()):
+        for file in sorted(
+            p for p in asset_root.rglob("*")
+            if p.is_file() and p.name != ".gitkeep"
+        ):
             relative = file.relative_to(project).as_posix()
             apk_name = "assets/flutter_assets/" + relative
             row = {
