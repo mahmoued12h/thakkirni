@@ -8,6 +8,7 @@ on:
       - rebuild/v2-clean-mushaf-first
     paths:
       - "project/**"
+      - ".github/scripts/prepare_sahih_muslim_review.py"
       - "Hafs_20.zip"
       - ".github/workflows/android-debug-apk.yml"
   pull_request:
