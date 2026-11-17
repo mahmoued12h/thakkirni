@@ -221,3 +221,7 @@ The repository is not approved for public/store release merely because its asset
 - Run the Flutter dependency resolution, Drift code generation, tests, analyzer, and a signed release build in CI or on a configured Flutter machine; retain the build logs and artifact checksum.
 
 **Do not change Quran or hadith approval flags to make a build pass.** A passing automated or structural check is not a substitute for qualified religious-content review, and a debug APK is not a production release.
+
+## Release acceptance register
+
+The auditable release gates, current evidence snapshot, reviewer sign-off format, and final approval rules are maintained in [`docs/RELEASE_ACCEPTANCE_CHECKLIST.md`](../docs/RELEASE_ACCEPTANCE_CHECKLIST.md). The register is authoritative for release status. Do not mark Quran, hadith, or athkar content approved without a qualified human review of the exact shipped payload and its digest.
