@@ -94,6 +94,15 @@ class QuranRepository {
       metadataXmlText: metadataXmlText,
       publisherManifest: decoded,
     );
+    final existing = await (db.select(db.contentSourceRegistry)
+          ..where((source) => source.sourceId.equals(bundle.manifest.sourceId)))
+        .getSingleOrNull();
+    if (existing != null &&
+        existing.sha256 == bundle.calculatedSha256 &&
+        existing.verificationStatus == 'checksum_verified_pending_review') {
+      // Keep the previously imported, checksum-verified review copy intact.
+      return;
+    }
     await importBundle(bundle);
   }
 
