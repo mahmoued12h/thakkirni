@@ -60,6 +60,7 @@ output = {
     "schema_version": 1,
     "collection": "Sahih Muslim",
     "source": "fawazahmed0/hadith-api",
+    "source_id": "sahih_muslim_fawaz_api_v1",
     "source_ref": edition["ref"],
     "source_path": edition["path"],
     "source_git_blob_sha1": git_blob,
