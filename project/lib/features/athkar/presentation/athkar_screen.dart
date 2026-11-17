@@ -20,6 +20,8 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   bool _seedStarted = false;
+  final TextEditingController _hadithSearchController = TextEditingController();
+  String _hadithSearch = '';
 
   static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'صحيح مسلم', 'أحاديث مختارة', 'سنن وآداب نبوية', 'فضل الذكر'];
 
@@ -51,6 +53,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   @override
   void dispose() {
     _tabs.dispose();
+    _hadithSearchController.dispose();
     super.dispose();
   }
 
@@ -117,6 +120,26 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
       body: Column(
         children: [
           _buildIntegrityNotice(context),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: TextField(
+              controller: _hadithSearchController,
+              textDirection: TextDirection.rtl,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) => setState(() => _hadithSearch = value.trim()),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: 'ابحث في الأحاديث بالنص أو الرقم أو الموضوع',
+                suffixIcon: _hadithSearch.isEmpty ? null : IconButton(
+                  tooltip: 'مسح البحث',
+                  onPressed: () => setState(() { _hadithSearchController.clear(); _hadithSearch = ''; }),
+                  icon: const Icon(Icons.close),
+                ),
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ),
           Expanded(
             child: StreamBuilder<List<AthkarCatalogData>>(
               stream: (db.select(db.athkarCatalog)
@@ -133,7 +156,14 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                       return const Center(child: CircularProgressIndicator());
                     }
                     final items = athkarSnapshot.data!;
-                    final hadiths = hadithSnapshot.data!;
+                    final allHadiths = hadithSnapshot.data!;
+                    final query = _normalizeHadithSearch(_hadithSearch);
+                    final hadiths = query.isEmpty ? allHadiths : allHadiths.where((hadith) {
+                      final searchable = _normalizeHadithSearch(
+                        '${hadith.arabicText} ${hadith.topic} ${hadith.hadithId} ${hadith.collectionReference}',
+                      );
+                      return searchable.contains(query);
+                    }).toList();
                     return TabBarView(
                       controller: _tabs,
                       children: [
@@ -154,6 +184,14 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
         ],
       ),
     );
+  }
+
+  String _normalizeHadithSearch(String value) {
+    return value.toLowerCase()
+        .replaceAll(RegExp(r'[ًٌٍَُِّْـٰٕٓٔۖۗۚۛۜ۞]'), '')
+        .replaceAll('أ', 'ا').replaceAll('إ', 'ا').replaceAll('آ', 'ا')
+        .replaceAll('ى', 'ي').replaceAll('ة', 'ه')
+        .replaceAll(RegExp(r'\\s+'), ' ').trim();
   }
 
   Widget _buildIntegrityNotice(BuildContext context) => Container(
