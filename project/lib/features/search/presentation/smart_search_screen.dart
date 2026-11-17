@@ -42,21 +42,23 @@ class _SmartSearchScreenState extends ConsumerState<SmartSearchScreen> {
     setState(() { _busy = true; _query = raw.trim(); });
     try {
       final db = ref.read(appDatabaseProvider);
-      final pattern = '%$query%';
       final results = await Future.wait([
         (db.select(db.athkarCatalog)
-          ..where((t) => t.verificationStatus.equals('approved') &
-            (t.arabicText.like(pattern) | t.title.like(pattern) | t.virtue.like(pattern)))
-          ..limit(40)).get(),
+          ..where((t) => t.verificationStatus.equals('approved'))
+          ..limit(500)).get(),
         (db.select(db.hadithCatalog)
-          ..where((t) => t.verificationStatus.equals('approved') & t.arabicText.like(pattern))
-          ..limit(40)).get(),
+          ..where((t) => t.verificationStatus.equals('approved'))
+          ..limit(500)).get(),
         ref.read(quranRepositoryProvider).search(raw, limit: 60),
       ]);
       if (!mounted) return;
+      final athkar = results[0] as List<AthkarCatalogData>;
+      final hadith = results[1] as List<HadithCatalogData>;
       setState(() {
-        _athkar = results[0] as List<AthkarCatalogData>;
-        _hadith = results[1] as List<HadithCatalogData>;
+        _athkar = athkar.where((item) =>
+          _normalize('${item.arabicText} ${item.title} ${item.virtue ?? ''}').contains(query)).take(40).toList();
+        _hadith = hadith.where((item) =>
+          _normalize(item.arabicText).contains(query)).take(40).toList();
         _ayahs = results[2] as List<QuranAyah>;
       });
     } catch (_) {
