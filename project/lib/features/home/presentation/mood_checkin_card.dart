@@ -87,11 +87,6 @@ class _MoodCheckinCardState extends State<MoodCheckinCard> {
   @override
   Widget build(BuildContext context) {
     final ar = AppStrings.of(context).isArabic;
-    final selectedOption = _options.where((option) => option.$2 == _selected);
-    final selectedLabel = selectedOption.isEmpty
-        ? null
-        : '${selectedOption.first.$3} ${ar ? selectedOption.first.$1 : selectedOption.first.$2}';
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -165,7 +160,6 @@ class _MoodCheckinCardState extends State<MoodCheckinCard> {
                   : 'This companion offers general spiritual support only; it does not assess mental health or replace professional care. If you feel severely distressed or unsafe, contact someone you trust or local emergency support.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (selectedLabel != null) const SizedBox.shrink(),
           ],
         ),
       ),
