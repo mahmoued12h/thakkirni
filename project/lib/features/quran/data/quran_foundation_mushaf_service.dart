@@ -110,11 +110,6 @@ class QuranFoundationMushafService {
   String _recordKey(Map<String, dynamic> row) =>
       (row['record_key'] ?? row['id'] ?? '').toString();
 
-  Map<String, dynamic> _recordData(Map<String, dynamic> row) {
-    final data = row['data'];
-    return data is Map ? Map<String, dynamic>.from(data) : row;
-  }
-
   Future<void> _applyMutation(
     String fileName,
     Map<String, dynamic> mutation,
