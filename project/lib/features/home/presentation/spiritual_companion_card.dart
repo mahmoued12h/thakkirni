@@ -57,7 +57,7 @@ class _SpiritualCompanionCardState extends State<SpiritualCompanionCard> {
           final selected = _mood == mood.$1;
           return ChoiceChip(
             selected: selected,
-            label: Text('\${mood.$3} \${ar ? mood.$1 : mood.$2}'),
+            label: Text('${mood.$3} ${ar ? mood.$1 : mood.$2}'),
             onSelected: (_) => setState(() => _mood = selected ? null : mood.$1),
             selectedColor: AppColors.gold.withValues(alpha: .24),
             side: BorderSide(color: selected ? AppColors.gold : colors.outlineVariant),
