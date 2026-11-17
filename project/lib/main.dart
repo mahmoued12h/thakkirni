@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/localization/app_locale_controller.dart';
 import 'core/theme/thakkirni_theme.dart';
-import 'features/home/presentation/home_shell.dart';
+import 'app_bootstrapper.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +33,7 @@ class ThakkirniApp extends ConsumerWidget {
         textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const HomeShell(),
+      home: const AppBootstrapper(),
     );
   }
 }
