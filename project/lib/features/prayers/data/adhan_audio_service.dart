@@ -33,6 +33,7 @@ class AdhanAudioService {
   static const int _daysToSchedule = 3; // 30 notifications, below iOS's 64 cap.
   static const int _prayerCount = 5;
   static const String _adhanPathKey = 'adhan_audio_path';
+  String _prayerAudioPathKey(PrayerName prayer) => 'adhan_audio_path_${prayer.name}';
   static const String _reminderEnabledKey = 'prayer_reminder_enabled';
 
   final FlutterLocalNotificationsPlugin _notifications;
@@ -94,15 +95,17 @@ class AdhanAudioService {
     await prefs.setBool(_reminderEnabledKey, enabled);
   }
 
-  Future<String?> getAdhanFilePath() async {
+  Future<String?> getAdhanFilePath({PrayerName? prayer}) async {
     final prefs = await SharedPreferences.getInstance();
-    final path = prefs.getString(_adhanPathKey);
+    final path = prayer == null
+        ? prefs.getString(_adhanPathKey)
+        : (prefs.getString(_prayerAudioPathKey(prayer)) ?? prefs.getString(_adhanPathKey));
     if (path == null || !await File(path).exists()) return null;
     return path;
   }
 
   /// Imports one recording to app-private storage; it is shared by all prayers.
-  Future<String?> importAdhanRecording() async {
+  Future<String?> importAdhanRecording({PrayerName? prayer}) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['mp3', 'wav', 'm4a'],
@@ -116,16 +119,16 @@ class AdhanAudioService {
     final adhanDirectory = Directory(p.join(directory.path, 'adhan_audio'));
     await adhanDirectory.create(recursive: true);
     final extension = p.extension(sourcePath).toLowerCase();
-    final destination = p.join(adhanDirectory.path, 'adhan$extension');
+    final destination = p.join(adhanDirectory.path, 'adhan_${prayer?.name ?? 'shared'}$extension');
     final copied = await File(sourcePath).copy(destination);
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_adhanPathKey, copied.path);
+    await prefs.setString(prayer == null ? _adhanPathKey : _prayerAudioPathKey(prayer), copied.path);
     return copied.path;
   }
 
-  Future<void> previewAdhan() async {
-    final path = await getAdhanFilePath();
+  Future<void> previewAdhan({PrayerName? prayer}) async {
+    final path = await getAdhanFilePath(prayer: prayer);
     if (path == null) {
       throw StateError('لم يتم استيراد ملف الأذان بعد.');
     }
