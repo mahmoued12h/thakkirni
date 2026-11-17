@@ -47,7 +47,7 @@ replace("lib/features/home/presentation/home_shell.dart", "import '../../../core
 replace("lib/features/prayers/presentation/adhan_settings_card.dart", "import '../data/prayer_calculation_service.dart';\n", "")
 replace("lib/features/quran/data/quran_content_sync_service.dart", "import 'package:drift/drift.dart';\n", "")
 replace("lib/features/quran/data/quran_tafsir_service.dart", "import 'package:drift/drift.dart';\n", "")
-replace("lib/main.dart", "import 'core/database/database_provider.dart';\n", "")
+# Keep database_provider.dart imported: main.dart uses appContentBootstrapProvider.
 replace("lib/features/prayers/data/adhan_audio_service.dart",
         "      for (var prayerIndex = 0; prayerIndex < _prayerCount; prayerIndex++) {\n"
         "        final prayer = _prayers[prayerIndex];\n"

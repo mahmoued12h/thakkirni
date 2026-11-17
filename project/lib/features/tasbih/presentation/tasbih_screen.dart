@@ -197,7 +197,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
         Text(appText(context, 'كل تسبيحة تُحفظ في سجلّك اليومي على جهازك. يمكنك العد باللمس أو هز الهاتف.', 'Every remembrance is saved to your daily log. Tap or shake your phone to count.'), style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 16),
         Card(
-          color: AppColors.emerald,
+          color: AppColors.navy,
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -343,7 +343,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                     Row(
                       children: [
                         Expanded(child: Text(appText(context, 'إجمالي تسبيحات اليوم', 'Total remembrances today'), style: Theme.of(context).textTheme.titleMedium)),
-                        Text(_localizedNumber(context, total), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: AppColors.emerald)),
+                        Text(_localizedNumber(context, total), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: AppColors.navy)),
                       ],
                     ),
                     const Divider(height: 20),

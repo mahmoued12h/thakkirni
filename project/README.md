@@ -11,7 +11,7 @@ An Arabic RTL, offline-first Flutter foundation for an Islamic daily companion.
 
 ## Included in this starter
 
-- Light/dark emerald + gold theme and custom SVG brand mark.
+- Light/dark navy + petrol + turquoise + gold + ivory theme and approved SVG brand mark.
 - Seven navigable feature screens (home, tasbih, Quran, athkar, prayers, Qibla, and an explicitly approximate Hijri date view).
 - Tasbih counting by touch and accelerometer shake, enabled only while the Tasbih tab is active and the app is resumed.
 - Drift schema for tasbih logs, athkar progress, bookmarks and settings.

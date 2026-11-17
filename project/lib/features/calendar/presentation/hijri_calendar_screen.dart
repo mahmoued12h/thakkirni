@@ -12,22 +12,36 @@ class HijriCalendarScreen extends StatefulWidget {
 
 class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   late DateTime _selectedDate;
+  late DateTime _visibleMonth;
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
     _selectedDate = DateTime(now.year, now.month, now.day);
+    _visibleMonth = DateTime(now.year, now.month);
   }
 
-  void _changeDay(int amount) {
-    setState(() => _selectedDate = _selectedDate.add(Duration(days: amount)));
+  void _changeMonth(int amount) {
+    setState(() {
+      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + amount);
+      final lastDay = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
+      _selectedDate = DateTime(_visibleMonth.year, _visibleMonth.month,
+          _selectedDate.day.clamp(1, lastDay));
+    });
   }
 
   String _digits(String value, bool arabic) {
     if (!arabic) return value;
     const digits = '٠١٢٣٤٥٦٧٨٩';
-    return value.replaceAllMapped(RegExp(r'\d'), (m) => digits[int.parse(m[0]!)]);
+    return value.replaceAllMapped(RegExp(r'\\d'), (m) => digits[int.parse(m[0]!)]);
+  }
+
+  String _monthLabel(DateTime date, bool arabic) {
+    final names = arabic
+        ? const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+        : const ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return '${names[date.month - 1]} ${_digits(date.year.toString(), arabic)}';
   }
 
   @override
@@ -37,6 +51,10 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
     final hijri = HijriDate.fromGregorian(_selectedDate);
     final gregorian = MaterialLocalizations.of(context).formatFullDate(_selectedDate);
     final hijriLabel = '${_digits(hijri.day.toString(), arabic)} ${hijri.monthName(arabic: arabic)} ${_digits(hijri.year.toString(), arabic)} ${arabic ? 'هـ تقريبًا' : 'AH (approx.)'}';
+    final firstWeekday = DateTime(_visibleMonth.year, _visibleMonth.month, 1).weekday % 7;
+    final daysInMonth = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
+    final today = DateTime.now();
+    final todayKey = DateTime(today.year, today.month, today.day);
 
     return ListView(
       padding: const EdgeInsets.all(18),
@@ -45,45 +63,78 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
         const SizedBox(height: 8),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              children: [
-                Text(hijriLabel, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Text(gregorian, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(tooltip: arabic ? 'اليوم السابق' : 'Previous day', onPressed: () => _changeDay(-1), icon: const Icon(Icons.chevron_left)),
-                    Text(arabic ? 'التاريخ المحدد' : 'Selected date', style: Theme.of(context).textTheme.titleMedium),
-                    IconButton(tooltip: arabic ? 'اليوم التالي' : 'Next day', onPressed: () => _changeDay(1), icon: const Icon(Icons.chevron_right)),
-                  ],
+            padding: const EdgeInsets.all(14),
+            child: Column(children: [
+              Row(children: [
+                IconButton(tooltip: arabic ? 'الشهر السابق' : 'Previous month', onPressed: () => _changeMonth(-1), icon: const Icon(Icons.chevron_left)),
+                Expanded(child: Text(_monthLabel(_visibleMonth, arabic), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
+                IconButton(tooltip: arabic ? 'الشهر التالي' : 'Next month', onPressed: () => _changeMonth(1), icon: const Icon(Icons.chevron_right)),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: (arabic ? const ['ح','ن','ث','ر','خ','ج','س'] : const ['S','M','T','W','T','F','S']).map((day) => Expanded(child: Center(child: Text(day, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.secondary))))).toList()),
+              const SizedBox(height: 8),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: firstWeekday + daysInMonth,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 5, crossAxisSpacing: 5),
+                itemBuilder: (context, index) {
+                  if (index < firstWeekday) return const SizedBox.shrink();
+                  final day = index - firstWeekday + 1;
+                  final date = DateTime(_visibleMonth.year, _visibleMonth.month, day);
+                  final dateHijri = HijriDate.fromGregorian(date);
+                  final selected = date == _selectedDate;
+                  final isToday = date == todayKey;
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() => _selectedDate = date),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: selected ? Theme.of(context).colorScheme.primary : null,
+                        borderRadius: BorderRadius.circular(12),
+                        border: isToday && !selected ? Border.all(color: Theme.of(context).colorScheme.secondary, width: 1.5) : null,
+                      ),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(_digits(day.toString(), arabic), style: TextStyle(fontWeight: selected || isToday ? FontWeight.bold : FontWeight.normal, color: selected ? Theme.of(context).colorScheme.onPrimary : null)),
+                        const SizedBox(height: 2),
+                        Text(_digits(dateHijri.day.toString(), arabic), style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9, color: selected ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .8) : Theme.of(context).colorScheme.secondary)),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              Card(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: ListTile(
+                  leading: const Icon(Icons.calendar_month_rounded),
+                  title: Text(hijriLabel, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(gregorian, textAlign: TextAlign.end),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => setState(() { final now = DateTime.now(); _selectedDate = DateTime(now.year, now.month, now.day); }),
-                  icon: const Icon(Icons.today),
-                  label: Text(arabic ? 'العودة إلى اليوم' : 'Back to today'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline),
-              const SizedBox(width: 10),
-              Expanded(child: Text(
-                arabic
-                    ? 'التاريخ الهجري هنا حسابي وتقريبي، وقد يختلف عن التقويم المعتمد في بلدك بيوم أو أكثر. يُرجى الرجوع إلى الجهة الرسمية لتحديد بدايات الشهور والمناسبات الشرعية.'
-                    : 'This is an arithmetic estimate and may differ from your country’s official calendar by a day or more. Use your local authority for month beginnings and religious observances.',
-              )),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => setState(() {
+                  final now = DateTime.now();
+                  _selectedDate = DateTime(now.year, now.month, now.day);
+                  _visibleMonth = DateTime(now.year, now.month);
+                }),
+                icon: const Icon(Icons.today),
+                label: Text(arabic ? 'العودة إلى اليوم' : 'Back to today'),
+              ),
             ]),
           ),
         ),
+        const SizedBox(height: 12),
+        Card(child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.info_outline),
+            const SizedBox(width: 10),
+            Expanded(child: Text(arabic
+                ? 'التقويم يعرض التاريخين الميلادي والهجري الحسابي بصورة تفاعلية. قد يختلف التاريخ الهجري عن التقويم الرسمي في بلدك بيوم أو أكثر؛ لا تعتمد عليه وحده لتحديد بدايات الشهور أو المناسبات الشرعية.'
+                : 'Browse Gregorian and calculated Hijri dates interactively. The calculated date may differ from your local official calendar by a day or more; do not use it alone to determine religious observances.')),
+          ]),
+        )),
       ],
     );
   }

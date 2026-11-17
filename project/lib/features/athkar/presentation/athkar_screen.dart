@@ -10,7 +10,9 @@ import '../../../core/database/database_provider.dart';
 import '../data/athkar_content_seed.dart';
 
 class AthkarScreen extends ConsumerStatefulWidget {
-  const AthkarScreen({super.key});
+  const AthkarScreen({super.key, this.initialQuery = '', this.initialTabIndex = 0});
+  final String initialQuery;
+  final int initialTabIndex;
 
   @override
   ConsumerState<AthkarScreen> createState() => _AthkarScreenState();
@@ -20,13 +22,17 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   bool _seedStarted = false;
+  final TextEditingController _hadithSearchController = TextEditingController();
+  String _hadithSearch = '';
 
-  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'الأحاديث', 'سنن وآداب نبوية', 'فضل الذكر'];
+  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'صحيح مسلم', 'أحاديث مختارة', 'سنن وآداب نبوية', 'فضل الذكر'];
 
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: _tabLabels.length, vsync: this);
+    _tabs = TabController(length: _tabLabels.length, vsync: this, initialIndex: widget.initialTabIndex.clamp(0, _tabLabels.length - 1).toInt());
+    _hadithSearch = widget.initialQuery;
+    _hadithSearchController.text = widget.initialQuery;
   }
 
   @override
@@ -51,6 +57,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   @override
   void dispose() {
     _tabs.dispose();
+    _hadithSearchController.dispose();
     super.dispose();
   }
 
@@ -117,6 +124,26 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
       body: Column(
         children: [
           _buildIntegrityNotice(context),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: TextField(
+              controller: _hadithSearchController,
+              textDirection: TextDirection.rtl,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) => setState(() => _hadithSearch = value.trim()),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: 'ابحث في الأحاديث بالنص أو الرقم أو الموضوع',
+                suffixIcon: _hadithSearch.isEmpty ? null : IconButton(
+                  tooltip: 'مسح البحث',
+                  onPressed: () => setState(() { _hadithSearchController.clear(); _hadithSearch = ''; }),
+                  icon: const Icon(Icons.close),
+                ),
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ),
           Expanded(
             child: StreamBuilder<List<AthkarCatalogData>>(
               stream: (db.select(db.athkarCatalog)
@@ -132,15 +159,24 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     if (!athkarSnapshot.hasData || !hadithSnapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final items = athkarSnapshot.data!;
-                    final hadiths = hadithSnapshot.data!;
+                    final query = _normalizeHadithSearch(_hadithSearch);
+                    final rawItems = athkarSnapshot.data!;
+                    final items = query.isEmpty ? rawItems : rawItems.where((item) => _normalizeHadithSearch('${item.title} ${item.arabicText} ${item.sourceReference} ${item.virtue ?? ''}').contains(query)).toList();
+                    final allHadiths = hadithSnapshot.data!;
+                    final hadiths = query.isEmpty ? allHadiths : allHadiths.where((hadith) {
+                      final searchable = _normalizeHadithSearch(
+                        '${hadith.arabicText} ${hadith.topic} ${hadith.hadithId} ${hadith.collectionReference}',
+                      );
+                      return searchable.contains(query);
+                    }).toList();
                     return TabBarView(
                       controller: _tabs,
                       children: [
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'dua').toList()),
-                        _buildHadithList(hadiths.where((e) => !e.topic.startsWith('فضل الذكر')).toList()),
+                        _buildHadithList(hadiths.where((e) => e.sourceId == 'sahih_muslim_fawaz_api_v1').toList()),
+                        _buildHadithList(hadiths.where((e) => e.sourceId != 'sahih_muslim_fawaz_api_v1' && !e.topic.startsWith('فضل الذكر') && !e.topic.startsWith('سنة نبوية:') && !e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('سنة نبوية:') || e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('فضل الذكر')).toList()),
                       ],
@@ -153,6 +189,14 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
         ],
       ),
     );
+  }
+
+  String _normalizeHadithSearch(String value) {
+    return value.toLowerCase()
+        .replaceAll(RegExp(r'[ًٌٍَُِّْـٰٕٓٔۖۗۚۛۜ۞]'), '')
+        .replaceAll('أ', 'ا').replaceAll('إ', 'ا').replaceAll('آ', 'ا')
+        .replaceAll('ى', 'ي').replaceAll('ة', 'ه')
+        .replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   Widget _buildIntegrityNotice(BuildContext context) => Container(
@@ -171,7 +215,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'لا يُعرض أي نص ديني قبل التحقق من لفظه ومصدره ومراجعته واعتماده. المحتوى غير المعتمد غير متاح داخل التطبيق.',
+                'المعروض حاليًا مختارات محدودة: 6 أحاديث و13 ذكرًا ودعاءً من دفعات تمت مطابقة نصوصها ومراجعها. بقية ملف صحيح مسلم الكامل قيد الفحص ولا يظهر للمستخدم حتى اجتياز التحقق.',
                 style: TextStyle(fontSize: 12, height: 1.5),
               ),
             ),
@@ -203,7 +247,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                     Row(
                       children: [
                         Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-                        _approvedBadge(),
+                        _reviewBadge(item.verificationStatus),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -252,7 +296,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   }
 
   Widget _buildHadithList(List<HadithCatalogData> hadiths) {
-    if (hadiths.isEmpty) return _buildEmptyCategory('ستظهر الأحاديث بعد إدخال النصوص ومراجعة تخريجها.');
+    if (hadiths.isEmpty) return _buildEmptyCategory('لا توجد سجلات في هذا القسم.');
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: hadiths.length,
@@ -265,7 +309,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _approvedBadge()]),
+                Row(children: [Expanded(child: Text(hadith.topic, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))), _reviewBadge(hadith.verificationStatus)]),
                 const SizedBox(height: 12),
                 SelectableText(hadith.arabicText, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.9)),
                 const SizedBox(height: 12),
@@ -274,6 +318,9 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                 Text('التخريج: ${hadith.collectionReference}'),
                 const SizedBox(height: 4),
                 Text('الدرجة المنقولة: ${hadith.grade}'),
+                if (hadith.sourceId == 'sahih_muslim_fawaz_api_v1')
+                  const Text('تنبيه مراجعة: الراوي والدرجة لم يُفصلا في ملف المصدر؛ لا تُنسب درجة مستقلة لهذا السجل.'),
+
                 const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -291,9 +338,15 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
     );
   }
 
-  Widget _approvedBadge() => const Chip(
-        avatar: Icon(Icons.verified_outlined, size: 15),
-        label: Text('معتمد للنشر', style: TextStyle(fontSize: 10)),
+  Widget _reviewBadge(String status) => Chip(
+        avatar: Icon(
+          status == 'approved' ? Icons.verified_outlined : Icons.rate_review_outlined,
+          size: 15,
+        ),
+        label: Text(
+          status == 'approved' ? 'معتمد للنشر' : 'بانتظار مراجعتك',
+          style: const TextStyle(fontSize: 10),
+        ),
         visualDensity: VisualDensity.compact,
       );
 

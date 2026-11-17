@@ -4,8 +4,10 @@ on:
   push:
     branches:
       - "feat/hadith-database-ingestion"
+      - "rebuild/v2-clean-mushaf-first"
     paths:
       - "project/**"
+      - ".github/scripts/prepare_sahih_muslim_review.py"
       - ".github/workflows/flutter-content-validation.yml"
   pull_request:
     paths:
@@ -21,6 +23,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare and verify pinned Sahih Muslim offline review data
+        run: python3 .github/scripts/prepare_sahih_muslim_review.py
       - name: Restore required Hafs font asset
         run: |
           set -euo pipefail

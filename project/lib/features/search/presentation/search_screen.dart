@@ -1,0 +1,206 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/database/database_provider.dart';
+import '../../../core/localization/app_strings.dart';
+import '../../quran/presentation/quran_screen.dart';
+import '../../athkar/presentation/athkar_screen.dart';
+import '../domain/arabic_search_normalizer.dart';
+
+class SearchScreen extends ConsumerStatefulWidget {
+  const SearchScreen({super.key});
+  @override
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchEntry {
+  const _SearchEntry(this.normalized, this.display, {this.verseKey, this.initialTabIndex = 0});
+  final String normalized;
+  final String display;
+  final String? verseKey;
+  final int initialTabIndex;
+}
+
+class _SearchScreenState extends ConsumerState<SearchScreen> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+  Future<void>? _catalogLoad;
+  List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [], _tafsirCatalog = const [];
+  List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [], _tafsir = const [];
+  int _requestId = 0;
+  bool _loading = false, _hasSearched = false;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadCatalogs() {
+    return _catalogLoad ??= _readCatalogs();
+  }
+
+  Future<void> _readCatalogs() async {
+    final db = ref.read(appDatabaseProvider);
+    final quran = await db.select(db.quranAyahs).get();
+    final hadith = await (db.select(db.hadithCatalog)
+          ..where((r) => r.verificationStatus.isIn(['approved', 'review_pending']))).get();
+    final athkar = await (db.select(db.athkarCatalog)
+          ..where((r) => r.verificationStatus.equals('approved'))).get();
+    final tafsir = await db.select(db.quranTafsirEntries).get();
+    _quranCatalog = quran.map((r) => _SearchEntry(
+      normalizeSearchText(r.searchText),
+      '${r.verseKey} · ${r.textUthmani}',
+      verseKey: r.verseKey,
+    )).toList(growable: false);
+    _hadithCatalog = hadith.map((r) => _SearchEntry(
+      normalizeSearchText('${r.arabicText} ${r.topic} ${r.hadithId} ${r.narrator} ${r.collectionReference} ${r.grade}'),
+      '${r.arabicText}\n${r.topic}\n${r.narrator} · ${r.collectionReference} · ${r.grade}',
+      initialTabIndex: r.sourceId == 'sahih_muslim_fawaz_api_v1' ? 3 : (r.topic.startsWith('سنة نبوية:') || r.topic.startsWith('أدب نبوي:') ? 5 : (r.topic.startsWith('فضل الذكر') ? 6 : 4)),
+    )).toList(growable: false);
+    _athkarCatalog = athkar.map((r) => _SearchEntry(
+      normalizeSearchText('${r.title} ${r.arabicText} ${r.sourceReference} ${r.virtue ?? ''}'),
+      '${r.title}\n${r.arabicText}\n${r.sourceReference}',
+      initialTabIndex: r.category == 'morning' ? 0 : (r.category == 'evening' ? 1 : 2),
+    )).toList(growable: false);
+    _tafsirCatalog = tafsir.map((r) => _SearchEntry(
+      normalizeSearchText('${r.tafsirName} ${r.tafsirContent}'),
+      '${r.tafsirName} · ${r.verseKey}\n${_snippet(r.tafsirContent)}',
+      verseKey: r.verseKey,
+    )).toList(growable: false);
+  }
+
+  String _snippet(String value) {
+    final normalized = value.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    return normalized.length <= 280 ? normalized : '${normalized.substring(0, 280)}…';
+  }
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () => _search(value));
+  }
+
+  Future<void> _search(String value) async {
+    final query = normalizeSearchText(value);
+    final requestId = ++_requestId;
+    if (query.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _quran = []; _hadith = []; _athkar = []; _tafsir = [];
+        _loading = false; _hasSearched = false;
+      });
+      return;
+    }
+
+    setState(() => _loading = true);
+    try {
+      // Load approved and review-pending offline catalogs once; subsequent keystrokes
+      // filter the in-memory index instead of repeatedly reading SQLite.
+      await _loadCatalogs();
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _quran = _matches(_quranCatalog, query);
+        _hadith = _matches(_hadithCatalog, query);
+        _athkar = _matches(_athkarCatalog, query);
+        _tafsir = _matches(_tafsirCatalog, query);
+        _hasSearched = true;
+      });
+    } catch (_) {
+      if (mounted && requestId == _requestId) {
+        // Permit retry after a transient database/read failure.
+        _catalogLoad = null;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(appText(context, 'تعذر البحث في المحتوى المحلي.', 'Could not search local content.')),
+        ));
+      }
+    } finally {
+      if (mounted && requestId == _requestId) setState(() => _loading = false);
+    }
+  }
+
+  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query) => catalog
+      .where((entry) => entry.normalized.contains(query))
+      .take(30)
+      .toList(growable: false);
+
+  Future<void> _openEntry(_SearchEntry entry) async {
+    if (entry.verseKey != null) {
+      final parts = entry.verseKey!.split(':');
+      if (parts.length == 2) {
+        final chapter = int.tryParse(parts.first);
+        if (chapter != null && mounted) {
+          await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => QuranReaderScreen(chapterNumber: chapter, initialVerseKey: entry.verseKey!),
+          ));
+        }
+      }
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AthkarScreen(initialQuery: _controller.text, initialTabIndex: entry.initialTabIndex),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = AppStrings.of(context).isArabic;
+    return Scaffold(
+      appBar: AppBar(title: Text(ar ? 'البحث الذكي' : 'Smart search')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        TextField(
+          controller: _controller,
+          textInputAction: TextInputAction.search,
+          onChanged: _onChanged,
+          onSubmitted: (value) { _debounce?.cancel(); _search(value); },
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: ar ? 'ابحث في القرآن والتفسير والأحاديث والأذكار' : 'Search Quran, tafsir, hadith and athkar',
+            border: const OutlineInputBorder(),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.clear),
+              onPressed: () {
+                _debounce?.cancel();
+                _controller.clear();
+                _search('');
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_loading) const LinearProgressIndicator(),
+        if (_hasSearched) ...[
+          _section(ar ? 'القرآن الكريم' : 'Quran', _quran),
+          _section(ar ? 'الأحاديث' : 'Hadith', _hadith),
+          _section(ar ? 'الأذكار والأدعية' : 'Athkar & duas', _athkar),
+          _section(ar ? 'التفسير المحفوظ' : 'Saved tafsir', _tafsir),
+        ],
+      ]),
+    );
+  }
+
+  Widget _section(String title, List<_SearchEntry> rows) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: 16),
+      Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+      if (rows.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            AppStrings.of(context).isArabic ? 'لا توجد نتائج في هذا القسم.' : 'No results in this section.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        )
+      else
+        ...rows.map((entry) => Card(
+          child: ListTile(
+            title: Text(entry.display, textDirection: TextDirection.rtl, maxLines: 4, overflow: TextOverflow.ellipsis),
+            trailing: const Icon(Icons.open_in_new_rounded),
+            onTap: () => _openEntry(entry),
+          ),
+        )),
+    ],
+  );
+}
