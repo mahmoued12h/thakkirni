@@ -72,7 +72,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   String _snippet(String value) {
-    final normalized = value.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\\s+'), ' ').trim();
+    final normalized = value.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
     return normalized.length <= 280 ? normalized : '${normalized.substring(0, 280)}…';
   }
 
