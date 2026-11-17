@@ -126,4 +126,69 @@ class AthkarContentSeed {
       });
     }
   }
+ 
+  /// Installs the complete pinned Arabic Sahih Muslim edition as review-pending records.
+  /// Existing records are preserved so editorial decisions are never overwritten.
+  static Future<void> installSahihMuslimReviewData(AppDatabase db) async {
+    final raw = await rootBundle.loadString('assets/data/sahih_muslim_review.json');
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final records = decoded['records'] as List<dynamic>;
+    final sourceId = decoded['source_id'] as String;
+    final now = DateTime.now();
+
+    await db.transaction(() async {
+      final source = await (db.select(db.contentSourceRegistry)
+            ..where((row) => row.sourceId.equals(sourceId)))
+          .getSingleOrNull();
+      if (source == null) {
+        await db.into(db.contentSourceRegistry).insert(
+          ContentSourceRegistryCompanion.insert(
+            sourceId: sourceId,
+            contentType: 'hadith_collection',
+            publisher: 'fawazahmed0/hadith-api',
+            edition: 'Arabic Sahih Muslim, immutable ref 1',
+            license: 'Unlicense; provenance and attribution retained; editorial review pending',
+            sourceUrl: 'https://github.com/fawazahmed0/hadith-api/tree/1/editions/ara-muslim.min.json',
+            sha256: decoded['source_sha256'] as String,
+            verificationStatus: 'source_checksum_verified_pending_editorial_review',
+            retrievedAt: now,
+            verifiedAt: Value(now),
+            reviewer: const Value(null),
+            notes: Value('Pinned upstream Git blob SHA-1: ${decoded['source_git_blob_sha1']}; ${records.length} non-empty Arabic records.'),
+          ),
+        );
+      }
+
+      final existing = await (db.select(db.hadithCatalog)
+            ..where((row) => row.sourceId.equals(sourceId)))
+          .get();
+      final existingIds = existing.map((row) => row.hadithId).toSet();
+      final pending = <HadithCatalogCompanion>[];
+      for (final rawRecord in records) {
+        final item = rawRecord as Map<String, dynamic>;
+        final id = item['hadith_id'] as String;
+        if (existingIds.contains(id)) continue;
+        pending.add(HadithCatalogCompanion.insert(
+          hadithId: id,
+          arabicText: item['arabic_text'] as String,
+          narrator: item['narrator'] as String,
+          collectionReference: item['collection_reference'] as String,
+          grade: item['grade'] as String,
+          topic: item['topic'] as String,
+          sourceId: sourceId,
+          verificationStatus: 'review_pending',
+        ));
+      }
+      for (var start = 0; start < pending.length; start += 300) {
+        final end = (start + 300 < pending.length) ? start + 300 : pending.length;
+        await db.batch((batch) {
+          batch.insertAll(
+            db.hadithCatalog,
+            pending.sublist(start, end),
+            mode: InsertMode.insertOrIgnore,
+          );
+        });
+      }
+    });
+  }
 }
