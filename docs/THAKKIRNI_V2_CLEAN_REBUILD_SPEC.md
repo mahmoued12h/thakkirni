@@ -1,0 +1,84 @@
+# Thakkirni V2 — Clean Rebuild Specification
+
+Status: clean rebuild baseline created from main; no production changes merged.
+Branch: rebuild/v2-clean-mushaf-first
+
+## Non-negotiable project rules
+1. Rebuild the app as one coherent release, not a chain of visual or data patches.
+2. Keep Flutter/Dart 3+, Clean Architecture, Riverpod, Drift/SQLite, offline-first; Arabic RTL is primary and English remains supported.
+3. Separate acceptance into build/install, feature behavior, religious-text provenance/editorial approval, and real-device visual/audio acceptance. A successful APK build is not product acceptance.
+4. Never invent, paraphrase, auto-correct, silently normalize, or publish Quran/hadith/adhkar text. Search normalization must never modify displayed canonical text.
+5. No release APK until the complete Mushaf, source-linked religious library, real adhan playback, visual identity, and tests all pass.
+
+## Approved visual identity recovered from explicit approval
+- Emerald/gold/cream: emerald #0D4A3E, mid emerald #146354, turquoise #1B7A68, gold #D4AF37, cream #FAF7F0, white surfaces.
+- Existing approved brand artwork: project/assets/svg/thakkirni_logo.svg — rounded eight-point Islamic star, illuminated mihrab, crescent, tasbih, and Arabic wordmark ذَكِّرْنِي.
+- Android launcher must be generated from that exact approved artwork, not redrawn as a simplified unrelated vector. Verify adaptive and round icons on actual Android launchers.
+- Arabic RTL, readable Arabic UI type (Cairo/Noto Naskh); Quran glyphs must use the chosen verified Hafs/Madinah Quran assets, never the UI font as a substitute.
+- Home: next-prayer countdown, animated golden bead strand with tappable pulsing Arabic counter and daily breakdown, 2x2 quick actions, mood companion, rotating source-attributed hadith.
+- Bottom navigation must expose Home, Tasbih, Quran, Athkar, Prayers, Qibla. Calendar/settings/search remain reachable without displacing core destinations.
+- Tasbih: tactile/animated beads, persistent count and goals, haptics, optional shake counting, daily progress.
+- Apply the same visual language to splash, launcher, home, Quran, Athkar/Hadith, prayer/adhan, Qibla, calendar, and settings. No default Material placeholder screens.
+
+## Quran / actual Mushaf acceptance contract
+The user requires an actual Mushaf experience with real pages and Uthmani calligraphy, not a short sample, seven-ayah demo, or a flowing paragraph pretending to be page layout.
+- All 114 surahs and 6,236 ayahs, with source-consistent 604-page mapping and 30 juz.
+- Reader displays actual 604 Madinah Mushaf page layouts (page artwork or official page-specific KFGQPC rendering assets), with page navigation, zoom, surah/juz/page index, bookmarks, last position, and offline availability.
+- A generic Uthmani Unicode font is not equivalent to the original Madinah page layout.
+- Pick one exact target edition and preserve its page-to-verse map, text, font/rendering assets, metadata, and attribution as a single matched release. Never combine Tanzil v1.1 page boundaries with an unrelated KFGQPC font/layout.
+- Preserve original files byte-for-byte; validate checksums, all 604 page assets, page sequence, page-to-ayah coverage, surah boundaries, and comparison against the selected publisher edition.
+- Include a Mushaf source/about screen and reproducible source manifest. Do not mark scholar/editor review complete unless a real named reviewer has performed it.
+
+Current source facts:
+- Main has complete Tanzil Uthmani v1.1 XML and metadata bundle; sidecar declares 114 surahs, 6,236 ayahs, 604 pages, 30 juz. Manifest explicitly says review required, editor_reviewed=false, reviewer null.
+- Main launches HomeShell directly; it does not invoke bundled Quran import at startup. QuranRepository.watchChapters() only exposes chapters when a source registry row is verified. Thus the XML being in assets does not mean the reader is installed or usable.
+- Main has a Hafs20 CSV/font review candidate, but not 604 official page-specific Madinah Mushaf page assets.
+- Tanzil terms permit verbatim use with attribution/link and prohibit changing the text. Its Uthmani text is distinct from original page artwork/layout.
+- KFGQPC/Quran Foundation resources identify multiple Mushaf IDs; page maps must match the selected edition exactly.
+
+## Hadith, Sunnah, and adhkar library
+- Target is a substantial library (user previously requested around 200 hadith), but quality and traceability override hitting a number.
+- Every record must include complete verified Arabic matn, narrator, original collection, exact book/hadith number or stable primary-source URL, grade and grading authority where relevant, topic, source edition, reuse terms, source checksum/version, and editorial review status.
+- Keep distinct wordings as separate narrations; do not merge, paraphrase, fabricate references, or duplicate entries to inflate totals.
+- Build content by source-specific audited batches. Include sources/maraji' in the UI and allow opening the exact source reference.
+- Adhkar/duas need source, chapter/book reference, repetition only where evidenced, and virtue text only when sourced.
+- Current main has only 6 hadith and 13 athkar across three approved JSON batches. This is far below target; UI must show actual library size, not claim completeness.
+- Seed deterministically and idempotently at first launch; show visible loading/error/retry. Screen-local seeding only after opening a tab is insufficient.
+
+## Adhan and prayer
+- Main has no bundled audio in assets/audio (only .gitkeep).
+- Current service imports one user-selected file for preview and schedules notifications; it does not deliver a bundled adhan or guarantee full adhan playback when app is backgrounded/terminated.
+- Required: real supplied/licensed recordings, distinct selection for each prayer, preview/stop, per-prayer enable/mute, volume behavior, accurate prayer calculations/timezone, exact-alarm/notification permissions, boot rescheduling, and tested background/terminated playback on target Android devices.
+- Implement native Android alarm/audio behavior where local notifications cannot play the required full recording. A notification ping is not a functioning adhan.
+- State iOS behavior separately because background audio/notification constraints differ.
+
+## Spiritual companion and home
+- Current main HomeScreen does not include a spiritual companion widget; it has a greeting, prayer card, habit card, and shortcut grid.
+- Companion must be visible and interactive on Home: mood check-in, encouraging responses, sourced daily hadith, and links into relevant habits. No invented religious rulings or unsupported claims.
+
+## Technical rebuild order
+1. Freeze main as clean baseline. Do not merge previous draft PR #7 into V2.
+2. Inventory assets, schema/migrations, sources, and feature entry points; remove dead/demo paths only after tests prove unused.
+3. Select/acquire exact official Madinah Mushaf edition and complete page assets; verify licensing, checksums, 604-page completeness, verse/page map before writing reader.
+4. Build offline Quran import pipeline with a single edition manifest and integration tests for every page and verse boundary.
+5. Build Hadith/Athkar source registry and source-opening UI; expand only through audited, approved batches.
+6. Integrate real adhan recordings and native scheduling/playback; test foreground, background, terminated, reboot, permission denial, and mute.
+7. Implement approved brand system and launcher from exact SVG; rebuild every screen as one cohesive interface.
+8. Integrate companion, tasbih, prayer countdown, and six-area navigation.
+9. Add unit, repository, widget, integration, asset-integrity, and Android build tests.
+10. Run release acceptance on a real Android device; only then produce and label final APK.
+
+## Release gates
+- Quran: 604/604 pages render offline; 114/114 surahs; 6,236/6,236 ayahs; exact page-map coverage; font/artwork and edition matched; attribution visible; no demo fallback.
+- Hadith/adhkar: every visible item has traceable source and editorial approval; counts match audited database.
+- Adhan: actual audio heard at scheduled prayer time under tested device states; independent prayer settings persist.
+- Brand: launcher and all screens match approved logo/palette/layout; screenshot review passes.
+- Engineering: clean install, upgrade/migration, offline startup, database seeding, tests, analyze, APK build, and device smoke tests pass.
+- No partial feature is described as complete.
+
+## Primary source references
+- Tanzil download and terms: https://tanzil.net/pub/download/index.php
+- Tanzil Uthmani script: https://tanzil.net/docs/Uthmani
+- Tanzil text verification process: https://tanzil.net/docs/tanzil_project
+- Quran Foundation page layout docs: https://api-docs.quran.foundation/docs/tutorials/fonts/page-layout/
+- King Fahd Complex: https://qurancomplex.gov.sa/
