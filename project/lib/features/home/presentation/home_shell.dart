@@ -9,6 +9,8 @@ import '../../qibla/presentation/qibla_screen.dart';
 import '../../calendar/presentation/hijri_calendar_screen.dart';
 import '../../../core/widgets/thakkirni_logo.dart';
 import 'home_screen.dart';
+import '../../search/presentation/search_screen.dart';
+import '../../qiyam/presentation/qiyam_screen.dart';
 import 'settings_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -23,11 +25,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen()];
-    const tabIndexes = [2, 1, 3, 0];
-    final labels = [s.quran, s.tasbih, s.athkar, s.home];
-    const icons = [Icons.menu_book_rounded, Icons.fingerprint_rounded, Icons.wb_twilight_rounded, Icons.home_rounded];
-    final selectedTab = tabIndexes.indexOf(index) < 0 ? 3 : tabIndexes.indexOf(index);
+    final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen(), const SearchScreen(), const QiyamScreen()];
+    const tabIndexes = [0, 1, 2, 3, 4, 5];
+    final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla];
+    const icons = [Icons.home_rounded, Icons.fingerprint_rounded, Icons.menu_book_rounded, Icons.wb_twilight_rounded, Icons.mosque_rounded, Icons.explore_rounded];
+    final selectedTab = tabIndexes.indexOf(index) < 0 ? 0 : tabIndexes.indexOf(index);
 
     return Scaffold(
       body: SafeArea(child: Column(children: [
@@ -38,6 +40,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             Text('ذَكِّرْنِي', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
             Text(appText(context, 'رفيقك للذكر والطمأنينة', 'Your companion for remembrance and peace'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).hintColor)),
           ])),
+          IconButton(tooltip: appText(context, 'البحث', 'Search'), onPressed: () => setState(() => index = 8), icon: const Icon(Icons.search_rounded)),
+          IconButton(tooltip: appText(context, 'قيام الليل', 'Qiyam'), onPressed: () => setState(() => index = 9), icon: const Icon(Icons.nightlight_round)),
           IconButton(tooltip: appText(context, 'الإعدادات', 'Settings'), onPressed: () => setState(() => index = 7), icon: const Icon(Icons.tune_rounded)),
         ])),
         Expanded(child: IndexedStack(index: index, children: pages)),
