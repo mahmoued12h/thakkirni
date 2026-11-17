@@ -2,9 +2,9 @@
 <title id="title">ذَكِّرْنِي</title>
 <desc id="desc">نجمة هندسية إسلامية بثمانية رؤوس بإطار ذهبي، محراب مضيء، هلال وسبحة فوق الخط العربي.</desc>
 <defs>
-<linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#146354"/><stop offset=".52" stop-color="#0D4A3E"/><stop offset="1" stop-color="#0B1622"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F4C5C"/><stop offset=".52" stop-color="#0B1F3B"/><stop offset="1" stop-color="#071629"/></linearGradient>
 <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAE9A6"/><stop offset=".48" stop-color="#D4AF37"/><stop offset="1" stop-color="#A97920"/></linearGradient>
-<linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FAF7F0"/></linearGradient>
+<linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F8F4E8"/></linearGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#E5C158" stop-opacity=".32"/><stop offset="1" stop-color="#E5C158" stop-opacity="0"/></radialGradient>
 <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
@@ -21,5 +21,5 @@
 <path d="M273 198q8 10 0 19" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"/><circle cx="273" cy="222" r="5" fill="#FAE9A6"/>
 <text x="256" y="292" text-anchor="middle" direction="rtl" fill="url(#cream)" font-family="Amiri, Noto Naskh Arabic, serif" font-size="57" font-weight="700">ذَكِّرْنِي</text>
 <path d="M174 309H338" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/><path d="M162 309l9-5v10Z M350 309l-9-5v10Z" fill="#D4AF37"/>
-<text x="256" y="340" text-anchor="middle" fill="#FAF7F0" fill-opacity=".86" font-family="Noto Naskh Arabic, Amiri, serif" font-size="17">رفيقك للذكر والطمأنينة</text>
+<text x="256" y="340" text-anchor="middle" fill="#F8F4E8" fill-opacity=".86" font-family="Noto Naskh Arabic, Amiri, serif" font-size="17">رفيقك للذكر والطمأنينة</text>
 </svg>
