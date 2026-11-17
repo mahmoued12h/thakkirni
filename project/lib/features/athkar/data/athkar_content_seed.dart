@@ -59,11 +59,8 @@ class AthkarContentSeed {
           final existing = await (db.select(db.athkarCatalog)
                 ..where((row) => row.itemId.equals(itemId)))
               .getSingleOrNull();
-          if (existing != null) {
-            await (db.update(db.athkarCatalog)..where((row) => row.itemId.equals(itemId)))
-                .write(const AthkarCatalogCompanion(verificationStatus: Value('review_pending')));
-            continue;
-          }
+          // Preserve any existing editorial decision; only new records start pending.
+          if (existing != null) continue;
 
           await db.into(db.athkarCatalog).insert(
             AthkarCatalogCompanion.insert(
@@ -86,11 +83,8 @@ class AthkarContentSeed {
           final existing = await (db.select(db.hadithCatalog)
                 ..where((row) => row.hadithId.equals(hadithId)))
               .getSingleOrNull();
-          if (existing != null) {
-            await (db.update(db.hadithCatalog)..where((row) => row.hadithId.equals(hadithId)))
-                .write(const HadithCatalogCompanion(verificationStatus: Value('review_pending')));
-            continue;
-          }
+          // Preserve any existing editorial decision; only new records start pending.
+          if (existing != null) continue;
 
           await db.into(db.hadithCatalog).insert(
             HadithCatalogCompanion.insert(
@@ -106,18 +100,6 @@ class AthkarContentSeed {
           );
         }
 
-        // These bundled entries are source-checked candidates, not yet approved
-        // by the app owner/editor. Keep existing installations in the same state.
-        await (db.update(db.athkarCatalog)
-              ..where((row) => row.sourceId.isIn(sourceIds)))
-            .write(const AthkarCatalogCompanion(
-          verificationStatus: Value('review_pending'),
-        ));
-        await (db.update(db.hadithCatalog)
-              ..where((row) => row.sourceId.isIn(sourceIds)))
-            .write(const HadithCatalogCompanion(
-          verificationStatus: Value('review_pending'),
-        ));
         await (db.update(db.contentSourceRegistry)
               ..where((row) => row.sourceId.isIn(sourceIds)))
             .write(const ContentSourceRegistryCompanion(
