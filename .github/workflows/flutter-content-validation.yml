@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare and verify pinned Sahih Muslim offline review data
+        run: python3 .github/scripts/prepare_sahih_muslim_review.py
       - name: Restore required Hafs font asset
         run: |
           set -euo pipefail
