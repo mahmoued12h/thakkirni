@@ -1,6 +1,6 @@
 # Thakkirni V2 — Clean Rebuild Specification
 
-Status: clean rebuild branch in progress. First visual implementation pass committed on this branch only; no production changes merged. Flutter analyze, tests, APK build, and device review have not yet been run.
+Status: clean rebuild branch in progress. First visual implementation pass committed on this branch only; no production changes merged. Flutter tests and analysis have passed in GitHub Actions for the current validated commit; Android APK build and device review remain pending.
 Branch: rebuild/v2-clean-mushaf-first
 
 ## Non-negotiable project rules
@@ -169,5 +169,6 @@ This section records code changes made after the scope approval. It is an implem
 Engineering verification status:
 - Updated the theme widget assertion to check the approved navy and ivory palette.
 - Added a Drift `Value` import to the Qiyam screen.
-- Flutter dependency resolution, Drift code generation, `flutter analyze`, `flutter test`, Android APK build, and real-device checks have NOT been run in this environment. The repository workflow `.github/workflows/flutter-content-validation.yml` currently runs on pull requests or one different branch, not on pushes to this rebuild branch. Therefore no green CI result is claimed.
-- The feature code is committed to the rebuild branch only; no merge to `main` and no APK release approval.
+- GitHub Actions run `44160031133` completed successfully on commit `16819c6b48c1be4571e048ea279d09a10bf5f242`: Flutter dependency resolution, Drift code generation, `flutter test`, and `flutter analyze --no-fatal-infos` all passed.
+- The Android debug APK workflow was updated on this branch to trigger on pushes to `rebuild/v2-clean-mushaf-first`; the new run must still prove APK compilation and artifact upload.
+- No real-device checks have been performed. The feature code and workflow changes remain on the rebuild branch only; no merge to `main` and no APK release approval.
