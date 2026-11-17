@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database/database_provider.dart';
-import '../../../core/widgets/thakkirni_logo.dart';
-import '../../athkar/data/athkar_content_seed.dart';
-import '../../quran/data/quran_repository.dart';
-import '../presentation/home_shell.dart';
+import 'core/database/database_provider.dart';
+import 'core/widgets/thakkirni_logo.dart';
+import 'features/athkar/data/athkar_content_seed.dart';
+import 'features/quran/data/quran_repository.dart';
 
 /// Performs idempotent offline content installation before the home UI opens.
 /// Quran integrity checks are retained; this does not approve an unreviewed
