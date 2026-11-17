@@ -64,6 +64,16 @@ class QuranRepository {
     return sources.isNotEmpty;
   }
 
+  /// Installs the bundled source once. A checksum-valid but unreviewed bundle
+  /// remains pending and is never silently promoted to a publishable Mushaf.
+  Future<void> ensureBundledTanzilQuranInstalled() async {
+    final existing = await (db.select(db.contentSourceRegistry)
+          ..where((source) => source.sourceId.equals('tanzil-uthmani-v1.1')))
+        .getSingleOrNull();
+    if (existing != null) return;
+    await installBundledTanzilQuran();
+  }
+
   /// Imports the raw Tanzil XML and sidecar manifest shipped in assets.
   /// The bundle remains unavailable to the reader until the manifest has been
   /// marked reviewed by a named editorial reviewer.
