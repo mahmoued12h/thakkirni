@@ -15,6 +15,7 @@ class SmartSearchScreen extends ConsumerStatefulWidget {
 class _SmartSearchScreenState extends ConsumerState<SmartSearchScreen> {
   final _controller = TextEditingController();
   bool _busy = false;
+  bool _quranPendingReview = false;
   String _query = '';
   List<AthkarCatalogData> _athkar = [];
   List<HadithCatalogData> _hadith = [];
@@ -54,12 +55,20 @@ class _SmartSearchScreenState extends ConsumerState<SmartSearchScreen> {
       if (!mounted) return;
       final athkar = results[0] as List<AthkarCatalogData>;
       final hadith = results[1] as List<HadithCatalogData>;
+      var quranAyahs = results[2] as List<QuranAyah>;
+      var pendingReview = false;
+      if (quranAyahs.isEmpty) {
+        quranAyahs = await ref.read(quranRepositoryProvider).searchPendingReview(raw, limit: 60);
+        pendingReview = quranAyahs.isNotEmpty;
+      }
+      if (!mounted) return;
       setState(() {
+        _quranPendingReview = pendingReview;
         _athkar = athkar.where((item) =>
           _normalize('${item.arabicText} ${item.title} ${item.virtue ?? ''}').contains(query)).take(40).toList();
         _hadith = hadith.where((item) =>
           _normalize(item.arabicText).contains(query)).take(40).toList();
-        _ayahs = results[2] as List<QuranAyah>;
+        _ayahs = quranAyahs;
       });
     } catch (_) {
       if (!mounted) return;
@@ -102,7 +111,8 @@ class _SmartSearchScreenState extends ConsumerState<SmartSearchScreen> {
           if (_query.isNotEmpty && !_busy && total == 0)
             _hint(context, 'لا توجد نتائج في المحتوى المحلي المعتمد. قد لا يكون المصحف متاحًا حتى اكتمال المراجعة التحريرية.', 'No matches in approved offline content. Quran search remains unavailable until its editorial release gate is complete.'),
           if (_ayahs.isNotEmpty) ...[
-            _section(context, 'آيات القرآن', 'Quran verses'),
+            if (_quranPendingReview) _hint(context, 'هذه النتائج من نسخة نصية قيد المراجعة التحريرية وليست المصحف المعتمد النهائي.', 'These results come from a text copy pending editorial review, not the finally approved Mushaf.'),
+            _section(context, _quranPendingReview ? 'آيات من نسخة قيد المراجعة' : 'آيات القرآن', _quranPendingReview ? 'Quran review preview' : 'Quran verses'),
             ..._ayahs.map((a) => Card(child: ListTile(
               title: Text(a.textUthmani, textAlign: TextAlign.right, style: const TextStyle(fontSize: 21, height: 1.8)),
               subtitle: Text('سورة ${a.chapterNumber} · آية ${a.ayahNumber} · صفحة ${a.pageNumber ?? '—'}'),
