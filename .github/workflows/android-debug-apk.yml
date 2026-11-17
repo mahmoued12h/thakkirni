@@ -1,0 +1,257 @@
+name: Build Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "project/**"
+      - "Hafs_20.zip"
+      - ".github/workflows/android-debug-apk.yml"
+  pull_request:
+    paths:
+      - "project/**"
+      - "Hafs_20.zip"
+      - ".github/workflows/android-debug-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+
+      - name: Restore and verify Hafs 20 font
+        working-directory: project
+        run: |
+          set -euo pipefail
+          test -s ../Hafs_20.zip
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("../Hafs_20.zip")
+          expected = "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a"
+          with ZipFile(archive) as bundle:
+              font = bundle.read("Hafs_20.ttf")
+          actual = sha256(font).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Hafs 20 font checksum mismatch: {actual}")
+          target = Path("assets/fonts/Hafs_20.ttf")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(font)
+          print(f"Verified Hafs 20 font: {actual}")
+          PY
+
+      - name: Generate missing Android platform scaffolding safely
+        working-directory: project
+        run: |
+          set -euo pipefail
+          if [ ! -f android/gradlew ] || { [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; }; then
+            mkdir -p /tmp/thakkirni-android
+            if [ -f android/app/src/main/AndroidManifest.xml ]; then
+              cp android/app/src/main/AndroidManifest.xml /tmp/thakkirni-android/AndroidManifest.xml
+            fi
+            flutter create --platforms=android --org com.thakkirni --project-name thakkirni .
+            if [ -f /tmp/thakkirni-android/AndroidManifest.xml ]; then
+              cp /tmp/thakkirni-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+            fi
+          fi
+          test -f android/gradlew
+          test -f android/app/build.gradle.kts -o -f android/app/build.gradle
+          test -f android/app/src/main/AndroidManifest.xml
+
+      - name: Enable core library desugaring for notifications
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.is_file():
+              path = kts
+              source = path.read_text(encoding="utf-8")
+              if "isCoreLibraryDesugaringEnabled = true" not in source:
+                  marker = "compileOptions {"
+                  if marker not in source:
+                      raise SystemExit("compileOptions block missing from build.gradle.kts")
+                  source = source.replace(
+                      marker,
+                      marker + "\n        isCoreLibraryDesugaringEnabled = true",
+                      1,
+                  )
+              if 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")' not in source:
+                  marker = "dependencies {"
+                  if marker not in source:
+                      source += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+                  else:
+                      source = source.replace(
+                          marker,
+                          marker + '\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
+                          1,
+                      )
+          elif groovy.is_file():
+              path = groovy
+              source = path.read_text(encoding="utf-8")
+              if "coreLibraryDesugaringEnabled true" not in source:
+                  marker = "compileOptions {"
+                  if marker not in source:
+                      raise SystemExit("compileOptions block missing from build.gradle")
+                  source = source.replace(
+                      marker,
+                      marker + "\n        coreLibraryDesugaringEnabled true",
+                      1,
+                  )
+              if "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'" not in source:
+                  marker = "dependencies {"
+                  if marker not in source:
+                      source += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+                  else:
+                      source = source.replace(
+                          marker,
+                          marker + "\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'",
+                          1,
+                      )
+          else:
+              raise SystemExit("Android app Gradle build file is missing")
+          path.write_text(source, encoding="utf-8")
+          print("Core library desugaring enabled.")
+          PY
+
+      - name: Set Android compile SDK required by current plugins
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.is_file():
+              path = kts
+              source = path.read_text(encoding="utf-8")
+              source, count = re.subn(
+                  r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)",
+                  "compileSdk = 36",
+                  source,
+                  count=1,
+              )
+          elif groovy.is_file():
+              path = groovy
+              source = path.read_text(encoding="utf-8")
+              source, count = re.subn(
+                  r"compileSdkVersion\s+(?:flutter\.compileSdkVersion|[0-9]+)",
+                  "compileSdkVersion 36",
+                  source,
+                  count=1,
+              )
+          else:
+              raise SystemExit("Android app Gradle build file is missing")
+          if count != 1:
+              raise SystemExit("Could not safely set Android compile SDK to 36")
+          path.write_text(source, encoding="utf-8")
+          print("Android compile SDK set to 36.")
+          PY
+
+      - name: Resolve dependencies
+        working-directory: project
+        run: flutter pub get
+
+      - name: Install Android API 36
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+
+      - name: Align Flutter plugin Android compile SDK with API 36
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
+          if not plugin_root.is_dir():
+              raise SystemExit("Resolved pub.dev package cache was not found.")
+          declaration = re.compile(r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$")
+          patched = []
+          inspected = 0
+          for package in plugin_root.iterdir():
+              android = package / "android"
+              if not android.is_dir():
+                  continue
+              for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
+                  inspected += 1
+                  source = gradle_file.read_text(encoding="utf-8")
+                  updated = source
+                  matches = list(declaration.finditer(source))
+                  for match in reversed(matches):
+                      line = match.group(0)
+                      if re.search(r"\b36\b", line):
+                          continue
+                      updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
+                  if updated != source:
+                      gradle_file.write_text(updated, encoding="utf-8")
+                      patched.append(str(gradle_file))
+          if not inspected:
+              raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
+          print(f"Inspected {inspected} Flutter plugin Gradle files; updated {len(patched)} to API 36.")
+          picker_files = list(plugin_root.glob("file_picker-*/android/build.gradle")) + list(plugin_root.glob("file_picker-*/android/build.gradle.kts"))
+          if not picker_files:
+              raise SystemExit("Resolved file_picker plugin Gradle file was not found.")
+          for path in picker_files:
+              source = path.read_text(encoding="utf-8")
+              if not re.search(r"compileSdk\s*=\s*36|compileSdkVersion\s+36", source):
+                  raise SystemExit(f"file_picker compileSdk was not verified as API 36: {path}")
+          print("Verified file_picker compiles against Android API 36.")
+          PY
+
+      - name: Generate Drift database code
+        working-directory: project
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run Flutter tests
+        working-directory: project
+        run: flutter test
+
+      - name: Analyze Flutter source
+        working-directory: project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build installable debug APK
+        working-directory: project
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-android-debug-apk
+          path: project/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
