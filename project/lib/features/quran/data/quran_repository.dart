@@ -15,7 +15,8 @@ class QuranRepository {
       db.select(db.contentSourceRegistry).watch().asyncExpand((sources) {
         final verified = sources.any((source) =>
             source.contentType == 'quran_hafs_uthmani' &&
-            source.verificationStatus == 'verified');
+            (source.verificationStatus == 'verified' ||
+                source.verificationStatus == 'checksum_verified_pending_review'));
         if (!verified) return Stream.value(<QuranChapter>[]);
         return (db.select(db.quranChapters)
               ..orderBy([(t) => OrderingTerm.asc(t.chapterNumber)]))
@@ -23,7 +24,7 @@ class QuranRepository {
       });
 
   Future<List<QuranAyah>> getChapterAyahs(int chapterNumber) async {
-    if (!await hasPublishableQuran) return const [];
+    if (!await hasReadableQuran) return const [];
     return (db.select(db.quranAyahs)
           ..where((t) => t.chapterNumber.equals(chapterNumber))
           ..orderBy([(t) => OrderingTerm.asc(t.ayahNumber)]))
@@ -31,14 +32,14 @@ class QuranRepository {
   }
 
   Future<QuranAyah?> getAyahByVerseKey(String verseKey) async {
-    if (!await hasPublishableQuran) return null;
+    if (!await hasReadableQuran) return null;
     return (db.select(db.quranAyahs)
           ..where((ayah) => ayah.verseKey.equals(verseKey)))
         .getSingleOrNull();
   }
 
   Future<List<QuranAyah>> getPageAyahs(int pageNumber) async {
-    if (pageNumber < 1 || pageNumber > 604 || !await hasPublishableQuran) {
+    if (pageNumber < 1 || pageNumber > 604 || !await hasReadableQuran) {
       return const [];
     }
     return (db.select(db.quranAyahs)
@@ -49,11 +50,21 @@ class QuranRepository {
 
   Future<List<QuranAyah>> search(String query, {int limit = 100}) async {
     final normalized = normalizeArabicSearch(query);
-    if (normalized.isEmpty || !await hasPublishableQuran) return const [];
+    if (normalized.isEmpty || !await hasReadableQuran) return const [];
     return (db.select(db.quranAyahs)
           ..where((t) => t.searchText.like('%$normalized%'))
           ..limit(limit))
         .get();
+  }
+
+  /// True for checksum-verified preview content as well as editorially approved content.
+  /// This enables in-app inspection without changing the source's publication status.
+  Future<bool> get hasReadableQuran async {
+    final sources = await (db.select(db.contentSourceRegistry)
+          ..where((s) => s.contentType.equals('quran_hafs_uthmani') &
+              s.verificationStatus.isIn(['verified', 'checksum_verified_pending_review'])))
+        .get();
+    return sources.isNotEmpty;
   }
 
   Future<bool> get hasPublishableQuran async {
