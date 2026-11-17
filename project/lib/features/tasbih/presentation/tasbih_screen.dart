@@ -415,12 +415,10 @@ class _InteractiveTasbihBeadsState extends State<InteractiveTasbihBeads> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onCount,
         onPanStart: (d) {
-          final box = context.findRenderObject() as RenderBox?;
-          if (box != null) lastBead = beadAt(d.localPosition, box.size);
+          lastBead = beadAt(d.localPosition, const Size(320, 300));
         },
         onPanUpdate: (d) {
-          final box = context.findRenderObject() as RenderBox?;
-          if (box != null) move(d.localPosition, box.size);
+          move(d.localPosition, const Size(320, 300));
         },
         onPanEnd: (_) => lastBead = null,
         onPanCancel: () => lastBead = null,
