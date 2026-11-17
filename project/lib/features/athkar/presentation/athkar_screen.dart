@@ -21,7 +21,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   late final TabController _tabs;
   bool _seedStarted = false;
 
-  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'الأحاديث', 'سنن وآداب نبوية', 'فضل الذكر'];
+  static const _tabLabels = ['أذكار الصباح', 'أذكار المساء', 'الأدعية', 'صحيح مسلم', 'أحاديث مختارة', 'سنن وآداب نبوية', 'فضل الذكر'];
 
   @override
   void initState() {
@@ -140,7 +140,8 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'dua').toList()),
-                        _buildHadithList(hadiths.where((e) => !e.topic.startsWith('فضل الذكر')).toList()),
+                        _buildHadithList(hadiths.where((e) => e.sourceId == 'sahih_muslim_fawaz_api_v1').toList()),
+                        _buildHadithList(hadiths.where((e) => e.sourceId != 'sahih_muslim_fawaz_api_v1' && !e.topic.startsWith('فضل الذكر') && !e.topic.startsWith('سنة نبوية:') && !e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('سنة نبوية:') || e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('فضل الذكر')).toList()),
                       ],
@@ -171,7 +172,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'هذه دفعة أولية موثقة المصدر للمراجعة: 6 أحاديث و13 ذكرًا ودعاءً. لا تُعد معتمدة للنشر حتى تنتهي مراجعتك التحريرية.',
+                'تظهر الأحاديث والأذكار مع مصادرها وحالة مراجعتها. نصوص صحيح مسلم مدمجة للمراجعة دون اعتماد تلقائي للنشر.',
                 style: TextStyle(fontSize: 12, height: 1.5),
               ),
             ),
@@ -252,7 +253,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
   }
 
   Widget _buildHadithList(List<HadithCatalogData> hadiths) {
-    if (hadiths.isEmpty) return _buildEmptyCategory('ستظهر الأحاديث بعد إدخال النصوص ومراجعة تخريجها.');
+    if (hadiths.isEmpty) return _buildEmptyCategory('لا توجد سجلات في هذا القسم.');
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: hadiths.length,
@@ -274,6 +275,9 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                 Text('التخريج: ${hadith.collectionReference}'),
                 const SizedBox(height: 4),
                 Text('الدرجة المنقولة: ${hadith.grade}'),
+                if (hadith.sourceId == 'sahih_muslim_fawaz_api_v1')
+                  const Text('تنبيه مراجعة: الراوي والدرجة لم يُفصلا في ملف المصدر؛ لا تُنسب درجة مستقلة لهذا السجل.'),
+
                 const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
