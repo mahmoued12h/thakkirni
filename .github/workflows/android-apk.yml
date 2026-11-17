@@ -126,6 +126,319 @@ jobs:
           # flutter create may scaffold a sample test that does not match this app.
           rm -f test/widget_test.dart
 
+      - name: Pin Android NDK to a stable version
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          path = next((p for p in candidates if p.exists()), None)
+          if path is None:
+              raise SystemExit("Android app Gradle file was not generated.")
+          source = path.read_text(encoding="utf-8")
+          if path.suffix == ".kts":
+              pattern = r'(?m)^\\s*ndkVersion\\s*=.*        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.exists():
+              p = kts
+              s = p.read_text()
+              if "isCoreLibraryDesugaringEnabled" not in s:
+                  marker = "compileOptions {"
+                  if marker not in s:
+                      raise SystemExit("compileOptions block not found in build.gradle.kts")
+                  s = s.replace(marker, marker + "\n        isCoreLibraryDesugaringEnabled = true", 1)
+              if "coreLibraryDesugaring(" not in s:
+                  marker = "dependencies {"
+                  line = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+                  if marker not in s:
+                      s += "\ndependencies {\n" + line + "\n}\n"
+                  else:
+                      s = s.replace(marker, marker + "\n" + line, 1)
+          elif groovy.exists():
+              p = groovy
+              s = p.read_text()
+              if "coreLibraryDesugaringEnabled" not in s:
+                  marker = "compileOptions {"
+                  if marker not in s:
+                      raise SystemExit("compileOptions block not found in build.gradle")
+                  s = s.replace(marker, marker + "\n        coreLibraryDesugaringEnabled true", 1)
+              if "coreLibraryDesugaring " not in s and "coreLibraryDesugaring(" not in s:
+                  marker = "dependencies {"
+                  line = "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+                  if marker not in s:
+                      s += "\ndependencies {\n" + line + "\n}\n"
+                  else:
+                      s = s.replace(marker, marker + "\n" + line, 1)
+          else:
+              raise SystemExit("Android app Gradle build file not found")
+          p.write_text(s)
+          PY
+
+      - name: Install Android API 36 and pinned NDK
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "ndk;27.0.12077973"
+          test -d "$ANDROID_HOME/ndk/27.0.12077973"
+
+      - name: Install dependencies
+        working-directory: project
+        run: flutter pub get
+
+      - name: Align Flutter plugin Android compile SDK with API 36
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
+          if not plugin_root.is_dir():
+              raise SystemExit("Resolved pub.dev package cache was not found.")
+
+          # Plugin Gradle files use several forms:
+          # compileSdkVersion 33, compileSdkVersion rootProject.ext.compileSdkVersion,
+          # compileSdk = flutter.compileSdkVersion, or compileSdkVersion = 33.
+          declaration = re.compile(r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$")
+          patched = []
+          inspected = 0
+          outdated = []
+          for package in plugin_root.iterdir():
+              android = package / "android"
+              if not android.is_dir():
+                  continue
+              for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
+                  inspected += 1
+                  source = gradle_file.read_text(encoding="utf-8")
+                  matches = list(declaration.finditer(source))
+                  if not matches:
+                      continue
+                  updated = source
+                  for match in reversed(matches):
+                      line = match.group(0)
+                      if re.search(r"\b36\b", line):
+                          continue
+                      updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
+                      outdated.append(f"{package.name}:{gradle_file.name}:{line.strip()}")
+                  if updated != source:
+                      gradle_file.write_text(updated, encoding="utf-8")
+                      patched.append(str(gradle_file))
+          if not inspected:
+              raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
+          if not patched:
+              print("No outdated literal or delegated compileSdk declarations required patching.")
+          else:
+              print("Updated plugin compileSdk declarations to API 36:")
+              print("\n".join(patched))
+          # Verify the plugin responsible for the previous AAR metadata failure.
+          vibration_files = list(plugin_root.glob("vibration-*/android/build.gradle")) + list(plugin_root.glob("vibration-*/android/build.gradle.kts"))
+          if not vibration_files:
+              raise SystemExit("Resolved vibration plugin Gradle file was not found.")
+          for path in vibration_files:
+              source = path.read_text(encoding="utf-8")
+              if not re.search(r"compileSdk\s*=\s*36|compileSdkVersion\s+36", source):
+                  raise SystemExit(f"vibration compileSdk was not verified as API 36: {path}")
+          print("Verified vibration plugin compiles against Android API 36.")
+          PY
+
+      - name: Preserve resolved dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-pubspec-lock
+          path: project/pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Generate Drift code
+        working-directory: project
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run tests
+        working-directory: project
+        run: flutter test
+
+      - name: Analyze source (warnings and errors remain blocking)
+        working-directory: project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build debug APK
+        working-directory: project
+        run: |
+          df -h /
+          flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-android-debug-apk
+          path: project/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+              replacement = '    ndkVersion = "27.0.12077973"'
+          else:
+              pattern = r'(?m)^\\s*ndkVersion\\s+.*        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.exists():
+              p = kts
+              s = p.read_text()
+              if "isCoreLibraryDesugaringEnabled" not in s:
+                  marker = "compileOptions {"
+                  if marker not in s:
+                      raise SystemExit("compileOptions block not found in build.gradle.kts")
+                  s = s.replace(marker, marker + "\n        isCoreLibraryDesugaringEnabled = true", 1)
+              if "coreLibraryDesugaring(" not in s:
+                  marker = "dependencies {"
+                  line = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+                  if marker not in s:
+                      s += "\ndependencies {\n" + line + "\n}\n"
+                  else:
+                      s = s.replace(marker, marker + "\n" + line, 1)
+          elif groovy.exists():
+              p = groovy
+              s = p.read_text()
+              if "coreLibraryDesugaringEnabled" not in s:
+                  marker = "compileOptions {"
+                  if marker not in s:
+                      raise SystemExit("compileOptions block not found in build.gradle")
+                  s = s.replace(marker, marker + "\n        coreLibraryDesugaringEnabled true", 1)
+              if "coreLibraryDesugaring " not in s and "coreLibraryDesugaring(" not in s:
+                  marker = "dependencies {"
+                  line = "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+                  if marker not in s:
+                      s += "\ndependencies {\n" + line + "\n}\n"
+                  else:
+                      s = s.replace(marker, marker + "\n" + line, 1)
+          else:
+              raise SystemExit("Android app Gradle build file not found")
+          p.write_text(s)
+          PY
+
+      - name: Install Android API 36
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+
+      - name: Install dependencies
+        working-directory: project
+        run: flutter pub get
+
+      - name: Align Flutter plugin Android compile SDK with API 36
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          plugin_root = Path.home() / ".pub-cache/hosted/pub.dev"
+          if not plugin_root.is_dir():
+              raise SystemExit("Resolved pub.dev package cache was not found.")
+
+          # Plugin Gradle files use several forms:
+          # compileSdkVersion 33, compileSdkVersion rootProject.ext.compileSdkVersion,
+          # compileSdk = flutter.compileSdkVersion, or compileSdkVersion = 33.
+          declaration = re.compile(r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$")
+          patched = []
+          inspected = 0
+          outdated = []
+          for package in plugin_root.iterdir():
+              android = package / "android"
+              if not android.is_dir():
+                  continue
+              for gradle_file in (*android.glob("build.gradle"), *android.glob("build.gradle.kts")):
+                  inspected += 1
+                  source = gradle_file.read_text(encoding="utf-8")
+                  matches = list(declaration.finditer(source))
+                  if not matches:
+                      continue
+                  updated = source
+                  for match in reversed(matches):
+                      line = match.group(0)
+                      if re.search(r"\b36\b", line):
+                          continue
+                      updated = updated[:match.start()] + match.group(1) + "compileSdk = 36" + updated[match.end():]
+                      outdated.append(f"{package.name}:{gradle_file.name}:{line.strip()}")
+                  if updated != source:
+                      gradle_file.write_text(updated, encoding="utf-8")
+                      patched.append(str(gradle_file))
+          if not inspected:
+              raise SystemExit("No resolved Flutter plugin Android Gradle files were found.")
+          if not patched:
+              print("No outdated literal or delegated compileSdk declarations required patching.")
+          else:
+              print("Updated plugin compileSdk declarations to API 36:")
+              print("\n".join(patched))
+          # Verify the plugin responsible for the previous AAR metadata failure.
+          vibration_files = list(plugin_root.glob("vibration-*/android/build.gradle")) + list(plugin_root.glob("vibration-*/android/build.gradle.kts"))
+          if not vibration_files:
+              raise SystemExit("Resolved vibration plugin Gradle file was not found.")
+          for path in vibration_files:
+              source = path.read_text(encoding="utf-8")
+              if not re.search(r"compileSdk\s*=\s*36|compileSdkVersion\s+36", source):
+                  raise SystemExit(f"vibration compileSdk was not verified as API 36: {path}")
+          print("Verified vibration plugin compiles against Android API 36.")
+          PY
+
+      - name: Preserve resolved dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-pubspec-lock
+          path: project/pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Generate Drift code
+        working-directory: project
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run tests
+        working-directory: project
+        run: flutter test
+
+      - name: Analyze source (warnings and errors remain blocking)
+        working-directory: project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build debug APK
+        working-directory: project
+        run: |
+          df -h /
+          flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: thakkirni-android-debug-apk
+          path: project/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+              replacement = "    ndkVersion '27.0.12077973'"
+          if re.search(pattern, source):
+              source = re.sub(pattern, replacement, source, count=1)
+          else:
+              marker = "android {"
+              if marker not in source:
+                  raise SystemExit("android block not found in Gradle file.")
+              source = source.replace(marker, marker + "\\n" + replacement, 1)
+          path.write_text(source, encoding="utf-8")
+          print(f"Pinned NDK 27.0.12077973 in {path}")
+          PY
+
       - name: Enable Android core library desugaring
         working-directory: project
         run: |
