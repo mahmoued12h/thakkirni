@@ -13,5 +13,6 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 final appContentBootstrapProvider = FutureProvider<void>((ref) async {
   final database = ref.watch(appDatabaseProvider);
   await AthkarContentSeed.install(database);
+  await AthkarContentSeed.installSahihMuslimReviewData(database);
   await QuranRepository(database).installBundledTanzilQuran();
 });
