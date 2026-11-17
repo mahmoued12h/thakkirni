@@ -8,6 +8,8 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
+import 'mood_checkin_card.dart';
+import '../../qiyam/presentation/qiyam_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.onNavigate});
@@ -72,6 +74,8 @@ class HomeScreen extends ConsumerWidget {
         _PrayerCard(),
         const SizedBox(height: 12),
         _DailyHabitCard(database: database),
+        const SizedBox(height: 12),
+        const MoodCheckinCard(),
         const SizedBox(height: 20),
         Row(
           children: [
@@ -93,6 +97,7 @@ class HomeScreen extends ConsumerWidget {
             _ShortcutCard(icon: Icons.wb_twilight_rounded, title: appText(context, 'الأذكار اليومية', 'Daily adhkar'), subtitle: appText(context, 'أذكار الصباح والمساء', 'Morning and evening'), onTap: () => onNavigate(3)),
             _ShortcutCard(icon: Icons.explore_rounded, title: appText(context, 'اتجاه القبلة', 'Qibla direction'), subtitle: appText(context, 'اعرف اتجاه القبلة', 'Find the Qibla'), onTap: () => onNavigate(5)),
             _ShortcutCard(icon: Icons.calendar_month_rounded, title: appText(context, 'التقويم الهجري', 'Hijri calendar'), subtitle: appText(context, 'تابع أيامك ومناسباتك', 'Your dates and occasions'), onTap: () => onNavigate(6)),
+            _ShortcutCard(icon: Icons.nightlight_round, title: appText(context, 'قيام الليل', 'Qiyam al-Layl'), subtitle: appText(context, 'سجّل ركعاتك بهدوء', 'Log your night prayer'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QiyamScreen()))),
             _ShortcutCard(icon: Icons.access_time_rounded, title: appText(context, 'مواقيت الصلاة', 'Prayer times'), subtitle: appText(context, 'مواقيت وتنبيهات الصلاة', 'Prayer times and alerts'), onTap: () => onNavigate(4)),
           ],
         ),
