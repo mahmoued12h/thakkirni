@@ -85,10 +85,18 @@ class _WorshipReportsScreenState extends ConsumerState<WorshipReportsScreen>{
 home=root/"lib/features/home/presentation/home_screen.dart"; h=home.read_text()
 if "التقارير والإنجازات" not in h:
  h=h.replace("_ShortcutCard(icon: Icons.access_time_rounded, title: appText(context, 'مواقيت الصلاة', 'Prayer times'), subtitle: appText(context, 'مواقيت وتنبيهات الصلاة', 'Prayer times and alerts'), onTap: () => onNavigate(4)),","_ShortcutCard(icon: Icons.access_time_rounded, title: appText(context, 'مواقيت الصلاة', 'Prayer times'), subtitle: appText(context, 'مواقيت وتنبيهات الصلاة', 'Prayer times and alerts'), onTap: () => onNavigate(4)),\n            _ShortcutCard(icon: Icons.insights_rounded, title: appText(context, 'التقارير والإنجازات', 'Reports & progress'), subtitle: appText(context, 'ملخص عباداتك أسبوعيًا وشهريًا', 'Weekly and monthly worship summary'), onTap: () => onNavigate(8)),",1);home.write_text(h)
-shell=root/"lib/features/home/presentation/home_shell.dart"; s=shell.read_text()
-if "WorshipReportsScreen" not in s:
- s=s.replace("import 'settings_screen.dart';","import 'settings_screen.dart';\nimport '../../reports/presentation/worship_reports_screen.dart';",1)
- s=s.replace("const HijriCalendarScreen(), const SettingsScreen()];","const HijriCalendarScreen(), const SettingsScreen(), const WorshipReportsScreen()];",1);shell.write_text(s)
+shell=root/"lib/features/home/presentation/home_shell.dart"
+s=shell.read_text()
+report_import = "import '../../reports/presentation/worship_reports_screen.dart';"
+if report_import not in s:
+ s=s.replace("import 'settings_screen.dart';", "import 'settings_screen.dart';\\n"+report_import, 1)
+if "const WorshipReportsScreen()" not in s:
+ s=s.replace("const QiyamScreen()]", "const QiyamScreen(), const WorshipReportsScreen()]", 1)
+shell.write_text(s)
+home=root/"lib/features/home/presentation/home_screen.dart"
+s=home.read_text()
+s=s.replace("onTap: () => onNavigate(8)),", "onTap: () => onNavigate(10)),")
+home.write_text(s)
 q=root/"lib/features/quran/presentation/quran_screen.dart"; s=q.read_text()
 if "recordQuranSession" not in s:
  s="import 'package:drift/drift.dart' as drift;\nimport '../../../core/database/app_database.dart';\n"+s
