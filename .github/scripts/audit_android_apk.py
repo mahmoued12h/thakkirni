@@ -85,17 +85,17 @@ with zipfile.ZipFile(apk) as archive:
         },
     }
 
-(out / "apk-size-audit.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+(out / "apk-size-audit.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 with (out / "apk-size-audit.txt").open("w", encoding="utf-8") as stream:
-    stream.write(f"APK bytes: {report['apk']['bytes']}\\n")
-    stream.write(f"APK SHA-256: {report['apk']['sha256']}\\n")
-    stream.write(f"APK entries: {report['apk']['entry_count']}\\n\\n")
+    stream.write(f"APK bytes: {report['apk']['bytes']}\n")
+    stream.write(f"APK SHA-256: {report['apk']['sha256']}\n")
+    stream.write(f"APK entries: {report['apk']['entry_count']}\n\n")
     for name, values in report["payload_groups"].items():
-        stream.write(f"{name}: compressed={values['compressed_bytes']} bytes; uncompressed={values['uncompressed_bytes']} bytes; files={values['files']}\\n")
-    stream.write(f"\\nBundled source assets: {len(source_assets)}\\n")
-    stream.write(f"Missing from APK: {len(missing_assets)}\\n")
+        stream.write(f"{name}: compressed={values['compressed_bytes']} bytes; uncompressed={values['uncompressed_bytes']} bytes; files={values['files']}\n")
+    stream.write(f"\nBundled source assets: {len(source_assets)}\n")
+    stream.write(f"Missing from APK: {len(missing_assets)}\n")
     for name in missing_assets:
-        stream.write(f"MISSING: {name}\\n")
+        stream.write(f"MISSING: {name}\n")
 
 print(f"APK size audit written: {out / 'apk-size-audit.json'}")
 print(f"APK SHA-256: {report['apk']['sha256']}")
