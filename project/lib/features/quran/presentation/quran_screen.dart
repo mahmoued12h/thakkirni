@@ -53,7 +53,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       children: [
         Text(appText(context, 'المصحف الشريف', 'The Holy Quran'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
-        Text('قراءة موثوقة، وحفظ تلقائي لموضعك، واستخدام دون إنترنت بعد تثبيت حزمة المصحف المعتمدة.', style: Theme.of(context).textTheme.bodyMedium),
+        Text('نسخة المصحف للمراجعة التحريرية، مع حفظ موضع القراءة وإتاحة النص المحلي دون إنترنت.', style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 16),
         _buildSearch(repository),
         if (_searchFuture != null) _searchResults(context),
@@ -104,7 +104,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         Card(
           child: ListTile(
             leading: const Icon(Icons.menu_book_outlined),
-            title: const Text('مراجعة نسخة حفص 20 كاملة'),
+            title: const Text('فتح نسخة حفص 20 للمراجعة'),
             subtitle: const Text('6236 آية مرقمة · النص والخط المتوافقان من الحزمة نفسها'),
             trailing: const Icon(Icons.chevron_left),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -186,13 +186,13 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           Row(children: [
             Icon(Icons.verified_user_outlined),
             SizedBox(width: 8),
-            Expanded(child: Text('مصحف حفص المعتمد قيد التجهيز', style: TextStyle(fontWeight: FontWeight.bold))),
+            Expanded(child: Text('نسخة المصحف قيد المراجعة التحريرية', style: TextStyle(fontWeight: FontWeight.bold))),
           ]),
           SizedBox(height: 8),
           Text(
-            'سيُتاح المصحف بعد دمج حزمة حفص الرسمية من مجمع الملك فهد لطباعة المصحف الشريف، '
-            'والتحقق من النص والصفحات والبيانات الوصفية، ثم استكمال المراجعة التحريرية. '
-            'لن نعرض نصًا تجريبيًا أو نستبدل المصدر المعتمد بملفات قديمة.',
+            'تم تجهيز نص Tanzil Uthmani v1.1 وملف نص حفص 20 للمراجعة داخل التطبيق. '
+            'تظهر نسخة حفص 20 من زر المراجعة، بينما يظل نشر المصحف متوقفًا حتى مطابقة النص والصفحات والبيانات مع طبعة موثقة واستكمال المراجعة التحريرية. '
+            'لا تُعرض أرقام صفحات تقديرية ولا تُخلط خرائط إصدارات مختلفة.',
           ),
         ],
       ),
