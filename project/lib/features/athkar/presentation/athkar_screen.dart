@@ -147,11 +147,11 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
           Expanded(
             child: StreamBuilder<List<AthkarCatalogData>>(
               stream: (db.select(db.athkarCatalog)
-                  ..where((row) => row.verificationStatus.isIn(['approved', 'review_pending']))).watch(),
+                  ..where((row) => row.verificationStatus.equals('approved'))).watch(),
               builder: (context, athkarSnapshot) {
                 return StreamBuilder<List<HadithCatalogData>>(
                   stream: (db.select(db.hadithCatalog)
-                      ..where((row) => row.verificationStatus.isIn(['approved', 'review_pending']))).watch(),
+                      ..where((row) => row.verificationStatus.equals('approved'))).watch(),
                   builder: (context, hadithSnapshot) {
                     if (athkarSnapshot.hasError || hadithSnapshot.hasError) {
                       return const Center(child: Text('تعذر تحميل المحتوى المحلي.'));
