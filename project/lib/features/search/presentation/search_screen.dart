@@ -25,8 +25,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
   Future<void>? _catalogLoad;
-  List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [];
-  List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [];
+  List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [], _tafsirCatalog = const [];
+  List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [], _tafsir = const [];
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
 
@@ -48,6 +48,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ..where((r) => r.verificationStatus.isIn(['approved', 'review_pending']))).get();
     final athkar = await (db.select(db.athkarCatalog)
           ..where((r) => r.verificationStatus.equals('approved'))).get();
+    final tafsir = await db.select(db.quranTafsirEntries).get();
     _quranCatalog = quran.map((r) => _SearchEntry(
       normalizeSearchText(r.searchText),
       '${r.verseKey} · ${r.textUthmani}',
@@ -63,6 +64,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       '${r.title}\n${r.arabicText}\n${r.sourceReference}',
       initialTabIndex: r.category == 'morning' ? 0 : (r.category == 'evening' ? 1 : 2),
     )).toList(growable: false);
+    _tafsirCatalog = tafsir.map((r) => _SearchEntry(
+      normalizeSearchText('${r.tafsirName} ${r.tafsirContent}'),
+      '${r.tafsirName} · ${r.verseKey}\n${_snippet(r.tafsirContent)}',
+      verseKey: r.verseKey,
+    )).toList(growable: false);
+  }
+
+  String _snippet(String value) {
+    final normalized = value.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\\s+'), ' ').trim();
+    return normalized.length <= 280 ? normalized : '${normalized.substring(0, 280)}…';
   }
 
   void _onChanged(String value) {
@@ -76,7 +87,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (query.isEmpty) {
       if (!mounted) return;
       setState(() {
-        _quran = []; _hadith = []; _athkar = [];
+        _quran = []; _hadith = []; _athkar = []; _tafsir = [];
         _loading = false; _hasSearched = false;
       });
       return;
@@ -92,6 +103,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         _quran = _matches(_quranCatalog, query);
         _hadith = _matches(_hadithCatalog, query);
         _athkar = _matches(_athkarCatalog, query);
+        _tafsir = _matches(_tafsirCatalog, query);
         _hasSearched = true;
       });
     } catch (_) {
@@ -144,7 +156,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           onSubmitted: (value) { _debounce?.cancel(); _search(value); },
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
-            hintText: ar ? 'ابحث في القرآن والأحاديث والأذكار' : 'Search Quran, hadith and athkar',
+            hintText: ar ? 'ابحث في القرآن والتفسير والأحاديث والأذكار' : 'Search Quran, tafsir, hadith and athkar',
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
               icon: const Icon(Icons.clear),
@@ -162,6 +174,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           _section(ar ? 'القرآن الكريم' : 'Quran', _quran),
           _section(ar ? 'الأحاديث' : 'Hadith', _hadith),
           _section(ar ? 'الأذكار والأدعية' : 'Athkar & duas', _athkar),
+          _section(ar ? 'التفسير المحفوظ' : 'Saved tafsir', _tafsir),
         ],
       ]),
     );
