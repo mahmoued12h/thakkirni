@@ -10,8 +10,8 @@ Branch: rebuild/v2-clean-mushaf-first
 4. Never invent, paraphrase, auto-correct, silently normalize, or publish Quran/hadith/adhkar text. Search normalization must never modify displayed canonical text.
 5. No release APK until the complete Mushaf, source-linked religious library, real adhan playback, visual identity, and tests all pass.
 
-## Approved visual identity recovered from explicit approval
-- Emerald/gold/cream: emerald #0D4A3E, mid emerald #146354, turquoise #1B7A68, gold #D4AF37, cream #FAF7F0, white surfaces.
+## Approved visual identity — final primary direction (user confirmed 2026-11-17)
+- Primary approved palette (supersedes the earlier emerald palette): deep navy #0B1F3B, petrol blue #0F4C5C, turquoise #1F7A7A, gold #D4AF37, and warm ivory #F8F4E8. Use navy/petrol as the dominant surfaces, turquoise for selected states and accents, gold for restrained highlights and ornamental details, and ivory for reading surfaces/cards. Preserve contrast and Arabic readability across light and dark surfaces.
 - Existing approved brand artwork: project/assets/svg/thakkirni_logo.svg — rounded eight-point Islamic star, illuminated mihrab, crescent, tasbih, and Arabic wordmark ذَكِّرْنِي.
 - Android launcher must be generated from that exact approved artwork, not redrawn as a simplified unrelated vector. Verify adaptive and round icons on actual Android launchers.
 - Arabic RTL, readable Arabic UI type (Cairo/Noto Naskh); Quran glyphs must use the chosen verified Hafs/Madinah Quran assets, never the UI font as a substitute.
