@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feat/hadith-database-ingestion"
+      - "rebuild/v2-clean-mushaf-first"
     paths:
       - "project/**"
       - ".github/workflows/flutter-content-validation.yml"
