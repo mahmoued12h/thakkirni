@@ -108,12 +108,7 @@ class _WorshipReportsScreenState extends ConsumerState<WorshipReportsScreen> {
 }
 '''
 (d/"worship_reports_screen.dart").write_text(source,encoding="utf-8")
-shell=root/"lib/features/home/presentation/home_shell.dart"
-s=shell.read_text()
-if "WorshipReportsScreen" not in s:
- s=s.replace("import 'settings_screen.dart';","import 'settings_screen.dart';\nimport '../../reports/presentation/worship_reports_screen.dart';",1)
- s=s.replace("const HijriCalendarScreen(), const SettingsScreen()];","const HijriCalendarScreen(), const SettingsScreen(), const WorshipReportsScreen()];",1)
-shell.write_text(s)
+# Home-shell report navigation is wired once by apply_worship_tracking.py.
 home=root/"lib/features/home/presentation/home_screen.dart"
 s=home.read_text()
 if "التقارير والإنجازات" not in s:
