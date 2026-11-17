@@ -4,6 +4,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../quran/data/quran_repository.dart';
+import '../../quran/presentation/quran_providers.dart';
 
 class SmartSearchScreen extends ConsumerStatefulWidget {
   const SmartSearchScreen({super.key});
@@ -102,7 +103,7 @@ class _SmartSearchScreenState extends ConsumerState<SmartSearchScreen> {
             _section(context, 'آيات القرآن', 'Quran verses'),
             ..._ayahs.map((a) => Card(child: ListTile(
               title: Text(a.textUthmani, textAlign: TextAlign.right, style: const TextStyle(fontSize: 21, height: 1.8)),
-              subtitle: Text('سورة \${a.chapterNumber} · آية \${a.ayahNumber} · صفحة \${a.pageNumber ?? '—'}'),
+              subtitle: Text('سورة ${a.chapterNumber} · آية ${a.ayahNumber} · صفحة ${a.pageNumber ?? '—'}'),
             ))),
           ],
           if (_athkar.isNotEmpty) ...[
@@ -125,7 +126,7 @@ class _SmartSearchScreenState extends ConsumerState<SmartSearchScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(h.arabicText, textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, height: 1.8)),
                 const SizedBox(height: 8),
-                Text('\${h.narrator} · \${h.collectionReference} · \${h.grade}', style: Theme.of(context).textTheme.bodySmall),
+                Text('${h.narrator} · ${h.collectionReference} · ${h.grade}', style: Theme.of(context).textTheme.bodySmall),
               ]),
             ))),
           ],
