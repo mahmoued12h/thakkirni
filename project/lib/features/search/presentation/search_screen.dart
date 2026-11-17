@@ -41,7 +41,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final db = ref.read(appDatabaseProvider);
     final quran = await db.select(db.quranAyahs).get();
     final hadith = await (db.select(db.hadithCatalog)
-          ..where((r) => r.verificationStatus.equals('approved'))).get();
+          ..where((r) => r.verificationStatus.isIn(['approved', 'review_pending']))).get();
     final athkar = await (db.select(db.athkarCatalog)
           ..where((r) => r.verificationStatus.equals('approved'))).get();
     _quranCatalog = quran.map((r) => _SearchEntry(
@@ -77,7 +77,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     setState(() => _loading = true);
     try {
-      // Load approved offline catalogs once per screen; subsequent keystrokes
+      // Load approved and review-pending offline catalogs once; subsequent keystrokes
       // filter the in-memory index instead of repeatedly reading SQLite.
       await _loadCatalogs();
       if (!mounted || requestId != _requestId) return;
