@@ -191,7 +191,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
         .replaceAll(RegExp(r'[ًٌٍَُِّْـٰٕٓٔۖۗۚۛۜ۞]'), '')
         .replaceAll('أ', 'ا').replaceAll('إ', 'ا').replaceAll('آ', 'ا')
         .replaceAll('ى', 'ي').replaceAll('ة', 'ه')
-        .replaceAll(RegExp(r'\\s+'), ' ').trim();
+        .replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   Widget _buildIntegrityNotice(BuildContext context) => Container(
