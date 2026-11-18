@@ -156,11 +156,11 @@ jobs:
           if kts.is_file():
               path = kts
               source = path.read_text(encoding="utf-8")
-              source, count = re.subn(r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)", "compileSdk = 36", source, count=1)
+              source, count = re.subn(r"compileSdk\\s*=\\s*(?:flutter\\.compileSdkVersion|[0-9]+)", "compileSdk = 36", source, count=1)
           elif groovy.is_file():
               path = groovy
               source = path.read_text(encoding="utf-8")
-              source, count = re.subn(r"compileSdkVersion\s+(?:flutter\.compileSdkVersion|[0-9]+)", "compileSdkVersion 36", source, count=1)
+              source, count = re.subn(r"compileSdkVersion\\s+(?:flutter\\.compileSdkVersion|[0-9]+)", "compileSdkVersion 36", source, count=1)
           else:
               raise SystemExit("Android app Gradle build file is missing")
           if count != 1:
@@ -174,9 +174,16 @@ jobs:
         run: |
           set -euo pipefail
           cat > android/force-compile-sdk.gradle <<'GRADLE'
-          subprojects { subproject ->
-              subproject.plugins.withId("com.android.library") {
-                  subproject.extensions.getByName("android").compileSdkVersion(36)
+          // Flutter/AGP configures plugin projects during their own evaluation.
+          // Apply the final compile SDK after every project has been evaluated,
+          // before Gradle creates and executes Android variant tasks.
+          gradle.projectsEvaluated {
+              rootProject.subprojects.each { subproject ->
+                  def androidExtension = subproject.extensions.findByName("android")
+                  if (androidExtension != null) {
+                      androidExtension.compileSdkVersion(36)
+                      println("Aligned ${subproject.path} compileSdk to 36")
+                  }
               }
           }
           GRADLE
