@@ -169,33 +169,66 @@ jobs:
           print("Android compile SDK set to 36.")
           PY
 
-      - name: Align Android library plugins with API 36
-        working-directory: project
-        run: |
-          set -euo pipefail
-          cat > android/force-compile-sdk.gradle <<'GRADLE'
-          // Register before each plugin project is evaluated. The Android library
-          // plugin callback runs as soon as the plugin is applied, before the
-          // module build script configures variants or reads compileSdk.
-          gradle.beforeProject { subproject ->
-              if (subproject != rootProject) {
-                  subproject.plugins.withId("com.android.library") {
-                      def androidExtension = subproject.extensions.findByName("android")
-                      if (androidExtension != null) {
-                          androidExtension.compileSdkVersion(36)
-                          println("Aligned ${subproject.path} compileSdk to 36")
-                      }
-                  }
-              }
-          }
-          GRADLE
-          if ! grep -q 'force-compile-sdk.gradle' android/build.gradle.kts; then
-            printf '\napply(from = "force-compile-sdk.gradle")\n' >> android/build.gradle.kts
-          fi
-
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get
+
+      - name: Align resolved Android plugin compile SDK with API 36
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          plugin_root = Path.home() / ".pub-cache" / "hosted" / "pub.dev"
+          if not plugin_root.is_dir():
+              raise SystemExit("Resolved pub.dev package cache was not found.")
+
+          declaration = re.compile(
+              r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$"
+          )
+          required = {
+              "file_picker",
+              "flutter_plugin_android_lifecycle",
+          }
+          found = set()
+          changed = []
+          for package in plugin_root.iterdir():
+              if not package.is_dir():
+                  continue
+              package_name = package.name.rsplit("-", 1)[0]
+              android = package / "android"
+              if not android.is_dir():
+                  continue
+              for gradle_file in (
+                  *android.glob("build.gradle"),
+                  *android.glob("build.gradle.kts"),
+              ):
+                  source = gradle_file.read_text(encoding="utf-8")
+                  matches = list(declaration.finditer(source))
+                  if not matches:
+                      continue
+                  found.add(package_name)
+                  replacement = (
+                      r"\\g<1>compileSdk = 36"
+                      if gradle_file.suffix == ".kts"
+                      else r"\\g<1>compileSdkVersion 36"
+                  )
+                  updated = declaration.sub(replacement, source)
+                  if updated != source:
+                      gradle_file.write_text(updated, encoding="utf-8")
+                      changed.append(f"{package.name}/{gradle_file.name}")
+
+          missing = required - found
+          if missing:
+              raise SystemExit(
+                  "Could not locate Android compileSdk declarations for: "
+                  + ", ".join(sorted(missing))
+              )
+          print("Android plugin compile SDK aligned to API 36.")
+          print("Patched files: " + (", ".join(changed) if changed else "none"))
+          PY
 
       - name: Install Android API 36
         run: |
