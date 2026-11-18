@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch_id": "trusted_sources_batch_001",
-  "release_status": "approved_source_checked",
+  "release_status": "review_pending",
   "locale": "ar",
   "editorial_note": "Arabic matn transcribed from the cited hadith pages and checked against their displayed source references. English translations are excluded. Distinct Bukhari and Muslim wordings remain separate.",
   "sources": [
@@ -13,7 +13,7 @@
       "license": "CC0-1.0 للبيانات المهيكلة في Open Hadith Data v1.1.0؛ النص العربي الأصلي بحسب تصريح الناشر ضمن الملك العام",
       "source_url": "https://sunnah.com/bukhari",
       "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
+      "verification_status": "source_checksum_verified",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر."
     },
@@ -25,7 +25,7 @@
       "license": "CC0-1.0 للبيانات المهيكلة في Open Hadith Data v1.1.0؛ النص العربي الأصلي بحسب تصريح الناشر ضمن الملك العام",
       "source_url": "https://sunnah.com/muslim",
       "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
+      "verification_status": "source_checksum_verified",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "تمت مراجعة النصوص المدرجة في هذه الدفعة مع صفحات الأحاديث المباشرة. لا يعني ذلك اعتماد كل روايات قاعدة المصدر."
     }
