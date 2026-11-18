@@ -205,7 +205,7 @@ class AppSettings extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -246,6 +246,30 @@ class AppDatabase extends _$AppDatabase {
       if (from < 10) {
         await m.createTable(nightPrayerLogs);
         await m.createTable(quranDailyLogs);
+      }
+      if (from < 11) {
+        // Earlier seed versions could mark these source batches approved without
+        // a qualified reviewer signing the exact payload. Fail closed on upgrade.
+        const unreviewedSources = [
+          'sahih_bukhari_sunnahcom_v1',
+          'sahih_muslim_sunnahcom_v1',
+          'sunan_abi_dawud_sunnahcom_v1',
+          'hisn_al_muslim_qahtani_islamhouse_v1436',
+        ];
+        final sourceList = unreviewedSources.map((id) => "'$id'").join(',');
+        await m.database.customStatement(
+          "UPDATE athkar_catalog SET verification_status = 'review_pending' "
+          "WHERE source_id IN ($sourceList) AND verification_status = 'approved'",
+        );
+        await m.database.customStatement(
+          "UPDATE hadith_catalog SET verification_status = 'review_pending' "
+          "WHERE source_id IN ($sourceList) AND verification_status = 'approved'",
+        );
+        await m.database.customStatement(
+          "UPDATE content_source_registry "
+          "SET verification_status = 'source_checksum_verified', verified_at = NULL, reviewer = NULL "
+          "WHERE source_id IN ($sourceList) AND verification_status = 'approved'",
+        );
       }
     },
   );
