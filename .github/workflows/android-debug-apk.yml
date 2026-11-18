@@ -186,7 +186,7 @@ jobs:
               raise SystemExit("Resolved pub.dev package cache was not found.")
 
           declaration = re.compile(
-              r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$"
+              r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$"
           )
           required = {
               "file_picker",
@@ -211,9 +211,9 @@ jobs:
                       continue
                   found.add(package_name)
                   replacement = (
-                      r"\\g<1>compileSdk = 36"
+                      r"\g<1>compileSdk = 36"
                       if gradle_file.suffix == ".kts"
-                      else r"\\g<1>compileSdkVersion 36"
+                      else r"\g<1>compileSdkVersion 36"
                   )
                   updated = declaration.sub(replacement, source)
                   if updated != source:
