@@ -156,11 +156,11 @@ jobs:
           if kts.is_file():
               path = kts
               source = path.read_text(encoding="utf-8")
-              source, count = re.subn(r"compileSdk\\s*=\\s*(?:flutter\\.compileSdkVersion|[0-9]+)", "compileSdk = 36", source, count=1)
+              source, count = re.subn(r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)", "compileSdk = 36", source, count=1)
           elif groovy.is_file():
               path = groovy
               source = path.read_text(encoding="utf-8")
-              source, count = re.subn(r"compileSdkVersion\\s+(?:flutter\\.compileSdkVersion|[0-9]+)", "compileSdkVersion 36", source, count=1)
+              source, count = re.subn(r"compileSdkVersion\s+(?:flutter\.compileSdkVersion|[0-9]+)", "compileSdkVersion 36", source, count=1)
           else:
               raise SystemExit("Android app Gradle build file is missing")
           if count != 1:
