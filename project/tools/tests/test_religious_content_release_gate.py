@@ -43,3 +43,24 @@ def test_smart_search_never_indexes_pending_hadith():
     source = (ROOT / 'lib/features/search/presentation/search_screen.dart').read_text(encoding='utf-8')
     assert "r.verificationStatus.equals('approved')" in source
     assert "r.verificationStatus.isIn(['approved', 'review_pending'])" not in source
+
+
+def test_unreviewed_quran_is_not_readable_or_searchable():
+    repository = (ROOT / 'lib/features/quran/data/quran_repository.dart').read_text(encoding='utf-8')
+    search = (ROOT / 'lib/features/search/presentation/search_screen.dart').read_text(encoding='utf-8')
+    assert "source.verificationStatus == 'verified'" in repository
+    assert 'hasReadableQuran async => hasPublishableQuran' in repository
+    assert 'QuranRepository(db).hasPublishableQuran' in search
+    assert "s.verificationStatus.isIn(['verified', 'checksum_verified_pending_review'])" not in repository
+
+
+def test_android_declares_only_required_network_and_user_feature_permissions():
+    manifest = (ROOT / 'android/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8')
+    assert 'android.permission.INTERNET' in manifest
+    assert 'android.permission.ACCESS_FINE_LOCATION' in manifest
+    assert 'android.permission.ACCESS_COARSE_LOCATION' in manifest
+    assert 'android.permission.POST_NOTIFICATIONS' in manifest
+    assert 'android.permission.SCHEDULE_EXACT_ALARM' in manifest
+    assert 'android.permission.RECEIVE_BOOT_COMPLETED' in manifest
+    assert 'android.permission.CAMERA' not in manifest
+    assert 'android.permission.RECORD_AUDIO' not in manifest
