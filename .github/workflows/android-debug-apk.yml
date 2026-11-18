@@ -174,12 +174,9 @@ jobs:
         run: |
           set -euo pipefail
           cat > android/force-compile-sdk.gradle <<'GRADLE'
-          subprojects {
-              afterEvaluate {
-                  def androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      androidExtension.compileSdkVersion(36)
-                  }
+          subprojects { subproject ->
+              subproject.plugins.withId("com.android.library") {
+                  subproject.extensions.getByName("android").compileSdkVersion(36)
               }
           }
           GRADLE
