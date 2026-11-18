@@ -54,29 +54,42 @@ class AdhanAudioService {
     const initializationSettings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(
-        requestAlertPermission: true,
+        requestAlertPermission: false,
         requestBadgePermission: false,
-        requestSoundPermission: true,
+        requestSoundPermission: false,
       ),
     );
 
     await _notifications.initialize(initializationSettings);
+    _initialized = true;
+  }
+
+  /// Called only after the user explicitly enables a prayer notification.
+  Future<bool> requestPermissions() async {
+    await initialize();
     final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
-    await androidPlugin?.requestNotificationsPermission();
-    await androidPlugin?.requestExactAlarmsPermission();
-    await _notifications
+    if (androidPlugin != null) {
+      final notificationsGranted =
+          await androidPlugin.requestNotificationsPermission() ?? false;
+      if (!notificationsGranted) return false;
+      final exactAlarmsGranted =
+          await androidPlugin.requestExactAlarmsPermission() ?? false;
+      return exactAlarmsGranted;
+    }
+    final iosPlugin = _notifications
         .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, sound: true);
-
-    _initialized = true;
+            IOSFlutterLocalNotificationsPlugin>();
+    if (iosPlugin != null) {
+      return await iosPlugin.requestPermissions(alert: true, sound: true) ?? false;
+    }
+    return true;
   }
 
   Future<bool> isPrayerEnabled(PrayerName prayer) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_prayerKey(prayer)) ?? true;
+    return prefs.getBool(_prayerKey(prayer)) ?? false;
   }
 
   Future<void> setPrayerEnabled(PrayerName prayer, bool enabled) async {
@@ -86,7 +99,7 @@ class AdhanAudioService {
 
   Future<bool> isReminderEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_reminderEnabledKey) ?? true;
+    return prefs.getBool(_reminderEnabledKey) ?? false;
   }
 
   Future<void> setReminderEnabled(bool enabled) async {
