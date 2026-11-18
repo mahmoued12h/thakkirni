@@ -149,6 +149,13 @@ class HadithCatalog extends Table {
   TextColumn get topic => text()();
   TextColumn get sourceId => text()();
   TextColumn get verificationStatus => text()();
+  TextColumn get sourceEdition => text().nullable()();
+  TextColumn get sourceNumbering => text().nullable()();
+  TextColumn get sourceUrl => text().nullable()();
+  TextColumn get sourceVersion => text().nullable()();
+  TextColumn get gradingAuthority => text().nullable()();
+  TextColumn get reviewer => text().nullable()();
+  DateTimeColumn get reviewedAt => dateTime().nullable()();
   @override
   Set<Column> get primaryKey => {hadithId};
 }
@@ -205,7 +212,7 @@ class AppSettings extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -270,6 +277,17 @@ class AppDatabase extends _$AppDatabase {
           "SET verification_status = 'source_checksum_verified', verified_at = NULL, reviewer = NULL "
           "WHERE source_id IN ($sourceList) AND verification_status = 'approved'",
         );
+      }
+      if (from < 12) {
+        // Preserve existing hadith rows while adding per-record provenance and
+        // named editorial review fields. Nullable until each record is audited.
+        await m.addColumn(hadithCatalog, hadithCatalog.sourceEdition);
+        await m.addColumn(hadithCatalog, hadithCatalog.sourceNumbering);
+        await m.addColumn(hadithCatalog, hadithCatalog.sourceUrl);
+        await m.addColumn(hadithCatalog, hadithCatalog.sourceVersion);
+        await m.addColumn(hadithCatalog, hadithCatalog.gradingAuthority);
+        await m.addColumn(hadithCatalog, hadithCatalog.reviewer);
+        await m.addColumn(hadithCatalog, hadithCatalog.reviewedAt);
       }
     },
   );
