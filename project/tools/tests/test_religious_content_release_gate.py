@@ -64,3 +64,19 @@ def test_android_declares_only_required_network_and_user_feature_permissions():
     assert 'android.permission.RECEIVE_BOOT_COMPLETED' in manifest
     assert 'android.permission.CAMERA' not in manifest
     assert 'android.permission.RECORD_AUDIO' not in manifest
+
+
+def test_location_and_notification_permissions_are_contextual_and_opt_in():
+    shell = (ROOT / 'lib/features/home/presentation/home_shell.dart').read_text(encoding='utf-8')
+    home = (ROOT / 'lib/features/home/presentation/home_screen.dart').read_text(encoding='utf-8')
+    adhan = (ROOT / 'lib/features/prayers/data/adhan_audio_service.dart').read_text(encoding='utf-8')
+    settings = (ROOT / 'lib/features/prayers/presentation/adhan_settings_card.dart').read_text(encoding='utf-8')
+    assert 'final Set<int> _visited = {0}' in shell
+    assert '_visited.contains(i) ? pages[i]' in shell
+    assert 'ref.watch(prayerScheduleProvider)' not in home
+    assert 'requestAlertPermission: false' in adhan
+    assert 'requestSoundPermission: false' in adhan
+    assert 'requestPermissions()' in adhan
+    assert "prefs.getBool(_prayerKey(prayer)) ?? false" in adhan
+    assert "prefs.getBool(_reminderEnabledKey) ?? false" in adhan
+    assert 'value && !await service.requestPermissions()' in settings
