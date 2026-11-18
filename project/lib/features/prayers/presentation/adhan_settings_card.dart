@@ -49,7 +49,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
       }
       _reminderEnabled = await service.isReminderEnabled();
       _audioPath = await service.getAdhanFilePath();
-      await _reschedule();
+      if (_enabled.values.any((value) => value) || _reminderEnabled) {
+        await _reschedule();
+      }
     } catch (error) {
       _showMessage('تعذر إعداد الإشعارات: $error');
     } finally {
@@ -71,12 +73,15 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   }
 
   Future<void> _setPrayer(PrayerName prayer, bool value) async {
-    setState(() {
-      _enabled[prayer] = value;
-      _working = true;
-    });
+    setState(() => _working = true);
     try {
-      await ref.read(adhanAudioServiceProvider).setPrayerEnabled(prayer, value);
+      final service = ref.read(adhanAudioServiceProvider);
+      if (value && !await service.requestPermissions()) {
+        _showMessage('لم يتم منح إذن الإشعارات أو التنبيه الدقيق؛ لم يتم تفعيل التنبيه.');
+        return;
+      }
+      setState(() => _enabled[prayer] = value);
+      await service.setPrayerEnabled(prayer, value);
       await _reschedule();
       _showMessage(value
           ? 'تم تفعيل تنبيه ${_arabicName(prayer)}'
@@ -89,12 +94,15 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   }
 
   Future<void> _setReminder(bool value) async {
-    setState(() {
-      _reminderEnabled = value;
-      _working = true;
-    });
+    setState(() => _working = true);
     try {
-      await ref.read(adhanAudioServiceProvider).setReminderEnabled(value);
+      final service = ref.read(adhanAudioServiceProvider);
+      if (value && !await service.requestPermissions()) {
+        _showMessage('لم يتم منح إذن الإشعارات أو التنبيه الدقيق؛ لم يتم تفعيل التذكير.');
+        return;
+      }
+      setState(() => _reminderEnabled = value);
+      await service.setReminderEnabled(value);
       await _reschedule();
     } catch (error) {
       _showMessage('تعذر تحديث التذكير: $error');

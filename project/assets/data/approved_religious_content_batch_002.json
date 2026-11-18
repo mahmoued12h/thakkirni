@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch_id": "trusted_sources_batch_002",
-  "release_status": "approved_source_checked",
+  "release_status": "review_pending",
   "locale": "ar",
   "editorial_note": "تمت مطابقة الذكرين الأول والثاني مع أبواب حصن المسلم المنشورة؛ مع إبقاء التخريج الأصلي لكل ذكر. دعاء العافية الثالث لم يُنسب إلى حصن المسلم لعدم ثبوت مطابقته النصية في النسخة التي تمت مراجعتها، وبقي منسوبًا إلى سنن أبي داود.",
   "sources": [
@@ -13,7 +13,7 @@
       "license": "بيانات المصدر المثبتة في مراجعة الدفعة الأولى؛ نصوص الأحاديث العربية من المصدر المحدد",
       "source_url": "https://sunnah.com/bukhari",
       "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
+      "verification_status": "source_checksum_verified",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "تثبت الدفعة الجديدة روابط كل رواية على حدة، ولا يمتد الاعتماد إلى بقية أحاديث الكتاب."
     },
@@ -25,7 +25,7 @@
       "license": "بيانات المصدر المثبتة في مراجعة الدفعة الأولى؛ نصوص الأحاديث العربية من المصدر المحدد",
       "source_url": "https://sunnah.com/muslim",
       "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
+      "verification_status": "source_checksum_verified",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "تثبت الدفعة الجديدة روابط كل رواية على حدة، ولا يمتد الاعتماد إلى بقية أحاديث الكتاب."
     },
@@ -37,7 +37,7 @@
       "license": "بيانات المصدر المهيكلة ضمن أرشيف Open Hadith Data v1.1.0 بترخيص CC0-1.0؛ تم التحقق من نص الرواية عبر الصفحة المباشرة. لا يُعاد نشر أي ترجمة.",
       "source_url": "https://sunnah.com/abudawud",
       "sha256": "13ffb061ea3afbfb009c015d76daf4a5c131fa966574f77ab8c2841a019972d2",
-      "verification_status": "approved",
+      "verification_status": "source_checksum_verified",
       "reviewer": "مراجعة مطابقة النص والمرجع",
       "notes": "لم يُنشر hash لملف المصدر؛ المرجع صفحة الحديث المباشرة. الدرجة منقولة كما تظهر في الصفحة عن الألباني."
     },
@@ -49,7 +49,7 @@
       "license": "نُقلت مقتطفات قصيرة مع نسبة الكتاب والمؤلف والتخريج. لا يُعاد نشر نسخة الكتاب كاملة قبل مراجعة شروط ترخيص الطبعة المحددة.",
       "source_url": "https://islamhouse.com/ar/books/2522",
       "sha256": "",
-      "verification_status": "approved",
+      "verification_status": "source_checksum_verified",
       "reviewer": "مطابقة موضع النص في الكتاب والتخريج المذكور",
       "notes": "صفحة الكتاب تعرض الفهرس والنصوص؛ مواضع الذكرين: 1 أذكار الاستيقاظ، و105 أذكار النوم. التخريج الأصلي محفوظ لكل ذكر."
     }

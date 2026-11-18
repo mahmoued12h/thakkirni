@@ -69,12 +69,12 @@ BATCH = ROOT / 'assets' / 'data' / 'approved_religious_content_batch_001.json'
 
 def test_approved_batch_has_traceable_sources_and_arabic_records():
     data = json.loads(BATCH.read_text(encoding='utf-8'))
-    assert data['release_status'] == 'approved_source_checked'
+    assert data['release_status'] == 'review_pending'
     source_ids = {source['source_id'] for source in data['sources']}
     assert len(source_ids) == len(data['sources'])
     for source in data['sources']:
         assert source['source_url'].startswith('https://')
-        assert source['verification_status'] == 'approved'
+        assert source['verification_status'] == 'source_checksum_verified'
         assert source['sha256']
     all_ids = []
     for record in data['athkar']:
@@ -96,7 +96,8 @@ def test_seed_installs_only_batch_ids_and_is_non_destructive():
     assert 'approved_religious_content_batch_001.json' in seed
     assert 'insertOnConflictUpdate' not in seed
     assert 'db.delete(' not in seed
-    assert "verificationStatus: 'approved'" in seed
+    assert "verificationStatus: 'approved'" not in seed
+    assert "verificationStatus: 'review_pending'" in seed
 
 
 def test_virtue_hadiths_are_shown_in_their_dedicated_tab():
@@ -108,14 +109,14 @@ BATCH_002 = ROOT / 'assets' / 'data' / 'approved_religious_content_batch_002.jso
 
 def test_second_batch_records_are_complete_and_traceable():
     data = json.loads(BATCH_002.read_text(encoding='utf-8'))
-    assert data['release_status'] == 'approved_source_checked'
+    assert data['release_status'] == 'review_pending'
     source_ids = {source['source_id'] for source in data['sources']}
     assert len(source_ids) == len(data['sources'])
     for source in data['sources']:
         assert source['source_url'].startswith('https://')
         assert source['sha256'] == '' or len(source['sha256']) == 64
         assert source['license'].strip()
-        assert source['verification_status'] == 'approved'
+        assert source['verification_status'] == 'source_checksum_verified'
     all_ids = []
     for item in data['athkar']:
         all_ids.append(item['item_id'])
@@ -147,12 +148,12 @@ BATCH_003 = ROOT / 'assets' / 'data' / 'approved_religious_content_batch_003.jso
 
 def test_third_batch_records_are_unique_and_reference_declared_sources():
     data = json.loads(BATCH_003.read_text(encoding='utf-8'))
-    assert data['release_status'] == 'approved_source_checked'
+    assert data['release_status'] == 'review_pending'
     source_ids = {source['source_id'] for source in data['sources']}
     assert len(source_ids) == len(data['sources'])
     for source in data['sources']:
         assert source['source_url'].startswith('https://')
-        assert source['verification_status'] == 'approved'
+        assert source['verification_status'] == 'source_checksum_verified'
         assert source['license'].strip()
         assert source['sha256'] == '' or len(source['sha256']) == 64
     ids = []

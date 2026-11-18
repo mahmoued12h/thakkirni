@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../quran/presentation/quran_screen.dart';
+import '../../quran/data/quran_repository.dart';
 import '../../athkar/presentation/athkar_screen.dart';
 import '../domain/arabic_search_normalizer.dart';
 
@@ -43,9 +44,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Future<void> _readCatalogs() async {
     final db = ref.read(appDatabaseProvider);
-    final quran = await db.select(db.quranAyahs).get();
+    // Do not expose checksum-only Quran previews through smart search.
+    final quranAvailable = await QuranRepository(db).hasPublishableQuran;
+    final quran = quranAvailable ? await db.select(db.quranAyahs).get() : [];
+    // Search must obey the same publication gate as the hadith library UI.
+    // Pending source records are never exposed through search snippets.
     final hadith = await (db.select(db.hadithCatalog)
-          ..where((r) => r.verificationStatus.isIn(['approved', 'review_pending']))).get();
+          ..where((r) => r.verificationStatus.equals('approved'))).get();
     final athkar = await (db.select(db.athkarCatalog)
           ..where((r) => r.verificationStatus.equals('approved'))).get();
     final tafsir = await db.select(db.quranTafsirEntries).get();
@@ -95,8 +100,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     setState(() => _loading = true);
     try {
-      // Load approved and review-pending offline catalogs once; subsequent keystrokes
-      // filter the in-memory index instead of repeatedly reading SQLite.
+      // Load published offline catalogs once; subsequent keystrokes filter the
+      // in-memory index instead of repeatedly reading SQLite.
       await _loadCatalogs();
       if (!mounted || requestId != _requestId) return;
       setState(() {

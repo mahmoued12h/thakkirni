@@ -15,8 +15,7 @@ class QuranRepository {
       db.select(db.contentSourceRegistry).watch().asyncExpand((sources) {
         final verified = sources.any((source) =>
             source.contentType == 'quran_hafs_uthmani' &&
-            (source.verificationStatus == 'verified' ||
-                source.verificationStatus == 'checksum_verified_pending_review'));
+            source.verificationStatus == 'verified');
         if (!verified) return Stream.value(<QuranChapter>[]);
         return (db.select(db.quranChapters)
               ..orderBy([(t) => OrderingTerm.asc(t.chapterNumber)]))
@@ -57,15 +56,9 @@ class QuranRepository {
         .get();
   }
 
-  /// True for checksum-verified preview content as well as editorially approved content.
-  /// This enables in-app inspection without changing the source's publication status.
-  Future<bool> get hasReadableQuran async {
-    final sources = await (db.select(db.contentSourceRegistry)
-          ..where((s) => s.contentType.equals('quran_hafs_uthmani') &
-              s.verificationStatus.isIn(['verified', 'checksum_verified_pending_review'])))
-        .get();
-    return sources.isNotEmpty;
-  }
+  /// Only an explicitly reviewed and approved Mushaf is readable in the user UI.
+  /// Checksum verification alone never publishes Quran text.
+  Future<bool> get hasReadableQuran async => hasPublishableQuran;
 
   Future<bool> get hasPublishableQuran async {
     final sources = await (db.select(db.contentSourceRegistry)

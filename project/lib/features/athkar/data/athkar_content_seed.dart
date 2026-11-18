@@ -5,8 +5,8 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 
-/// Installs source-checked publication batches bundled with the app.
-/// Idempotent and non-destructive: existing rows are never overwritten/deleted.
+/// Installs bundled religious content as review-pending data.
+/// Checksum/source metadata is not scholarly approval. Existing rows are preserved.
 class AthkarContentSeed {
   const AthkarContentSeed._();
 
@@ -23,10 +23,6 @@ class AthkarContentSeed {
 
       await db.transaction(() async {
         final now = DateTime.now();
-        final sourceIds = (decoded['sources'] as List<dynamic>)
-            .map((source) => (source as Map<String, dynamic>)['source_id'] as String)
-            .toList();
-
         for (final source in decoded['sources'] as List<dynamic>) {
           final item = source as Map<String, dynamic>;
           final sourceId = item['source_id'] as String;
@@ -44,10 +40,10 @@ class AthkarContentSeed {
               license: item['license'] as String,
               sourceUrl: item['source_url'] as String,
               sha256: item['sha256'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'source_checksum_verified',
               retrievedAt: now,
               verifiedAt: Value(now),
-              reviewer: Value(item['reviewer'] as String?),
+              reviewer: const Value(null),
               notes: Value(item['notes'] as String?),
             ),
           );
@@ -72,7 +68,7 @@ class AthkarContentSeed {
               virtue: Value(item['virtue'] as String?),
               sourceReference: item['source_reference'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'review_pending',
             ),
           );
         }
@@ -95,16 +91,18 @@ class AthkarContentSeed {
               grade: item['grade'] as String,
               topic: item['topic'] as String,
               sourceId: item['source_id'] as String,
-              verificationStatus: 'approved',
+              verificationStatus: 'review_pending',
+              sourceEdition: Value(item['source_edition'] as String?),
+              sourceNumbering: Value(item['source_numbering'] as String?),
+              sourceUrl: Value(item['source_url'] as String?),
+              sourceVersion: Value(item['source_version'] as String?),
+              gradingAuthority: Value(item['grading_authority'] as String?),
+              reviewer: const Value(null),
+              reviewedAt: const Value(null),
             ),
           );
         }
 
-        await (db.update(db.contentSourceRegistry)
-              ..where((row) => row.sourceId.isIn(sourceIds)))
-            .write(const ContentSourceRegistryCompanion(
-          verificationStatus: Value('approved'),
-        ));
       });
     }
   }
@@ -159,6 +157,13 @@ class AthkarContentSeed {
           topic: item['topic'] as String,
           sourceId: sourceId,
           verificationStatus: 'review_pending',
+          sourceEdition: Value('Arabic Sahih Muslim, pinned upstream ref ${decoded['source_ref']}'),
+          sourceNumbering: Value('Upstream hadithnumber field; numbering scheme requires editorial confirmation'),
+          sourceUrl: Value(item['source_url'] as String?),
+          sourceVersion: Value('fawazahmed0/hadith-api ref ${decoded['source_ref']}'),
+          gradingAuthority: const Value(null),
+          reviewer: const Value(null),
+          reviewedAt: const Value(null),
         ));
       }
       for (var start = 0; start < pending.length; start += 300) {
