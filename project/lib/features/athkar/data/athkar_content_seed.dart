@@ -92,6 +92,13 @@ class AthkarContentSeed {
               topic: item['topic'] as String,
               sourceId: item['source_id'] as String,
               verificationStatus: 'review_pending',
+              sourceEdition: Value(item['source_edition'] as String?),
+              sourceNumbering: Value(item['source_numbering'] as String?),
+              sourceUrl: Value(item['source_url'] as String?),
+              sourceVersion: Value(item['source_version'] as String?),
+              gradingAuthority: Value(item['grading_authority'] as String?),
+              reviewer: const Value(null),
+              reviewedAt: const Value(null),
             ),
           );
         }
@@ -150,6 +157,13 @@ class AthkarContentSeed {
           topic: item['topic'] as String,
           sourceId: sourceId,
           verificationStatus: 'review_pending',
+          sourceEdition: Value('Arabic Sahih Muslim, pinned upstream ref ${decoded['source_ref']}'),
+          sourceNumbering: Value('Upstream hadithnumber field; numbering scheme requires editorial confirmation'),
+          sourceUrl: Value(item['source_url'] as String?),
+          sourceVersion: Value('fawazahmed0/hadith-api ref ${decoded['source_ref']}'),
+          gradingAuthority: const Value(null),
+          reviewer: const Value(null),
+          reviewedAt: const Value(null),
         ));
       }
       for (var start = 0; start < pending.length; start += 300) {
