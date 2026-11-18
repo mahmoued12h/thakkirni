@@ -35,6 +35,17 @@ jobs:
       - name: Prepare and verify pinned Sahih Muslim offline review data
         run: python3 .github/scripts/prepare_sahih_muslim_review.py
 
+      - name: Reclaim unused runner disk space
+        run: |
+          set -euo pipefail
+          echo "Disk space before cleanup:"
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell
+          sudo rm -rf /usr/local/lib/android/sdk/system-images
+          docker system prune -af || true
+          echo "Disk space after cleanup:"
+          df -h /
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -157,6 +168,24 @@ jobs:
           path.write_text(source, encoding="utf-8")
           print("Android compile SDK set to 36.")
           PY
+
+      - name: Align Android library plugins with API 36
+        working-directory: project
+        run: |
+          set -euo pipefail
+          cat > android/force-compile-sdk.gradle <<'GRADLE'
+          subprojects {
+              afterEvaluate {
+                  def androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      androidExtension.compileSdkVersion(36)
+                  }
+              }
+          }
+          GRADLE
+          if ! grep -q 'force-compile-sdk.gradle' android/build.gradle.kts; then
+            printf '\napply(from = "force-compile-sdk.gradle")\n' >> android/build.gradle.kts
+          fi
 
       - name: Resolve dependencies
         working-directory: project
