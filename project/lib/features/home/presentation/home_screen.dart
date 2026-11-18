@@ -188,7 +188,17 @@ class _PrayerCard extends StatelessWidget {
   );
 }
 
-final requiredIds = items.map((item) => item.itemId).toSet();
+class _DailyHabitCard extends StatelessWidget {
+  const _DailyHabitCard({required this.database});
+
+  final AppDatabase database;
+
+  String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  int _streak(List<AthkarCatalogData> items, List<AthkarProgressData> progress) {
+    if (items.isEmpty) return 0;
+    final requiredIds = items.map((item) => item.itemId).toSet();
     final completedByDate = <String, Set<String>>{};
     for (final row in progress) {
       if (requiredIds.contains(row.itemId) && row.remaining <= 0) {
