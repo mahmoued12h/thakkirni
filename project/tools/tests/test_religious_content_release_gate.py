@@ -28,7 +28,7 @@ def test_bundled_seed_never_grants_religious_approval():
 
 def test_legacy_auto_approved_rows_are_demoted_on_database_upgrade():
     database = (ROOT / 'lib/core/database/app_database.dart').read_text(encoding='utf-8')
-    assert 'schemaVersion => 11' in database
+    assert 'schemaVersion => 12' in database
     assert "verification_status = 'review_pending'" in database
     assert "verification_status = 'source_checksum_verified'" in database
     assert 'verified_at = NULL, reviewer = NULL' in database
@@ -80,3 +80,12 @@ def test_location_and_notification_permissions_are_contextual_and_opt_in():
     assert "prefs.getBool(_prayerKey(prayer)) ?? false" in adhan
     assert "prefs.getBool(_reminderEnabledKey) ?? false" in adhan
     assert 'value && !await service.requestPermissions()' in settings
+
+
+def test_hadith_schema_can_record_exact_edition_grading_and_editorial_review():
+    database = (ROOT / 'lib/core/database/app_database.dart').read_text(encoding='utf-8')
+    for field in ('sourceEdition', 'sourceNumbering', 'sourceUrl', 'sourceVersion', 'gradingAuthority', 'reviewer', 'reviewedAt'):
+        assert f'get {field} =>' in database
+    assert 'if (from < 12)' in database
+    assert 'm.addColumn(hadithCatalog, hadithCatalog.gradingAuthority)' in database
+    assert 'm.addColumn(hadithCatalog, hadithCatalog.reviewedAt)' in database
