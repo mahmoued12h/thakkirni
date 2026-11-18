@@ -37,3 +37,9 @@ def test_legacy_auto_approved_rows_are_demoted_on_database_upgrade():
 def test_only_explicitly_approved_religious_records_reach_ui():
     source = (ROOT / 'lib/features/athkar/presentation/athkar_screen.dart').read_text(encoding='utf-8')
     assert source.count("verificationStatus.equals('approved')") == 2
+
+
+def test_smart_search_never_indexes_pending_hadith():
+    source = (ROOT / 'lib/features/search/presentation/search_screen.dart').read_text(encoding='utf-8')
+    assert "r.verificationStatus.equals('approved')" in source
+    assert "r.verificationStatus.isIn(['approved', 'review_pending'])" not in source
