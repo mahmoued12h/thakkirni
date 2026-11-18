@@ -187,3 +187,131 @@ class _PrayerCard extends StatelessWidget {
     ),
   );
 }
+
+final requiredIds = items.map((item) => item.itemId).toSet();
+    final completedByDate = <String, Set<String>>{};
+    for (final row in progress) {
+      if (requiredIds.contains(row.itemId) && row.remaining <= 0) {
+        completedByDate.putIfAbsent(row.dateKey, () => <String>{}).add(row.itemId);
+      }
+    }
+
+    bool completed(DateTime date) =>
+        (completedByDate[_dateKey(date)] ?? const <String>{}).containsAll(requiredIds);
+
+    var cursor = DateTime.now();
+    if (!completed(cursor)) {
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    var count = 0;
+    while (completed(cursor)) {
+      count++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return count;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final catalogStream = (database.select(database.athkarCatalog)
+          ..where((row) => row.verificationStatus.equals('approved') &
+              row.category.isIn(const ['morning', 'evening'])))
+        .watch();
+    return StreamBuilder<List<AthkarCatalogData>>(
+      stream: catalogStream,
+      builder: (context, catalogSnapshot) {
+        if (catalogSnapshot.hasError) return const SizedBox.shrink();
+        if (!catalogSnapshot.hasData) {
+          return const Card(child: Padding(
+            padding: EdgeInsets.all(16),
+            child: LinearProgressIndicator(),
+          ));
+        }
+        final items = catalogSnapshot.data!;
+        if (items.isEmpty) {
+          return Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.auto_awesome_outlined, color: theme.colorScheme.secondary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'سيظهر إنجاز أذكار الصباح والمساء هنا بعد اعتماد محتواها وإتاحته داخل التطبيق.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        return StreamBuilder<List<AthkarProgressData>>(
+          stream: database.select(database.athkarProgress).watch(),
+          builder: (context, progressSnapshot) {
+            if (!progressSnapshot.hasData) {
+              return const Card(child: Padding(
+                padding: EdgeInsets.all(16),
+                child: LinearProgressIndicator(),
+              ));
+            }
+            final progressRows = progressSnapshot.data!;
+            final today = _dateKey(DateTime.now());
+            final todayRows = <String, int>{
+              for (final row in progressRows.where((row) => row.dateKey == today))
+                row.itemId: row.remaining,
+            };
+            final completedCount = items.where((item) =>
+                (todayRows[item.itemId] ?? item.repeatCount) <= 0).length;
+            final ratio = completedCount / items.length;
+            final streak = _streak(items, progressRows);
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.local_fire_department_outlined, color: theme.colorScheme.secondary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'استمرارك في الذكر',
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Text('$streak يوم متتالٍ', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'أتممت $completedCount من ${items.length} من أذكار الصباح والمساء اليوم',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 9),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 9,
+                        backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      ratio >= 1 ? 'اكتمل ورد الأذكار اليوم، تقبّل الله منك 🌿' : 'كل ذكر تنجزه يقرّبك من إتمام وردك اليومي',
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
