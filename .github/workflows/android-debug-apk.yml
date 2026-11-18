@@ -174,15 +174,17 @@ jobs:
         run: |
           set -euo pipefail
           cat > android/force-compile-sdk.gradle <<'GRADLE'
-          // Flutter/AGP configures plugin projects during their own evaluation.
-          // Apply the final compile SDK after every project has been evaluated,
-          // before Gradle creates and executes Android variant tasks.
-          gradle.projectsEvaluated {
-              rootProject.subprojects.each { subproject ->
-                  def androidExtension = subproject.extensions.findByName("android")
-                  if (androidExtension != null) {
-                      androidExtension.compileSdkVersion(36)
-                      println("Aligned ${subproject.path} compileSdk to 36")
+          // Register before each plugin project is evaluated. The Android library
+          // plugin callback runs as soon as the plugin is applied, before the
+          // module build script configures variants or reads compileSdk.
+          gradle.beforeProject { subproject ->
+              if (subproject != rootProject) {
+                  subproject.plugins.withId("com.android.library") {
+                      def androidExtension = subproject.extensions.findByName("android")
+                      if (androidExtension != null) {
+                          androidExtension.compileSdkVersion(36)
+                          println("Aligned ${subproject.path} compileSdk to 36")
+                      }
                   }
               }
           }
