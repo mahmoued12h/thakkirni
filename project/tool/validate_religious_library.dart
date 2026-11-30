@@ -86,7 +86,7 @@ Future<void> main() async {
       }
 
       total += items.length;
-      stdout.writeln('OK: $path ($items.length records; editorial review pending)');
+      stdout.writeln('OK: $path (${items.length} records; editorial review pending)');
     } on FormatException catch (error) {
       stderr.writeln('INVALID: $path — $error');
       exitCode = 1;
