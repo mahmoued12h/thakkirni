@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../domain/hafs20_csv_parser.dart';
+import '../../mushaf/presentation/mushaf_page_reader_screen.dart';
 import '../../../core/localization/app_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/parser.dart' show parseFragment;
@@ -100,6 +101,17 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 )).toList()),
           loading: () => const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
           error: (_, __) => const Text('تعذر تحميل قائمة السور من قاعدة البيانات المحلية.'),
+        ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.auto_stories_rounded),
+            title: const Text('مصحف المدينة — عرض الصفحات'),
+            subtitle: const Text('قارئ ثابت من 604 صفحات؛ يتطلب حزمة الناشر المرخصة قبل تفعيل العرض'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const MushafPageReaderScreen(),
+            )),
+          ),
         ),
         Card(
           child: ListTile(

@@ -1,0 +1,51 @@
+name: Prepare official Madinah Mushaf pages
+
+on:
+  push:
+    branches:
+      - feat/mushaf-madinah-page-reader-v2
+    paths:
+      - .github/workflows/prepare-mushaf-pages.yml
+      - project/tool/prepare_mushaf_pages.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout reader branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/mushaf-madinah-page-reader-v2
+
+      - name: Install Inkscape
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y inkscape
+
+      - name: Download, verify and render official Hafs archive
+        working-directory: project
+        run: |
+          python3 tool/prepare_mushaf_pages.py --download-official --height 2400
+
+      - name: Package pending page assets
+        if: success()
+        working-directory: project
+        run: |
+          test "$(find assets/mushaf_madinah/pages -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 604
+          test -s assets/mushaf_madinah/page_checksums.pending.json
+          tar -czf /tmp/madinah-mushaf-pages-pending.tar.gz assets/mushaf_madinah/pages assets/mushaf_madinah/page_checksums.pending.json
+
+      - name: Upload pending page bundle
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madinah-mushaf-hafs-604-pages-pending-review
+          path: /tmp/madinah-mushaf-pages-pending.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

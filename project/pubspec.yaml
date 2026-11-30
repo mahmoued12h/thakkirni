@@ -55,6 +55,8 @@ flutter:
     - assets/svg/
     - assets/data/
     - assets/data/hafs20/
+    - assets/mushaf_madinah/
+    - assets/mushaf_madinah/pages/
     - assets/audio/
   fonts:
     - family: Hafs20
