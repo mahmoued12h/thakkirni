@@ -55,6 +55,7 @@ flutter:
     - assets/svg/
     - assets/data/
     - assets/data/hafs20/
+    - assets/data/religious_library/
     - assets/audio/
   fonts:
     - family: Hafs20
