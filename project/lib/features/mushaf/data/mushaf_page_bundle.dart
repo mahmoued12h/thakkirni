@@ -64,10 +64,11 @@ class MushafPageBundle {
       throw const MushafBundleNotApprovedException();
     }
 
+    final bundleId = (decoded['bundle_id'] as String? ?? '').trim();
     final publisher = (decoded['publisher'] as String? ?? '').trim();
     final edition = (decoded['edition'] as String? ?? '').trim();
     final riwayah = (decoded['riwayah'] as String? ?? '').trim();
-    if (publisher.isEmpty || edition.isEmpty || riwayah != 'Hafs an Asim') {
+    if (bundleId.isEmpty || publisher.isEmpty || edition.isEmpty || riwayah != 'Hafs an Asim') {
       throw const FormatException('بيانات الناشر أو الطبعة أو الرواية غير مكتملة.');
     }
 
@@ -84,6 +85,8 @@ class MushafPageBundle {
       final page = MushafPage.fromJson(row);
       if (page.number != index + 1 ||
           !page.asset.startsWith('assets/mushaf_madinah/pages/') ||
+          page.asset.contains('..') ||
+          page.asset.contains('\\\\') ||
           !RegExp(r'^[a-f0-9]{64}$').hasMatch(page.sha256) ||
           page.firstAyah.isEmpty ||
           page.lastAyah.isEmpty) {
@@ -97,7 +100,7 @@ class MushafPageBundle {
       publisher: publisher,
       riwayah: riwayah,
       pages: List.unmodifiable(pages),
-      bundleId: (decoded['bundle_id'] as String? ?? '').trim(),
+      bundleId: bundleId,
     );
   }
 
