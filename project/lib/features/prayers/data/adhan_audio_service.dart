@@ -15,6 +15,23 @@ import '../domain/prayer_schedule.dart';
 import 'location_service.dart';
 import 'prayer_calculation_service.dart';
 
+/// A bundled adhan recording shipped with the app. Every bundled recording
+/// is CC BY-SA 4.0 licensed; attribution lives in assets/audio/ATTRIBUTION.md
+/// and must stay with the app.
+class AdhanBundledSound {
+  const AdhanBundledSound({
+    required this.id,
+    required this.assetPath,
+    required this.titleAr,
+    required this.titleEn,
+  });
+
+  final String id;
+  final String assetPath;
+  final String titleAr;
+  final String titleEn;
+}
+
 /// Schedules prayer-time notifications and the optional 15-minute reminder.
 /// The same imported adhan recording is used for all five prayers.
 ///
@@ -94,11 +111,48 @@ class AdhanAudioService {
     await prefs.setBool(_reminderEnabledKey, enabled);
   }
 
+  /// Bundled recordings the user can pick without importing anything.
+  static const List<AdhanBundledSound> bundledSounds = [
+    AdhanBundledSound(
+      id: 'azan_andrewler',
+      assetPath: 'assets/audio/adhan_azan_andrewler.ogg',
+      titleAr: 'أذان (تسجيل Andrewler)',
+      titleEn: 'Adhan by Andrewler, CC BY-SA 4.0, Wikimedia Commons',
+    ),
+    AdhanBundledSound(
+      id: 'aaqib_azeez',
+      assetPath: 'assets/audio/adhan_aaqib_azeez.mp3',
+      titleAr: 'الأذان - عاقب عزيز',
+      titleEn: 'The Adhan by Aaqib Azeez, CC BY-SA 4.0, Wikimedia Commons',
+    ),
+  ];
+
+  static const String _assetPrefix = 'asset:';
+
   Future<String?> getAdhanFilePath() async {
     final prefs = await SharedPreferences.getInstance();
     final path = prefs.getString(_adhanPathKey);
-    if (path == null || !await File(path).exists()) return null;
+    if (path == null || path.startsWith(_assetPrefix)) return path;
+    if (!await File(path).exists()) return null;
     return path;
+  }
+
+  /// The currently selected adhan source: an `asset:`-prefixed bundled
+  /// recording, or a file path imported by the user. Null when nothing is
+  /// selected or the imported file was deleted.
+  Future<String?> getSelectedAdhanSource() => getAdhanFilePath();
+
+  /// Selects one of [bundledSounds] as the adhan recording.
+  Future<void> selectBundledAdhan(String soundId) async {
+    final sound = bundledSounds.cast<AdhanBundledSound?>().firstWhere(
+          (s) => s?.id == soundId,
+          orElse: () => null,
+        );
+    if (sound == null) {
+      throw ArgumentError('Unknown bundled adhan sound: $soundId');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_adhanPathKey, '$_assetPrefix${sound.assetPath}');
   }
 
   /// Imports one recording to app-private storage; it is shared by all prayers.
@@ -125,12 +179,16 @@ class AdhanAudioService {
   }
 
   Future<void> previewAdhan() async {
-    final path = await getAdhanFilePath();
-    if (path == null) {
-      throw StateError('لم يتم استيراد ملف الأذان بعد.');
+    final source = await getAdhanFilePath();
+    if (source == null) {
+      throw StateError('لم يتم اختيار تسجيل الأذان بعد.');
     }
     await _player.stop();
-    await _player.setFilePath(path);
+    if (source.startsWith(_assetPrefix)) {
+      await _player.setAsset(source.substring(_assetPrefix.length));
+    } else {
+      await _player.setFilePath(source);
+    }
     await _player.play();
   }
 

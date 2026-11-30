@@ -48,7 +48,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
         _enabled[prayer] = await service.isPrayerEnabled(prayer);
       }
       _reminderEnabled = await service.isReminderEnabled();
-      _audioPath = await service.getAdhanFilePath();
+      _audioPath = await service.getSelectedAdhanSource();
       await _reschedule();
     } catch (error) {
       _showMessage('تعذر إعداد الإشعارات: $error');
@@ -123,6 +123,42 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     }
   }
 
+  String? get _selectedBundledId {
+    final path = _audioPath;
+    if (path == null || !path.startsWith('asset:')) return null;
+    final asset = path.substring('asset:'.length);
+    for (final sound in AdhanAudioService.bundledSounds) {
+      if (sound.assetPath == asset) return sound.id;
+    }
+    return null;
+  }
+
+  String _selectionLabel() {
+    final path = _audioPath;
+    if (path == null) {
+      return 'لم يتم اختيار تسجيل بعد. اختر تسجيلًا جاهزًا أو استورد ملف أذان واحد ومعاينته داخل التطبيق.';
+    }
+    final bundledId = _selectedBundledId;
+    if (bundledId != null) {
+      final sound = AdhanAudioService.bundledSounds
+          .firstWhere((s) => s.id == bundledId);
+      return 'تم اختيار تسجيل: ${sound.titleAr}';
+    }
+    return 'تم اختيار تسجيل: ${path.split('/').last}';
+  }
+
+  Future<void> _selectBundled(AdhanBundledSound sound) async {
+    setState(() => _working = true);
+    try {
+      await ref.read(adhanAudioServiceProvider).selectBundledAdhan(sound.id);
+      if (mounted) setState(() => _audioPath = 'asset:${sound.assetPath}');
+    } catch (error) {
+      _showMessage('تعذر اختيار التسجيل: $error');
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -185,11 +221,26 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                   Text('تسجيل الأذان للمعاينة', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
-                    _audioPath == null
-                        ? 'لم يتم اختيار تسجيل بعد. يمكنك استيراد ملف أذان واحد ومعاينته داخل التطبيق.'
-                        : 'تم اختيار تسجيل: ${_audioPath!.split('/').last}',
+                    _selectionLabel(),
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                   ),
+                  const SizedBox(height: 6),
+                  for (final sound in AdhanAudioService.bundledSounds)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  _selectedBundledId == sound.id
+                      ? Icons.check_circle
+                      : Icons.circle_outlined,
+                  color: _selectedBundledId == sound.id
+                      ? colors.primary
+                      : colors.onSurfaceVariant,
+                ),
+                title: Text(sound.titleAr),
+                subtitle: Text(sound.titleEn, style: theme.textTheme.bodySmall),
+                onTap: _working ? null : () => _selectBundled(sound),
+              ),
                   const SizedBox(height: 10),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     OutlinedButton.icon(
