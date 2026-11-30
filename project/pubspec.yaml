@@ -55,9 +55,13 @@ flutter:
     - assets/svg/
     - assets/data/
     - assets/data/hafs20/
+    - assets/data/kfgqpc_hafs_v2/
     - assets/audio/
   fonts:
     - family: Hafs20
       fonts:
         - asset: assets/fonts/Hafs_20.ttf
+    - family: KfgqpcHafs
+      fonts:
+        - asset: assets/fonts/uthmanic_hafs_v20.ttf
   # Hafs20 remains a separately labelled review reader until its editorial release gate is complete.

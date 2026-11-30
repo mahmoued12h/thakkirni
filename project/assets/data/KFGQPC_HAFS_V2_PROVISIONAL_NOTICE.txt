@@ -1,0 +1,29 @@
+KFGQPC Uthmanic Hafs v2.0 data: PROVISIONAL SOURCE NOTICE
+
+Package: UthmanicHafs_v2-0.zip (King Fahd Glorious Qur'an Printing Complex,
+developer platform https://qurancomplex.gov.sa/quran-dev/).
+SHA-256 a7b0e5591945712ec5e4d6142938ae4d1e9b49bdc89dff06222789bfebdfd72c
+MD5     cf6841aea5b1d1fd70d032b43ff08278
+
+Status: the official site was unreachable when this file was obtained. The file
+came from an unofficial, unaffiliated mirror (github.com/quran-ws/kfgqpc-resources,
+CDN cdn.quran.ws). Its checksums were recomputed locally and equal the values
+the mirror records as published by the Complex. They were NOT compared against
+the official server. Re-verify against the official download when it is reachable.
+
+Structural checks done: 6,236 ayat, 114 surahs, unique ordered surah/ayah keys,
+pages 1 to 604 (never decreasing), line numbers 1 to 15.
+
+Not done: no ayah-by-ayah comparison with another edition; no visual font
+testing on Android; no qualified editorial review. The review status of all
+Quran content stays "pending" until a named qualified reviewer signs off on this
+exact edition. Do not change any approval flag because of this file.
+
+Terms: the Complex states its digital Madinah Mushaf may be used free of charge
+in software and websites (https://qurancomplex.gov.sa/mushaf-printing). The font
+EULA allows free use, copying and distribution but forbids selling, modifying,
+altering or reverse engineering the font: ship it unmodified with its EULA. No
+separate written redistribution licence for the CSV data files was found.
+
+The old page map (KFGQPC v18, community mirror) and Hafs 20 CSV must not be mixed
+with this package's page and line data.
