@@ -5,9 +5,11 @@ The app's fixed-page reader remains disabled until a complete, verified 604-page
 ## Official source
 
 - Publisher page: https://qurancomplex.gov.sa/mushaf-printing
-- Official download host referenced by the publisher: https://dm.qurancomplex.gov.sa/
+- Current official download portal: https://dm.qurancomplex.gov.sa/
+- Direct Hafs archive: https://dm.qurancomplex.gov.sa/Download/1441-AI-hafs.zip
+- The download portal currently publishes SHA-256 `280C5D71CA16AAEEB3A343BE1B92C76FA6DF71D0671E202C026FDE12402D9EEF` for this archive. The older qurancomplex.gov.sa page has displayed a different digest; use the digest shown beside the actual download on the official download portal and investigate any disagreement before proceeding.
 - Download the archive yourself from the publisher's page. Do not substitute a third-party mirror.
-- Copy the SHA-256 currently displayed on the publisher page. Do not reuse an old checksum from a previous documentation snapshot.
+- Copy the SHA-256 currently displayed beside the archive on the official download portal. The script intentionally requires it as an argument. The expected Illustrator filename pattern is a provisional parser assumption and must be checked against the downloaded archive listing before trusting a successful render.
 
 ## Preparation script
 
