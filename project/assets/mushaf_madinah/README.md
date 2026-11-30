@@ -9,19 +9,25 @@ The app's fixed-page reader remains disabled until a complete, verified 604-page
 - Direct Hafs archive: https://dm.qurancomplex.gov.sa/Download/1441-AI-hafs.zip
 - The download portal currently publishes SHA-256 `280C5D71CA16AAEEB3A343BE1B92C76FA6DF71D0671E202C026FDE12402D9EEF` for this archive. The older qurancomplex.gov.sa page has displayed a different digest; use the digest shown beside the actual download on the official download portal and investigate any disagreement before proceeding.
 - Download the archive yourself from the publisher's page. Do not substitute a third-party mirror.
-- Copy the SHA-256 currently displayed beside the archive on the official download portal. The script intentionally requires it as an argument. The expected Illustrator filename pattern is a provisional parser assumption and must be checked against the downloaded archive listing before trusting a successful render.
+- Copy the SHA-256 currently displayed beside the archive on the official download portal. The script has this published digest as its default and allows an explicit override if the publisher updates it. Its page-file matcher requires one uniquely numbered Illustrator file for each page 001–604; inspect the source archive and rendered pages before accepting the output.
 
 ## Preparation script
 
-From the `project/` directory, after downloading the archive and installing Python 3 plus Inkscape:
+From the `project/` directory, with Python 3 and Inkscape installed, the script can download directly from the publisher and prepare all pages:
 
 ```bash
-python tool/prepare_mushaf_pages.py /path/to/official-archive.zip --expected-sha256=<CURRENT_OFFICIAL_SHA256>
+python tool/prepare_mushaf_pages.py --download-official
+```
+
+Alternatively, pass an archive already downloaded from the official portal:
+
+```bash
+python tool/prepare_mushaf_pages.py /path/to/1441-AI-hafs.zip
 ```
 
 The script:
 1. Checks the archive against the exact SHA-256 supplied from the official publisher page.
-2. Requires a complete, sequential set of 604 Illustrator page files matching the naming pattern currently configured in the script.
+2. Requires one uniquely numbered Illustrator page file for every page from 001 through 604.
 3. Renders each page to PNG and records each image's SHA-256 in `assets/mushaf_madinah/page_checksums.pending.json`.
 4. Keeps the output explicitly pending; it does not create an approved app manifest.
 
