@@ -18,7 +18,6 @@ import zipfile
 from pathlib import Path
 
 OFFICIAL_URL = "https://dm.qurancomplex.gov.sa/Download/1441-AI-hafs.zip"
-OFFICIAL_SHA256 = "280c5d71ca16aaee b3a343be1b92c76fa6df71d0671e202c026fde12402d9eef".replace(" ", "")
 PAGE_PATTERN = re.compile(r"^(?P<page>\d{3})___Hafs39__DM\.ai$", re.IGNORECASE)
 EXPECTED_PAGES = 604
 
@@ -34,6 +33,7 @@ def sha256_file(path: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Archive downloaded directly from the official KFGQPC page")
+    parser.add_argument("--expected-sha256", required=True, help="Exact SHA-256 currently published on the official source page")
     parser.add_argument("--output", type=Path, default=Path("assets/mushaf_madinah/pages"))
     parser.add_argument("--inkscape", default="inkscape", help="Inkscape executable")
     parser.add_argument("--height", type=int, default=2400, help="PNG output height in pixels")
@@ -44,10 +44,13 @@ def main() -> int:
     if args.height < 1000:
         parser.error("--height must be at least 1000 pixels")
 
+    expected_hash = args.expected_sha256.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
+        parser.error("--expected-sha256 must be exactly 64 hexadecimal characters")
     actual_hash = sha256_file(args.archive).lower()
     print(f"Archive SHA-256: {actual_hash}")
-    if actual_hash != OFFICIAL_SHA256:
-        print("BLOCKED: archive hash does not match the current official KFGQPC download page.", file=sys.stderr)
+    if actual_hash != expected_hash:
+        print("BLOCKED: archive hash does not match the SHA-256 copied from the official publisher page.", file=sys.stderr)
         return 2
 
     try:
