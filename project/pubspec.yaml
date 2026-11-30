@@ -26,7 +26,7 @@ dependencies:
   flutter_compass: ^0.8.1
   flutter_local_notifications: ^18.0.1
   just_audio: ^0.9.42
-  file_picker: ^8.3.7
+  file_picker: ^10.3.11
   permission_handler: ^11.3.1
   share_plus: ^10.1.4
   vibration: ^2.0.1
