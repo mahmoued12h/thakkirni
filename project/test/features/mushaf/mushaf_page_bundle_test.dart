@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thakkirni/features/mushaf/data/mushaf_page_bundle.dart';
 
 class _ManifestBundle extends CachingAssetBundle {
-  _ManifestBundle(this.manifest);
+  const _ManifestBundle(this.manifest);
 
   final String manifest;
 
