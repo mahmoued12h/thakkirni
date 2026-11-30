@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/adhan_audio_service.dart';
 import 'adhan_settings_card.dart' show adhanAudioServiceProvider;
 import '../data/location_service.dart';
 import 'prayer_providers.dart';
