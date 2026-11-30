@@ -17,7 +17,7 @@ class MushafPageReaderScreen extends StatefulWidget {
 
 class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
   late final Future<MushafPageBundle> _bundle = MushafPageBundle.load();
-  late int _page = widget.initialPage.clamp(1, MushafPageBundle.expectedPageCount);
+  late int _page = widget.initialPage.clamp(1, MushafPageBundle.expectedPageCount).toInt();
   late final PageController _controller =
       PageController(initialPage: _page - 1);
   final TransformationController _zoom = TransformationController();
