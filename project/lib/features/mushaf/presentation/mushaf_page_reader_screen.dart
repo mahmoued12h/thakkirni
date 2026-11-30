@@ -20,12 +20,10 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
   late int _page = widget.initialPage.clamp(1, MushafPageBundle.expectedPageCount).toInt();
   late final PageController _controller =
       PageController(initialPage: _page - 1);
-  final TransformationController _zoom = TransformationController();
 
   @override
   void dispose() {
     _controller.dispose();
-    _zoom.dispose();
     super.dispose();
   }
 
@@ -140,7 +138,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
       );
 }
 
-class _MushafPageImage extends StatelessWidget {
+class _MushafPageImage extends StatefulWidget {
   const _MushafPageImage({
     super.key,
     required this.bundle,
@@ -151,15 +149,39 @@ class _MushafPageImage extends StatelessWidget {
   final int pageNumber;
 
   @override
+  State<_MushafPageImage> createState() => _MushafPageImageState();
+}
+
+class _MushafPageImageState extends State<_MushafPageImage> {
+  late Future<Uint8List> _pageBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageBytes = widget.bundle.loadVerifiedPage(widget.pageNumber);
+  }
+
+  @override
+  void didUpdateWidget(covariant _MushafPageImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.bundle != widget.bundle ||
+        oldWidget.pageNumber != widget.pageNumber) {
+      _pageBytes = widget.bundle.loadVerifiedPage(widget.pageNumber);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => FutureBuilder<Uint8List>(
-        future: bundle.loadVerifiedPage(pageNumber),
+        future: _pageBytes,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
             return Center(
-              child: Text('تعذر التحقق من الصفحة $pageNumber: ${snapshot.error}'),
+              child: Text(
+                'تعذر التحقق من الصفحة ${widget.pageNumber}: ${snapshot.error}',
+              ),
             );
           }
           return InteractiveViewer(
