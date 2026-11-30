@@ -64,6 +64,26 @@
       "grade": "صحيح",
       "source_url": "https://sunnah.com/bukhari:69",
       "topic": "التيسير والدعوة"
+    },
+    {
+      "id": "hadith_muslim_55a",
+      "text": "الدِّينُ النَّصِيحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ، وَلِكِتَابِهِ، وَلِرَسُولِهِ، وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ",
+      "narrator": "تميم الداري رضي الله عنه",
+      "collection": "صحيح مسلم",
+      "number": "55a",
+      "grade": "صحيح",
+      "source_url": "https://sunnah.com/muslim:55a",
+      "topic": "النصيحة"
+    },
+    {
+      "id": "hadith_bukhari_6116",
+      "text": "لَا تَغْضَبْ",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "collection": "صحيح البخاري",
+      "number": "6116",
+      "grade": "صحيح",
+      "source_url": "https://sunnah.com/bukhari:6116",
+      "topic": "ضبط النفس"
     }
   ]
 }
