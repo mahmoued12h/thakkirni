@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 OFFICIAL_URL = "https://dm.qurancomplex.gov.sa/Download/1441-AI-hafs.zip"
-PAGE_PATTERN = re.compile(r"^(?P<page>\\d{3}).*\\.ai$", re.IGNORECASE)
+PAGE_PATTERN = re.compile(r"^(?P<page>\d{3}).*\.ai$", re.IGNORECASE)
 EXPECTED_PAGES = 604
 
 
@@ -99,7 +99,7 @@ def main() -> int:
                 if not target_path.is_file() or target_path.stat().st_size == 0:
                     raise RuntimeError(f"Inkscape produced no output for page {page_number}")
                 with target_path.open("rb") as image_file:
-                    if image_file.read(8) != b"\\x89PNG\\r\\n\\x1a\\n":
+                    if image_file.read(8) != b"\x89PNG\r\n\x1a\n":
                         raise RuntimeError(f"Invalid PNG output for page {page_number}")
                 report.append({
                     "number": page_number,
@@ -122,7 +122,7 @@ def main() -> int:
             "render": {"engine": "Inkscape", "height_px": args.height},
             "pages": report,
             "release_approval": False,
-        }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"PASS: rendered {len(report)} pages.")
         print(f"Pending checksum report: {report_path}")
         print("NOT APPROVED: review every rendered page and create the app manifest only after visual/editorial checks.")
