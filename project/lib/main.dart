@@ -5,6 +5,7 @@ import 'core/database/database_provider.dart';
 import 'core/localization/app_locale_controller.dart';
 import 'core/theme/thakkirni_theme.dart';
 import 'features/home/presentation/home_shell.dart';
+import 'features/prayers/presentation/prayer_alert_startup_refresher.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,7 +47,7 @@ class _ContentBootstrapGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bootstrap = ref.watch(appContentBootstrapProvider);
     return bootstrap.when(
-      data: (_) => const HomeShell(),
+      data: (_) => const PrayerAlertStartupRefresher(child: HomeShell()),
       loading: () => const Scaffold(
         body: Center(
           child: Column(

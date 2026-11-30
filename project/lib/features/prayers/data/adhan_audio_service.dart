@@ -30,7 +30,7 @@ class AdhanAudioService {
         _player = player ?? AudioPlayer();
 
   static const int _idBase = 42000;
-  static const int _daysToSchedule = 3; // 30 notifications, below iOS's 64 cap.
+  static const int _daysToSchedule = 6; // 60 notifications, below iOS's 64 cap. Rescheduled on every app start.
   static const int _prayerCount = 5;
   static const String _adhanPathKey = 'adhan_audio_path';
   static const String _reminderEnabledKey = 'prayer_reminder_enabled';
@@ -218,13 +218,29 @@ class AdhanAudioService {
       ),
     );
 
+    // Android 13+/14 can deny exact alarms. Fall back to an inexact (but still
+    // delivered while idle) alarm instead of failing and losing the alert.
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    var canExact = true;
+    if (androidPlugin != null) {
+      try {
+        canExact = (await androidPlugin.canScheduleExactNotifications()) ?? true;
+      } catch (_) {
+        canExact = false;
+      }
+    }
+
     await _notifications.zonedSchedule(
       id,
       title,
       body,
       at,
       details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: canExact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
       payload: payload,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
