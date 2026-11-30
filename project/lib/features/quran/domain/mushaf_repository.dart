@@ -3,6 +3,48 @@ import 'package:flutter/services.dart';
 
 import 'kfgqpc_hafs_v2_csv_parser.dart';
 
+/// One segment of one printed line: the portion of a single ayah that
+/// appears on that line.
+class MushafLineSegment {
+  const MushafLineSegment({
+    required this.record,
+    required this.text,
+    required this.isAyahStart,
+    required this.isAyahEnd,
+  });
+
+  final KfgqpcAyahRecord record;
+  final String text;
+  final bool isAyahStart;
+  final bool isAyahEnd;
+}
+
+/// One printed line of a Mushaf page. Line numbers run 1..15.
+/// Empty lines are the lines the printed edition reserves for surah
+/// headers, basmalah separators and closing ornaments.
+class MushafPageLine {
+  const MushafPageLine({required this.lineNumber, required this.segments});
+
+  final int lineNumber;
+  final List<MushafLineSegment> segments;
+
+  bool get isEmpty => segments.isEmpty;
+}
+
+/// A surah header position on a page: the line the printed edition reserves
+/// for the surah name ornament.
+class MushafSurahHeader {
+  const MushafSurahHeader({
+    required this.surah,
+    required this.nameAr,
+    required this.lineNumber,
+  });
+
+  final int surah;
+  final String nameAr;
+  final int lineNumber;
+}
+
 /// Read-only index over the KFGQPC Hafs v2.0 data (PROVISIONAL source, review
 /// pending). Gives ayat per page, first page of each surah and juz, and names.
 class MushafRepository {
@@ -62,5 +104,87 @@ class MushafRepository {
   int? juzOnPage(int page) {
     final ayat = ayatOnPage(page);
     return ayat.isEmpty ? null : ayat.first.juz;
+  }
+
+  /// Splits [text] into words without altering their content or order.
+  static List<String> splitWords(String text) =>
+      text.split(' ').where((w) => w.isNotEmpty).toList(growable: false);
+
+  /// Distributes the words of [uthmani] across the recorded printed lines
+  /// [lineStart]..[lineEnd]. The dataset records which lines an ayah
+  /// occupies but not the exact intra-ayah break positions, so words are
+  /// distributed in order, proportionally to their length. Every returned
+  /// line holds at least one word, and reading the lines in order yields
+  /// exactly the original words.
+  static List<List<String>> distributeWords(
+      String uthmani, int lineStart, int lineEnd) {
+    final words = splitWords(uthmani);
+    final span = lineEnd - lineStart + 1;
+    if (span <= 1 || words.length <= 1) return [words];
+    final total = words.fold<int>(0, (a, w) => a + w.length);
+    final lines = List.generate(span, (_) => <String>[]);
+    var wordIndex = 0;
+    var cum = 0;
+    for (var l = 0; l < span; l++) {
+      final linesLeft = span - l;
+      final maxHere = words.length - wordIndex - (linesLeft - 1);
+      final target = total * (l + 1) / span;
+      var placed = 0;
+      while (placed < maxHere) {
+        final w = words[wordIndex];
+        if (placed > 0 && cum + w.length > target) break;
+        lines[l].add(w);
+        cum += w.length;
+        wordIndex++;
+        placed++;
+      }
+    }
+    return lines;
+  }
+
+  /// Lines 1..15 of [page], each holding the portions of ayat printed on
+  /// it. Ayahs start and end on their recorded lines; lines the printed
+  /// edition reserves for ornaments come back with no segments.
+  List<MushafPageLine> linesOnPage(int page) {
+    final byLine = <int, List<MushafLineSegment>>{};
+    for (final r in ayatOnPage(page)) {
+      final parts = distributeWords(r.uthmani, r.lineStart, r.lineEnd);
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].isEmpty) continue;
+        byLine.putIfAbsent(r.lineStart + i, () => []).add(MushafLineSegment(
+              record: r,
+              text: parts[i].join(' '),
+              isAyahStart: i == 0,
+              isAyahEnd: i == parts.length - 1,
+            ));
+      }
+    }
+    return [
+      for (var l = 1; l <= 15; l++)
+        MushafPageLine(
+          lineNumber: l,
+          segments: List.unmodifiable(byLine[l] ?? const <MushafLineSegment>[]),
+        ),
+    ];
+  }
+
+  /// Surah headers to draw on [page]. The printed edition reserves one line
+  /// for the surah name ornament directly above the surah's first ayah,
+  /// plus one more line for the basmalah separator for every surah except
+  /// Al-Fatihah (whose basmalah is ayah 1) and At-Tawbah (no basmalah).
+  /// The basmalah line is never filled with text; only the header line is
+  /// reported here.
+  List<MushafSurahHeader> surahHeadersOnPage(int page) {
+    final seen = <int>{};
+    final headers = <MushafSurahHeader>[];
+    for (final r in ayatOnPage(page)) {
+      if (r.ayah != 1 || !seen.add(r.surah)) continue;
+      final offset = (r.surah == 1 || r.surah == 9) ? 1 : 2;
+      final line = r.lineStart - offset;
+      if (line < 1) continue;
+      headers.add(MushafSurahHeader(
+          surah: r.surah, nameAr: r.surahNameAr, lineNumber: line));
+    }
+    return List.unmodifiable(headers);
   }
 }
