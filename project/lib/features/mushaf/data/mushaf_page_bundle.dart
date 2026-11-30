@@ -86,7 +86,7 @@ class MushafPageBundle {
       if (page.number != index + 1 ||
           !page.asset.startsWith('assets/mushaf_madinah/pages/') ||
           page.asset.contains('..') ||
-          page.asset.contains('\\\\') ||
+          page.asset.contains(String.fromCharCode(92)) ||
           !RegExp(r'^[a-f0-9]{64}$').hasMatch(page.sha256) ||
           page.firstAyah.isEmpty ||
           page.lastAyah.isEmpty) {
