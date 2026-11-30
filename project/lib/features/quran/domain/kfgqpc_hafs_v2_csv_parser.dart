@@ -11,6 +11,8 @@ class KfgqpcAyahRecord {
     required this.juz,
     required this.page,
     required this.surah,
+    required this.surahNameAr,
+    required this.surahNameEn,
     required this.ayah,
     required this.lineStart,
     required this.lineEnd,
@@ -22,6 +24,8 @@ class KfgqpcAyahRecord {
   final int juz;
   final int page;
   final int surah;
+  final String surahNameAr;
+  final String surahNameEn;
   final int ayah;
   final int lineStart;
   final int lineEnd;
@@ -111,7 +115,8 @@ class KfgqpcHafsV2CsvParser {
       pages.add(page);
       counts.update(surah, (c) => c + 1, ifAbsent: () => 1);
       records.add(KfgqpcAyahRecord(
-        id: id, juz: juz, page: page, surah: surah, ayah: ayah,
+        id: id, juz: juz, page: page, surah: surah,
+        surahNameAr: row[5], surahNameEn: row[4], ayah: ayah,
         lineStart: lineStart, lineEnd: lineEnd,
         uthmani: text, searchText: search,
       ));
