@@ -29,7 +29,7 @@ dependencies:
   file_picker: ^10.3.10
   permission_handler: ^11.3.1
   share_plus: ^10.1.4
-  vibration: ^2.0.1
+  vibration: ^3.2.1
   sensors_plus: ^6.1.1
   uuid: ^4.5.1
   dio: ^5.7.0
