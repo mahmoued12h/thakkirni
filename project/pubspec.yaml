@@ -65,3 +65,12 @@ flutter:
       fonts:
         - asset: assets/fonts/uthmanic_hafs_v20.ttf
   # Hafs20 remains a separately labelled review reader until its editorial release gate is complete.
+
+# Keep CI/builds hermetic: the sqlite3 build hook downloads prebuilt binaries
+# from GitHub releases by default, which failed in CI (response 618). The app
+# already bundles libsqlite3 via sqlite3_flutter_libs, so resolve SQLite from
+# the app/system loader instead of downloading at build time.
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
