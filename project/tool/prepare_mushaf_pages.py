@@ -2,8 +2,9 @@
 """Prepare fixed-page PNG assets from the official KFGQPC Hafs vector archive.
 
 This tool never downloads from mirrors and never marks a Mushaf bundle approved.
-It verifies the official archive SHA-256, requires the complete 604-page AI set,
-renders each page with Inkscape, and writes a per-page checksum report.
+It verifies the official archive SHA-256, requires a complete 604-page Illustrator
+set with one uniquely numbered AI file per page, renders each page with Inkscape,
+and writes a per-page checksum report.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 OFFICIAL_URL = "https://dm.qurancomplex.gov.sa/Download/1441-AI-hafs.zip"
-PAGE_PATTERN = re.compile(r"^(?P<page>\d{3})___Hafs39__DM\.ai$", re.IGNORECASE)
+PAGE_PATTERN = re.compile(r"^(?P<page>\\d{3}).*\\.ai$", re.IGNORECASE)
 EXPECTED_PAGES = 604
 
 
@@ -50,7 +51,7 @@ def main() -> int:
     actual_hash = sha256_file(args.archive).lower()
     print(f"Archive SHA-256: {actual_hash}")
     if actual_hash != expected_hash:
-        print("BLOCKED: archive hash does not match the SHA-256 copied from the official publisher page.", file=sys.stderr)
+        print("BLOCKED: archive hash does not match the SHA-256 copied from the official publisher portal.", file=sys.stderr)
         return 2
 
     try:
@@ -63,10 +64,12 @@ def main() -> int:
             for name in archive.namelist():
                 base = Path(name).name
                 match = PAGE_PATTERN.fullmatch(base)
-                if match:
-                    page_number = int(match.group("page"))
+                if not match:
+                    continue
+                page_number = int(match.group("page"))
+                if 1 <= page_number <= EXPECTED_PAGES:
                     if page_number in candidates:
-                        raise ValueError(f"Duplicate page number in archive: {page_number}")
+                        raise ValueError(f"Duplicate AI file for page {page_number}: {candidates[page_number]} and {name}")
                     candidates[page_number] = name
 
             expected = set(range(1, EXPECTED_PAGES + 1))
@@ -74,7 +77,7 @@ def main() -> int:
             if found != expected:
                 missing = sorted(expected - found)
                 extra = sorted(found - expected)
-                raise ValueError(f"Expected exactly pages 001-604; missing={missing[:20]}, extra={extra[:20]}")
+                raise ValueError(f"Expected exactly pages 001-604; missing={missing[:20]}, unexpected={extra[:20]}")
 
             args.output.mkdir(parents=True, exist_ok=True)
             report = []
@@ -96,7 +99,7 @@ def main() -> int:
                 if not target_path.is_file() or target_path.stat().st_size == 0:
                     raise RuntimeError(f"Inkscape produced no output for page {page_number}")
                 with target_path.open("rb") as image_file:
-                    if image_file.read(8) != b"\x89PNG\r\n\x1a\n":
+                    if image_file.read(8) != b"\\x89PNG\\r\\n\\x1a\\n":
                         raise RuntimeError(f"Invalid PNG output for page {page_number}")
                 report.append({
                     "number": page_number,
@@ -119,7 +122,7 @@ def main() -> int:
             "render": {"engine": "Inkscape", "height_px": args.height},
             "pages": report,
             "release_approval": False,
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         print(f"PASS: rendered {len(report)} pages.")
         print(f"Pending checksum report: {report_path}")
         print("NOT APPROVED: review every rendered page and create the app manifest only after visual/editorial checks.")
