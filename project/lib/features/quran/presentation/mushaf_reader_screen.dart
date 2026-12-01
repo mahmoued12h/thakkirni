@@ -3,6 +3,8 @@ import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_palettes.dart';
@@ -22,6 +24,30 @@ import '../domain/mushaf_user_data.dart';
 ///
 /// PROVISIONAL: the data came from an unofficial mirror and has no scholarly
 /// sign-off yet. A banner says so on every page.
+/// Page colours. "theme" follows the active palette; "sepia" and "night" are
+/// reading tints that only change the Mushaf page, not the rest of the app.
+class _PageStyle {
+  const _PageStyle({required this.bg, required this.card, required this.card2, required this.ink, required this.accent, required this.accent2, required this.line});
+
+  final Color bg, card, card2, ink, accent, accent2, line;
+
+  static const sepia = _PageStyle(
+    bg: Color(0xFFE9DABB), card: Color(0xFFF4E8CF), card2: Color(0xFFEADBB8),
+    ink: Color(0xFF3F2E20), accent: Color(0xFF8A5A2B), accent2: Color(0xFFB0763A), line: Color(0xFFCDB68A),
+  );
+  static const night = _PageStyle(
+    bg: Color(0xFF0D0A07), card: Color(0xFF16110C), card2: Color(0xFF211810),
+    ink: Color(0xFFE9DEC6), accent: Color(0xFFD9B45A), accent2: Color(0xFFC98A52), line: Color(0xFF3A2D1E),
+  );
+
+  static _PageStyle of(BuildContext context, String tint) {
+    if (tint == 'sepia') return sepia;
+    if (tint == 'night') return night;
+    final p = context.pal;
+    return _PageStyle(bg: p.scaffold, card: p.card, card2: p.card2, ink: p.ink, accent: p.accent, accent2: p.accent2, line: p.line);
+  }
+}
+
 class MushafReaderScreen extends StatefulWidget {
   const MushafReaderScreen({super.key, this.initialPage});
 
@@ -42,6 +68,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   int _page = 1;
   double _fontSize = 26;
   Timer? _saveTimer;
+  String _tint = 'theme';
+  bool _chrome = true;
+  static const _tintKey = 'mushaf_tint_v1';
 
   @override
   void initState() {
@@ -53,6 +82,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     try {
       final repo = await MushafRepository.load();
       final data = await MushafUserData.open();
+      final prefs = await SharedPreferences.getInstance();
+      _tint = prefs.getString(_tintKey) ?? 'theme';
       if (!mounted) return;
       final start = (widget.initialPage ?? data.lastPage).clamp(1, 604).toInt();
       setState(() {
@@ -69,6 +100,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _saveTimer?.cancel();
     _controller?.dispose();
     super.dispose();
@@ -102,6 +134,74 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
           ? appText(context, 'تم حفظ العلامة', 'Bookmark saved')
           : appText(context, 'تم حذف العلامة', 'Bookmark removed')),
     ));
+  }
+
+  Future<void> _setTint(String tint) async {
+    setState(() => _tint = tint);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_tintKey, tint);
+  }
+
+  void _setChrome(bool show) {
+    setState(() => _chrome = show);
+    SystemChrome.setEnabledSystemUIMode(show ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky);
+  }
+
+  /// Tap on a word: actions for that ayah.
+  void _showAyahActions(KfgqpcAyahRecord ayah) {
+    final data = _data;
+    if (data == null) return;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                '${ayah.surahNameAr} · ${appText(context, 'آية', 'Ayah')} ${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+            ListTile(
+              leading: Icon(data.isBookmarked(ayah.surah, ayah.ayah) ? Icons.bookmark_remove_outlined : Icons.bookmark_add_outlined),
+              title: Text(data.isBookmarked(ayah.surah, ayah.ayah)
+                  ? appText(context, 'حذف العلامة', 'Remove bookmark')
+                  : appText(context, 'حفظ علامة هنا', 'Bookmark this ayah')),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _toggleBookmark(ayah);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.play_circle_outline),
+              title: Text(appText(context, 'متابعة القراءة من هنا', 'Resume reading from here')),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+                await data.saveLastPage(ayah.page);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(appText(context, 'سنفتح المصحف من هذه الصفحة المرة القادمة', 'The Mushaf will open at this page next time')),
+                ));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: Text(appText(context, 'نسخ الآية', 'Copy ayah')),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+                final text = ayah.uthmani.replaceFirst(_endMarker, '').trim();
+                await Clipboard.setData(ClipboardData(text: '$text ﴿${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}﴾\n${ayah.surahNameAr}'));
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'تم النسخ', 'Copied'))));
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   void _showAyatSheet() {
@@ -223,13 +323,30 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     if (repo == null || controller == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final style = _PageStyle.of(context, _tint);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
+        backgroundColor: style.bg,
+        appBar: !_chrome ? null : AppBar(
           title: Text('${repo.surahNameOnPage(_page)}  ·  '
               '${appText(context, 'صفحة', 'Page')} $_page'),
           actions: [
+            PopupMenuButton<String>(
+              tooltip: appText(context, 'لون الصفحة', 'Page tint'),
+              icon: const Icon(Icons.palette_outlined),
+              onSelected: _setTint,
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'theme', child: Text(appText(context, 'حسب الثيم', 'Theme'))),
+                PopupMenuItem(value: 'sepia', child: Text(appText(context, 'ورقي (سيبيا)', 'Sepia paper'))),
+                PopupMenuItem(value: 'night', child: Text(appText(context, 'ليلي داكن', 'Night'))),
+              ],
+            ),
+            IconButton(
+              tooltip: appText(context, 'قراءة بملء الشاشة', 'Fullscreen'),
+              icon: const Icon(Icons.fullscreen_rounded),
+              onPressed: () => _setChrome(false),
+            ),
             IconButton(
               tooltip: appText(context, 'علامات هذه الصفحة', 'Bookmark ayat'),
               icon: const Icon(Icons.bookmark_add_outlined),
@@ -242,7 +359,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
             ),
           ],
         ),
-        body: Column(
+        body: Stack(children: [
+         Column(
           children: [
             Expanded(
               child: PageView.builder(
@@ -254,11 +372,14 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   headers: repo.surahHeadersOnPage(index + 1),
                   pageNumber: index + 1,
                   fontSize: _fontSize,
+                  style: style,
+                  onAyahTap: _showAyahActions,
+                  onBackgroundTap: () => _setChrome(!_chrome),
                   isBookmarked: (a) => _data?.isBookmarked(a.surah, a.ayah) ?? false,
                 ),
               ),
             ),
-            Row(
+            if (_chrome) Row(
               children: [
                 const SizedBox(width: 12),
                 const Icon(Icons.text_fields, size: 18),
@@ -273,7 +394,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 ),
               ],
             ),
-            Container(
+            if (_chrome) Container(
               width: double.infinity,
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -283,7 +404,20 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               ]),
             ),
           ],
-        ),
+         ),
+         if (!_chrome)
+           Positioned(
+             top: 6,
+             left: 6,
+             child: SafeArea(
+               child: IconButton.filledTonal(
+                 tooltip: appText(context, 'إظهار الأدوات', 'Show controls'),
+                 icon: const Icon(Icons.fullscreen_exit_rounded),
+                 onPressed: () => _setChrome(true),
+               ),
+             ),
+           ),
+        ]),
       ),
     );
   }
@@ -299,7 +433,14 @@ class _MushafPage extends StatelessWidget {
     required this.fontSize,
     required this.isBookmarked,
     required this.pageNumber,
+    required this.style,
+    required this.onAyahTap,
+    required this.onBackgroundTap,
   });
+
+  final _PageStyle style;
+  final void Function(KfgqpcAyahRecord) onAyahTap;
+  final VoidCallback onBackgroundTap;
 
   final int pageNumber;
   final List<MushafPageLine> lines;
@@ -309,10 +450,13 @@ class _MushafPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.pal.ink;
+    final color = style.ink;
     final headerByLine = {for (final h in headers) h.lineNumber: h};
-    final pal = context.pal;
-    return Container(
+    final pal = style;
+    return GestureDetector(
+     behavior: HitTestBehavior.opaque,
+     onTap: onBackgroundTap,
+     child: Container(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 6),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -332,11 +476,13 @@ class _MushafPage extends StatelessWidget {
               for (final line in lines)
                 Expanded(
                   child: line.isEmpty
-                      ? _OrnamentLine(header: headerByLine[line.lineNumber])
+                      ? _OrnamentLine(header: headerByLine[line.lineNumber], style: style)
                       : _TextLine(
                           line: line,
                           fontSize: fontSize,
                           color: color,
+                          style: style,
+                          onAyahTap: onAyahTap,
                           isBookmarked: isBookmarked,
                         ),
                 ),
@@ -358,6 +504,7 @@ class _MushafPage extends StatelessWidget {
           ),
         ]),
       ),
+     ),
     );
   }
 }
@@ -366,15 +513,16 @@ class _MushafPage extends StatelessWidget {
 /// otherwise a blank line (basmalah separator or closing ornament), which
 /// the printed edition fills with artwork this package does not contain.
 class _OrnamentLine extends StatelessWidget {
-  const _OrnamentLine({this.header});
+  const _OrnamentLine({this.header, required this.style});
 
   final MushafSurahHeader? header;
+  final _PageStyle style;
 
   @override
   Widget build(BuildContext context) {
     final header = this.header;
     if (header == null) return const SizedBox.expand();
-    final pal = context.pal;
+    final pal = style;
     return Center(
       child: Container(
         width: double.infinity,
@@ -419,8 +567,12 @@ class _TextLine extends StatelessWidget {
     required this.fontSize,
     required this.color,
     required this.isBookmarked,
+    required this.style,
+    required this.onAyahTap,
   });
 
+  final _PageStyle style;
+  final void Function(KfgqpcAyahRecord) onAyahTap;
   final MushafPageLine line;
   final double fontSize;
   final Color color;
@@ -428,9 +580,9 @@ class _TextLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highlight = Theme.of(context).colorScheme.primary.withAlpha(38);
+    final highlight = style.accent.withAlpha(48);
     // A unit is a word, or (word == null) a numbered ayah-end marker.
-    final units = <({String? word, int number, bool marked})>[];
+    final units = <({String? word, int number, bool marked, KfgqpcAyahRecord record})>[];
     for (final segment in line.segments) {
       final marked = isBookmarked(segment.record);
       final text = segment.text;
@@ -440,10 +592,10 @@ class _TextLine extends StatelessWidget {
       final endsAyah = _endMarker.hasMatch(text);
       final body = endsAyah ? text.replaceFirst(_endMarker, '') : text;
       for (final word in MushafRepository.splitWords(body)) {
-        units.add((word: word, number: 0, marked: marked));
+        units.add((word: word, number: 0, marked: marked, record: segment.record));
       }
       if (endsAyah) {
-        units.add((word: null, number: segment.record.ayah, marked: marked));
+        units.add((word: null, number: segment.record.ayah, marked: marked, record: segment.record));
       }
     }
     if (units.isEmpty) return const SizedBox.expand();
@@ -481,10 +633,13 @@ class _TextLine extends StatelessWidget {
             _AyahMarker(
               number: unit.number,
               size: effective * 1.2,
-              color: context.pal.accent,
+              color: style.accent,
             )
           else
-            Text(
+            GestureDetector(
+             behavior: HitTestBehavior.opaque,
+             onTap: () => onAyahTap(unit.record),
+             child: Text(
               unit.word!,
               style: TextStyle(
                 fontFamily: MushafReaderScreen.fontFamily,
@@ -493,6 +648,7 @@ class _TextLine extends StatelessWidget {
                 color: color,
                 backgroundColor: unit.marked ? highlight : null,
               ),
+            ),
             ),
       ];
       if (words.length == 1) return Center(child: words.first);
