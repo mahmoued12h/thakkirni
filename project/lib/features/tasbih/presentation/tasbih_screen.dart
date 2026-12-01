@@ -31,8 +31,10 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   bool _shakeEnabled = true;
   bool _hapticsEnabled = true;
   bool _beadsMode = true;
-  bool _ringLayout = true;
-  static const _ringPreferenceKey = 'tasbih_ring_layout';
+  String _layout = 'window'; // window | ring | arc
+  bool _amber = true;
+  static const _layoutPreferenceKey = 'tasbih_layout';
+  static const _amberPreferenceKey = 'tasbih_amber';
   static const _beadsPreferenceKey = 'tasbih_beads_mode';
   // Streams are created once. Creating them inside build() resubscribed both
   // StreamBuilders on every tap or shake.
@@ -71,7 +73,8 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
       _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true;
       _hapticsEnabled = preferences.getBool(TasbihController.hapticsPreferenceKey) ?? true;
       _beadsMode = preferences.getBool(_beadsPreferenceKey) ?? true;
-      _ringLayout = preferences.getBool(_ringPreferenceKey) ?? true;
+      _layout = preferences.getString(_layoutPreferenceKey) ?? 'window';
+      _amber = preferences.getBool(_amberPreferenceKey) ?? true;
     });
     _syncShakeListener();
   }
@@ -83,10 +86,17 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     _syncShakeListener();
   }
 
-  Future<void> _setRingLayout(bool ring) async {
-    setState(() => _ringLayout = ring);
+  Future<void> _cycleLayout() async {
+    final next = _layout == 'window' ? 'ring' : (_layout == 'ring' ? 'arc' : 'window');
+    setState(() => _layout = next);
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setBool(_ringPreferenceKey, ring);
+    await preferences.setString(_layoutPreferenceKey, next);
+  }
+
+  Future<void> _toggleAmber() async {
+    setState(() => _amber = !_amber);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_amberPreferenceKey, _amber);
   }
 
   Future<void> _setBeadsMode(bool beads) async {
@@ -322,20 +332,27 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 ),
                 const SizedBox(height: 12),
                 if (_beadsMode) ...[
+                  Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold, height: 1.2)),
                   BeadString(
-                    ring: _ringLayout,
+                    ring: _layout == 'ring',
+                    window: _layout == 'window',
+                    amber: _amber,
                     onBead: () => controller.increment(fromBead: true),
-                    center: _ringLayout
+                    center: _layout == 'ring'
                         ? Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold))
                         : null,
                   ),
-                  if (!_ringLayout)
-                    Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold, height: 1.2)),
-                  Text(appText(context, 'اسحب خرزة وستدفع التي بعدها', 'Drag a bead and it pushes the next'), style: TextStyle(color: context.pal.onHeroMuted)),
-                  TextButton(
-                    onPressed: () => _setRingLayout(!_ringLayout),
-                    child: Text(_ringLayout ? appText(context, 'شكل قوس', 'Arc layout') : appText(context, 'شكل حلقة', 'Ring layout'), style: TextStyle(color: context.pal.onHero)),
-                  ),
+                  Text(appText(context, 'حرّك الخرزة وستدفع التي بعدها', 'Move a bead and it pushes the next'), style: TextStyle(color: context.pal.onHeroMuted)),
+                  Wrap(alignment: WrapAlignment.center, spacing: 4, children: [
+                    TextButton(
+                      onPressed: _cycleLayout,
+                      child: Text(appText(context, 'الشكل: ${_layout == 'window' ? 'خمس خرزات' : (_layout == 'ring' ? 'حلقة' : 'قوس')}', 'Layout: ${_layout == 'window' ? 'five beads' : (_layout == 'ring' ? 'ring' : 'arc')}'), style: TextStyle(color: context.pal.onHero)),
+                    ),
+                    TextButton(
+                      onPressed: _toggleAmber,
+                      child: Text(_amber ? appText(context, 'خرز: عنبر', 'Beads: amber') : appText(context, 'خرز: بلون الثيم', 'Beads: theme'), style: TextStyle(color: context.pal.onHero)),
+                    ),
+                  ]),
                 ] else ...[
                 GestureDetector(
                   onTap: controller.increment,
