@@ -32,6 +32,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   bool _reminderEnabled = true;
   bool _loading = true;
   bool _working = false;
+  bool _silent = false;
   String? _audioPath;
 
   @override
@@ -48,6 +49,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
         _enabled[prayer] = await service.isPrayerEnabled(prayer);
       }
       _reminderEnabled = await service.isReminderEnabled();
+      _silent = await service.isSilentAlerts();
       _audioPath = await service.getSelectedAdhanSource();
       await _reschedule();
     } catch (error) {
@@ -115,6 +117,26 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     }
   }
 
+  Future<void> _setSilent(bool value) async {
+    setState(() {
+      _silent = value;
+      _working = true;
+    });
+    try {
+      await ref.read(adhanAudioServiceProvider).setSilentAlerts(value);
+      await _reschedule();
+    } catch (error) {
+      _showMessage('تعذر تحديث الإعداد: $error');
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<void> _stopAdhan() async {
+    await ref.read(adhanAudioServiceProvider).stopAdhanNow();
+    _showMessage('تم إيقاف الأذان');
+  }
+
   Future<void> _previewAudio() async {
     try {
       await ref.read(adhanAudioServiceProvider).previewAdhan();
@@ -151,7 +173,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     setState(() => _working = true);
     try {
       await ref.read(adhanAudioServiceProvider).selectBundledAdhan(sound.id);
+      await ref.read(adhanAudioServiceProvider).stopAdhanNow();
       if (mounted) setState(() => _audioPath = 'asset:${sound.assetPath}');
+      await _reschedule();
     } catch (error) {
       _showMessage('تعذر اختيار التسجيل: $error');
     } finally {
@@ -218,7 +242,15 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                     onChanged: _working ? null : _setReminder,
                   ),
                   const Divider(),
-                  Text('تسجيل الأذان للمعاينة', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('تنبيه صامت بدون صوت الأذان'),
+                    subtitle: const Text('يظهر إشعار الوقت فقط، دون تشغيل الأذان'),
+                    value: _silent,
+                    onChanged: _working ? null : _setSilent,
+                  ),
+                  const Divider(),
+                  Text('صوت الأذان', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     _selectionLabel(),
@@ -238,7 +270,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                       : colors.onSurfaceVariant,
                 ),
                 title: Text(sound.titleAr),
-                subtitle: Text(sound.titleEn, style: theme.textTheme.bodySmall),
+                subtitle: Text('${sound.titleEn}, ${sound.license}', style: theme.textTheme.bodySmall),
                 onTap: _working ? null : () => _selectBundled(sound),
               ),
                   const SizedBox(height: 10),
@@ -248,10 +280,22 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                       icon: const Icon(Icons.audio_file_outlined),
                       label: const Text('استيراد تسجيل'),
                     ),
-                    FilledButton.tonalIcon(
-                      onPressed: _audioPath == null ? null : _previewAudio,
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('سماع'),
+                    StreamBuilder<bool>(
+                      stream: ref.read(adhanAudioServiceProvider).previewPlaying,
+                      initialData: false,
+                      builder: (context, snapshot) {
+                        final playing = snapshot.data ?? false;
+                        return FilledButton.tonalIcon(
+                          onPressed: _audioPath == null ? null : _previewAudio,
+                          icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                          label: Text(playing ? 'إيقاف' : 'سماع'),
+                        );
+                      },
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _stopAdhan,
+                      icon: const Icon(Icons.volume_off_rounded),
+                      label: const Text('إيقاف الأذان الآن'),
                     ),
                   ]),
                   const SizedBox(height: 10),
@@ -262,7 +306,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'ملاحظة مهمة: إشعارات النظام تُظهر تنبيه دخول الوقت. تشغيل تسجيل أذان كامل تلقائيًا والتطبيق مغلق يختلف حسب نظام التشغيل وإعدادات البطارية في هاتفك، لذلك لا يمكن ضمان تشغيل الأذان كاملًا عبر إشعار عادي. يمكنك سماع تسجيل الأذان كاملًا من زر "سماع" أعلاه.',
+                      'عند دخول الوقت يصدر الأذان المختار مع الإشعار، ويمكنك إيقافه بزر "إيقاف الأذان" في الإشعار أو بإزالته، أو تفعيل التنبيه الصامت. قد يمنع توفير البطارية في بعض الهواتف تشغيل الصوت أو الإشعار في وقته. الملف الذي تستورده يُستخدم للمعاينة داخل التطبيق فقط.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),

@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
 import '../../../core/database/database_provider.dart';
 import '../domain/dhikr_phrase.dart';
@@ -121,28 +123,46 @@ class TasbihController extends StateNotifier<TasbihState> {
     await _hapticStrong();
   }
 
-  // Haptics: HapticFeedback depends on the phone's "touch feedback" setting and
-  // is silent when it is off, which caused the "no physical haptics" report.
-  // When the device has a vibrator we also vibrate directly with a short pulse.
-  Future<bool> _canVibrate() async {
+  /// Preference key shared with the tasbih screen toggle.
+  static const hapticsPreferenceKey = 'tasbih_haptics_enabled';
+
+  bool? _hasVibrator;
+  bool? _hasAmplitude;
+
+  Future<bool> _hapticsEnabled() async {
     try {
-      return (await Vibration.hasVibrator()) == true;
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(hapticsPreferenceKey) ?? true;
     } catch (_) {
-      return false;
+      return true;
     }
   }
 
-  Future<void> _pulse(int milliseconds, Future<void> Function() fallback) async {
-    if (await _canVibrate()) {
-      try {
-        await Vibration.vibrate(duration: milliseconds);
-        return;
-      } catch (_) {}
+  // Haptics: very short pulses (15 ms) are below what many phone motors can
+  // render, which is why taps felt silent. Use a clearly perceptible pulse with
+  // explicit strength when the motor supports it, and also ask the OS for its
+  // own haptic feedback (silent only when the phone's touch feedback is off).
+  Future<void> _pulse(int milliseconds, int amplitude, Future<void> Function() fallback) async {
+    if (!await _hapticsEnabled()) return;
+    try {
+      _hasVibrator ??= (await Vibration.hasVibrator()) == true;
+      if (_hasVibrator == true) {
+        _hasAmplitude ??= (await Vibration.hasAmplitudeControl()) == true;
+        if (_hasAmplitude == true) {
+          await Vibration.vibrate(duration: milliseconds, amplitude: amplitude);
+        } else {
+          await Vibration.vibrate(duration: milliseconds);
+        }
+      }
+    } catch (error) {
+      debugPrint('Tasbih vibration failed: $error');
     }
-    await fallback();
+    try {
+      await fallback();
+    } catch (_) {}
   }
 
-  Future<void> _hapticSelect() => _pulse(15, HapticFeedback.selectionClick);
-  Future<void> _hapticMedium() => _pulse(40, HapticFeedback.lightImpact);
-  Future<void> _hapticStrong() => _pulse(120, HapticFeedback.mediumImpact);
+  Future<void> _hapticSelect() => _pulse(40, 170, HapticFeedback.selectionClick);
+  Future<void> _hapticMedium() => _pulse(80, 220, HapticFeedback.lightImpact);
+  Future<void> _hapticStrong() => _pulse(180, 255, HapticFeedback.mediumImpact);
 }

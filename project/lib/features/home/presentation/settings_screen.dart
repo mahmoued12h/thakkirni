@@ -33,39 +33,14 @@ class SettingsScreen extends ConsumerWidget {
             ),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () async {
-              final controller = TextEditingController(text: profileName ?? '');
+              // Capture before the await so no BuildContext/ref is used after it.
+              final notifier = ref.read(profileNameProvider.notifier);
               final value = await showDialog<String>(
                 context: context,
-                builder: (dialogContext) => AlertDialog(
-                  title: Text(appText(
-                    dialogContext,
-                    'كيف تحب أن نناديك؟',
-                    'What should we call you?',
-                  )),
-                  content: TextField(
-                    controller: controller,
-                    autofocus: true,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(
-                      hintText: appText(dialogContext, 'اكتب اسمك', 'Enter your name'),
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      child: Text(appText(dialogContext, 'إلغاء', 'Cancel')),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-                      child: Text(appText(dialogContext, 'حفظ', 'Save')),
-                    ),
-                  ],
-                ),
+                builder: (dialogContext) => _NameDialog(initialName: profileName ?? ''),
               );
-              controller.dispose();
               if (value != null) {
-                await ref.read(profileNameProvider.notifier).setName(value);
+                await notifier.setName(value);
               }
             },
           ),
@@ -103,6 +78,56 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+
+/// Owns its TextEditingController so it is disposed with the dialog route, not
+/// while the dialog is still animating out (disposing it right after showDialog
+/// returned left a live TextField attached to a disposed controller).
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initialName});
+  final String initialName;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialName);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(appText(context, 'كيف تحب أن نناديك؟', 'What should we call you?')),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          hintText: appText(context, 'اكتب اسمك', 'Enter your name'),
+          border: const OutlineInputBorder(),
+        ),
+        onSubmitted: (v) => Navigator.pop(context, v.trim()),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(appText(context, 'إلغاء', 'Cancel')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(appText(context, 'حفظ', 'Save')),
         ),
       ],
     );

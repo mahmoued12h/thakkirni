@@ -35,7 +35,8 @@ void main() {
     for (final sound in AdhanAudioService.bundledSounds) {
       expect(sound.assetPath, startsWith('assets/audio/'));
       expect(sound.titleAr, isNotEmpty);
-      expect(sound.titleEn, contains('CC BY-SA 4.0'));
+      expect(['CC BY-SA 4.0', 'CC0'], contains(sound.license));
+      expect(sound.rawResource, matches(RegExp(r'^[a-z0-9_]+$')));
     }
   });
 }

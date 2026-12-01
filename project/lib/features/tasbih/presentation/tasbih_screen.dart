@@ -29,6 +29,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   final _shakeDetector = ShakeDetector();
   bool _appResumed = true;
   bool _shakeEnabled = true;
+  bool _hapticsEnabled = true;
   // Streams are created once. Creating them inside build() resubscribed both
   // StreamBuilders on every tap or shake.
   late final Stream<List<TasbihLog>> _logsStream;
@@ -62,7 +63,10 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   Future<void> _loadShakePreference() async {
     final preferences = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true);
+    setState(() {
+      _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true;
+      _hapticsEnabled = preferences.getBool(TasbihController.hapticsPreferenceKey) ?? true;
+    });
     _syncShakeListener();
   }
 
@@ -71,6 +75,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_shakePreferenceKey, enabled);
     _syncShakeListener();
+  }
+
+  Future<void> _setHapticsEnabled(bool enabled) async {
+    setState(() => _hapticsEnabled = enabled);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(TasbihController.hapticsPreferenceKey, enabled);
   }
 
   void _syncShakeListener() {
@@ -264,6 +274,29 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                     ),
                     subtitle: Text(
                       appText(context, 'يمكنك إيقافه والعد باللمس فقط', 'Turn this off to use tap counting only'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                    secondary: const Icon(Icons.vibration_rounded, color: AppColors.softGold),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .09),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: _hapticsEnabled,
+                    onChanged: _setHapticsEnabled,
+                    activeColor: AppColors.softGold,
+                    title: Text(
+                      appText(context, 'الاهتزاز عند التسبيح', 'Vibrate on count'),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      appText(context, 'اهتزاز خفيف مع كل تسبيحة', 'A light buzz on every count'),
                       style: const TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                     secondary: const Icon(Icons.vibration_rounded, color: AppColors.softGold),

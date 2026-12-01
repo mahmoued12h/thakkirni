@@ -15,21 +15,27 @@ import '../domain/prayer_schedule.dart';
 import 'location_service.dart';
 import 'prayer_calculation_service.dart';
 
-/// A bundled adhan recording shipped with the app. Every bundled recording
-/// is CC BY-SA 4.0 licensed; attribution lives in assets/audio/ATTRIBUTION.md
-/// and must stay with the app.
+/// A bundled adhan recording shipped with the app. Licenses are CC BY-SA 4.0
+/// or CC0; attribution lives in assets/audio/ATTRIBUTION.md and must stay with
+/// the app. Recordings are used unmodified.
 class AdhanBundledSound {
   const AdhanBundledSound({
     required this.id,
     required this.assetPath,
+    required this.rawResource,
     required this.titleAr,
     required this.titleEn,
+    required this.license,
   });
 
   final String id;
   final String assetPath;
+
+  /// Android res/raw name (no extension) used as the notification sound.
+  final String rawResource;
   final String titleAr;
   final String titleEn;
+  final String license;
 }
 
 /// Schedules prayer-time notifications and the optional 15-minute reminder.
@@ -51,6 +57,7 @@ class AdhanAudioService {
   static const int _prayerCount = 5;
   static const String _adhanPathKey = 'adhan_audio_path';
   static const String _reminderEnabledKey = 'prayer_reminder_enabled';
+  static const String _silentKey = 'adhan_silent_alerts';
 
   final FlutterLocalNotificationsPlugin _notifications;
   final AudioPlayer _player;
@@ -111,19 +118,73 @@ class AdhanAudioService {
     await prefs.setBool(_reminderEnabledKey, enabled);
   }
 
+  /// When true, the prayer-time notification appears without any adhan sound.
+  Future<bool> isSilentAlerts() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_silentKey) ?? false;
+  }
+
+  Future<void> setSilentAlerts(bool silent) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_silentKey, silent);
+  }
+
+  /// True while the in-app preview is playing; false when stopped or finished.
+  Stream<bool> get previewPlaying => _player.playerStateStream
+      .map((state) =>
+          state.playing && state.processingState != ProcessingState.completed)
+      .distinct();
+
+  /// Stops the in-app preview and dismisses any adhan notification that is
+  /// showing, which also stops its sound.
+  Future<void> stopAdhanNow() async {
+    await _player.stop();
+    try {
+      final active = await _notifications.getActiveNotifications();
+      for (final item in active) {
+        final id = item.id;
+        if (id != null && id >= _idBase && id < _idBase + 1000) {
+          await _notifications.cancel(id);
+        }
+      }
+    } catch (_) {
+      // Listing active notifications is best effort.
+    }
+  }
+
   /// Bundled recordings the user can pick without importing anything.
   static const List<AdhanBundledSound> bundledSounds = [
     AdhanBundledSound(
       id: 'azan_andrewler',
       assetPath: 'assets/audio/adhan_azan_andrewler.ogg',
+      rawResource: 'adhan_andrewler',
       titleAr: 'أذان (تسجيل Andrewler)',
-      titleEn: 'Adhan by Andrewler, CC BY-SA 4.0, Wikimedia Commons',
+      titleEn: 'Adhan by Andrewler, Wikimedia Commons',
+      license: 'CC BY-SA 4.0',
     ),
     AdhanBundledSound(
       id: 'aaqib_azeez',
       assetPath: 'assets/audio/adhan_aaqib_azeez.mp3',
+      rawResource: 'adhan_aaqib',
       titleAr: 'الأذان - عاقب عزيز',
-      titleEn: 'The Adhan by Aaqib Azeez, CC BY-SA 4.0, Wikimedia Commons',
+      titleEn: 'The Adhan by Aaqib Azeez, Wikimedia Commons',
+      license: 'CC BY-SA 4.0',
+    ),
+    AdhanBundledSound(
+      id: 'adhan_cc0_aishatu98',
+      assetPath: 'assets/audio/adhan_cc0_aishatu98.ogg',
+      rawResource: 'adhan_cc0_aishatu',
+      titleAr: 'أذان قصير (٤٢ ثانية)',
+      titleEn: 'Adhan by Aishatu98, Wikimedia Commons',
+      license: 'CC0',
+    ),
+    AdhanBundledSound(
+      id: 'adhan_cc0_beautiful',
+      assetPath: 'assets/audio/adhan_cc0_beautiful_adam_synagda.ogg',
+      rawResource: 'adhan_cc0_beautiful',
+      titleAr: 'أذان كامل (حوالي ٢٫٥ دقيقة)',
+      titleEn: 'Beautiful adhan by Adam-synagda, Wikimedia Commons',
+      license: 'CC0',
     ),
   ];
 
@@ -183,7 +244,11 @@ class AdhanAudioService {
     if (source == null) {
       throw StateError('لم يتم اختيار تسجيل الأذان بعد.');
     }
-    await _player.stop();
+    if (_player.playing &&
+        _player.processingState != ProcessingState.completed) {
+      await _player.stop();
+      return;
+    }
     if (source.startsWith(_assetPrefix)) {
       await _player.setAsset(source.substring(_assetPrefix.length));
     } else {
@@ -259,8 +324,43 @@ class AdhanAudioService {
     required tz.TZDateTime at,
     required String payload,
   }) async {
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
+    final isAdhan = payload.startsWith('adhan:');
+    final silent = await isSilentAlerts();
+    final sound = isAdhan && !silent ? await _selectedBundledSound() : null;
+
+    final AndroidNotificationDetails androidDetails;
+    if (isAdhan && sound != null) {
+      // One channel per recording: Android freezes a channel's sound after it is created.
+      androidDetails = AndroidNotificationDetails(
+        'thakkirni_adhan_${sound.id}',
+        'الأذان: ${sound.titleAr}',
+        channelDescription: 'صوت الأذان عند دخول وقت الصلاة',
+        importance: Importance.max,
+        priority: Priority.high,
+        enableVibration: true,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(sound.rawResource),
+        category: AndroidNotificationCategory.reminder,
+        actions: const [
+          AndroidNotificationAction(
+            'stop_adhan',
+            'إيقاف الأذان',
+            cancelNotification: true,
+          ),
+        ],
+      );
+    } else if (isAdhan && silent) {
+      androidDetails = const AndroidNotificationDetails(
+        'thakkirni_adhan_silent',
+        'تنبيه الصلاة (صامت)',
+        channelDescription: 'تنبيه دخول وقت الصلاة بدون صوت الأذان',
+        importance: Importance.high,
+        priority: Priority.high,
+        enableVibration: true,
+        playSound: false,
+      );
+    } else {
+      androidDetails = const AndroidNotificationDetails(
         'thakkirni_prayer_times',
         'مواقيت الصلاة',
         channelDescription: 'تنبيهات دخول أوقات الصلوات والتذكير قبلها',
@@ -268,8 +368,11 @@ class AdhanAudioService {
         priority: Priority.high,
         enableVibration: true,
         playSound: true,
-      ),
-      iOS: DarwinNotificationDetails(
+      );
+    }
+    final details = NotificationDetails(
+      android: androidDetails,
+      iOS: const DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: false,
         presentSound: true,
@@ -303,6 +406,18 @@ class AdhanAudioService {
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
     );
+  }
+
+  /// The selected bundled recording, or null when an imported file (which
+  /// can only be previewed in the app) or nothing is selected.
+  Future<AdhanBundledSound?> _selectedBundledSound() async {
+    final source = await getAdhanFilePath();
+    if (source == null || !source.startsWith(_assetPrefix)) return null;
+    final asset = source.substring(_assetPrefix.length);
+    for (final sound in bundledSounds) {
+      if (sound.assetPath == asset) return sound;
+    }
+    return null;
   }
 
   String _prayerKey(PrayerName prayer) => 'adhan_enabled_${prayer.name}';
