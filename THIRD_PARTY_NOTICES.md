@@ -1,0 +1,20 @@
+# Third-party notices
+
+The Thakkirni original source code, documentation and branding (including the
+app icon) are licensed GPL-3.0-or-later (see `LICENSE`). Third-party material
+bundled in this repository keeps its own license. It is separate work shipped
+alongside the program, not relicensed by the GPL. Nothing here changes the
+terms those owners set.
+
+| Material | Where | License | Notes |
+|---|---|---|---|
+| Adhan recordings (2) | `project/assets/audio/` | CC BY-SA 4.0 | Unmodified. Attribution in `assets/audio/ATTRIBUTION.md`. If adapted, the adaptation must be shared under CC BY-SA 4.0 or a compatible license (CC BY-SA 4.0 is one-way compatible with GPL-3.0). |
+| Amiri Bold (used only to draw the app icon artwork) | `project/assets/branding/OFL-Amiri.txt`, `project/tools/icon/` | SIL OFL 1.1 | The font file is not bundled in the app. The icon image artwork is original. Credit: The Amiri Project Authors, https://github.com/aliftype/amiri |
+| KFGQPC Uthmanic Hafs v20 font (`Hafs_20.ttf`, `uthmanic_hafs_v20.ttf`) | `project/assets/fonts/`, `project/assets/data/HAFS_20_FONT_EULA.txt` | KFGQPC font EULA | Free use, copy and distribute. No selling, modifying, subsetting or reverse engineering. Must ship unmodified with its EULA. NOT GPL. |
+| KFGQPC Hafs v2.0 data | `project/assets/data/kfgqpc_hafs_v2/` | Publisher terms, no separate data license found | Provisional mirror copy. NOT GPL. See `KFGQPC_HAFS_V2_PROVISIONAL_NOTICE.txt`. |
+| Tanzil Uthmani text v1.1 | `project/assets/data/tanzil_*` | CC BY 3.0 with verbatim-only terms | Verbatim copies only, source credit and link to tanzil.net required. NOT GPL. See `TANZIL_NOTICE.txt`. |
+| Hadith/adhkar data | `project/assets/data/`, `project/review/` | CC0 1.0 (Jaguar16/open-hadith-data v1.1.0) | See `docs/HADITH_DATABASE_SOURCE_APPROVAL.md`. English translations are not imported. |
+| Dart/Flutter packages | `project/pubspec.yaml` | MIT, BSD-2/3-Clause, Apache-2.0 | All GPL-3.0 compatible. |
+
+Review flags on Quran, hadith and adhkar content stay "pending" until a named
+qualified reviewer signs off. A license is not a religious approval.

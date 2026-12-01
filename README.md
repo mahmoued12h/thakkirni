@@ -14,3 +14,7 @@ The complete Stage 7 source archive will be added to this repository next. See t
 6. Run `flutter create --platforms=android,ios .` if platform scaffolding is missing, then review platform permissions before building.
 
 This is a development foundation, not yet a verified production/store release. Review the full README in the Stage 7 archive for content, audio, prayer, location, privacy, and QA completion gates.
+
+## License
+
+GPL-3.0-or-later for original code, docs and branding (see `LICENSE`). Third-party assets keep their own licenses (see `THIRD_PARTY_NOTICES.md`).

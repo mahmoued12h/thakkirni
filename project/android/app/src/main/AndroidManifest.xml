@@ -10,8 +10,8 @@
     <application
         android:label="ذَكِّرْنِي"
         android:name="${applicationName}"
-        android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher">
+        android:icon="@mipmap/thakkirni_icon"
+        android:roundIcon="@mipmap/thakkirni_icon_round">
         <activity
             android:name=".MainActivity"
             android:exported="true"
