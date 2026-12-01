@@ -11,7 +11,7 @@ final appThemeProvider =
 });
 
 class AppThemeController extends StateNotifier<AppThemeId> {
-  AppThemeController() : super(AppThemeId.sand);
+  AppThemeController() : super(AppThemeId.night);
 
   Future<void> load() async {
     try {
