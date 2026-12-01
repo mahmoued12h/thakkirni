@@ -10,6 +10,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/app_palettes.dart';
 import '../domain/kfgqpc_hafs_v2_csv_parser.dart';
 import '../domain/mushaf_repository.dart';
+import '../domain/line_balancer.dart';
 import '../domain/mushaf_user_data.dart';
 
 /// Page-by-page reader over the KFGQPC Hafs v2.0 data (604 pages, in order).
@@ -453,6 +454,7 @@ class _MushafPage extends StatelessWidget {
     final color = style.ink;
     final headerByLine = {for (final h in headers) h.lineNumber: h};
     final pal = style;
+    final balanced = _balancedPage(pageNumber, lines, isBookmarked);
     return GestureDetector(
      behavior: HitTestBehavior.opaque,
      onTap: onBackgroundTap,
@@ -476,14 +478,15 @@ class _MushafPage extends StatelessWidget {
               // One font size for the whole page, like the printed Madinah
               // Mushaf: the widest line must fit, and a line must fit its
               // row height. Other lines are justified at the same size.
-              final pageFont = _uniformFontSize(lines, fontSize * 1.6, box.maxWidth, box.maxHeight / 15);
+              final pageFont = _uniformFontSize(balanced.rows, fontSize * 1.6, box.maxWidth, box.maxHeight / 15);
               return Column(children: [
               for (final line in lines)
                 Expanded(
-                  child: line.isEmpty
+                  child: (balanced.rows[line.lineNumber - 1]).isEmpty
                       ? _OrnamentLine(header: headerByLine[line.lineNumber], style: style)
                       : _TextLine(
-                          line: line,
+                          units: balanced.rows[line.lineNumber - 1],
+                          centered: balanced.centered.contains(line.lineNumber),
                           fontSize: pageFont,
                           color: color,
                           style: style,
@@ -569,7 +572,8 @@ class _OrnamentLine extends StatelessWidget {
 /// across the full width. Bookmarked ayat keep a soft highlight.
 class _TextLine extends StatelessWidget {
   const _TextLine({
-    required this.line,
+    required this.units,
+    required this.centered,
     required this.fontSize,
     required this.color,
     required this.isBookmarked,
@@ -579,7 +583,8 @@ class _TextLine extends StatelessWidget {
 
   final _PageStyle style;
   final void Function(KfgqpcAyahRecord) onAyahTap;
-  final MushafPageLine line;
+  final List<_Unit> units;
+  final bool centered;
   final double fontSize;
   final Color color;
   final bool Function(KfgqpcAyahRecord) isBookmarked;
@@ -587,7 +592,6 @@ class _TextLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final highlight = style.accent.withAlpha(48);
-    final units = _unitsOf(line, isBookmarked);
     if (units.isEmpty) return const SizedBox.expand();
     return LayoutBuilder(builder: (context, constraints) {
       final natural = _naturalWidth(units, fontSize);
@@ -620,6 +624,13 @@ class _TextLine extends StatelessWidget {
             ),
       ];
       if (words.length == 1) return Center(child: words.first);
+      if (centered && natural < constraints.maxWidth * 0.85) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          textDirection: TextDirection.rtl,
+          children: [for (final w in words) Padding(padding: EdgeInsets.symmetric(horizontal: effective * 0.06), child: w)],
+        );
+      }
       return SizedBox(
         width: constraints.maxWidth,
         child: Row(
@@ -672,13 +683,11 @@ double _naturalWidth(List<_Unit> units, double size) {
 }
 
 /// Largest size <= [wanted] at which every line of the page fits on one row.
-double _uniformFontSize(List<MushafPageLine> lines, double wanted, double maxWidth, double rowHeight) {
+double _uniformFontSize(List<List<_Unit>> rows, double wanted, double maxWidth, double rowHeight) {
   const ref = 40.0;
   var size = wanted;
   if (rowHeight > 0) size = size < rowHeight * 0.8 ? size : rowHeight * 0.8;
-  for (final line in lines) {
-    if (line.isEmpty) continue;
-    final units = _unitsOf(line, (_) => false);
+  for (final units in rows) {
     if (units.isEmpty) continue;
     // Reserve a small gap between words (about 0.12 em each).
     final w = _naturalWidth(units, ref) / ref + 0.12 * (units.length - 1);
@@ -687,6 +696,66 @@ double _uniformFontSize(List<MushafPageLine> lines, double wanted, double maxWid
     if (fit < size) size = fit;
   }
   return size;
+}
+
+class _BalancedPage {
+  _BalancedPage(this.rows, this.centered);
+  final List<List<_Unit>> rows; // index = printed line number - 1
+  final Set<int> centered; // printed line numbers
+}
+
+/// Break positions only depend on word widths, not on the font size, so they
+/// are computed once per page.
+final Map<int, List<int>?> _breakCache = {};
+final Map<int, Set<int>> _centeredCache = {};
+
+_BalancedPage _balancedPage(
+    int page, List<MushafPageLine> lines, bool Function(KfgqpcAyahRecord) isBookmarked) {
+  final flat = <_Unit>[];
+  final lo = <int>[];
+  final hi = <int>[];
+  final originalRows = <List<_Unit>>[];
+  for (final line in lines) {
+    final row = _unitsOf(line, isBookmarked);
+    originalRows.add(row);
+    for (final u in row) {
+      flat.add(u);
+      lo.add(u.record.lineStart);
+      hi.add(u.record.lineEnd);
+    }
+  }
+  final textLines = <int>[
+    for (var l = 1; l <= 15; l++)
+      if (lo.indexed.any((e) => e.$2 <= l && l <= hi[e.$1])) l
+  ];
+  if (!_breakCache.containsKey(page)) {
+    List<int>? ends;
+    try {
+      const ref = 40.0;
+      final widths = <double>[
+        for (final u in flat) u.word == null ? ref * 1.25 : _naturalWidth([u], ref)
+      ];
+      final result = balanceLines(widths: widths, lo: lo, hi: hi, textLines: textLines);
+      if (result != null) {
+        ends = result.ends;
+        _centeredCache[page] = {for (final k in result.relaxed) textLines[k]};
+      }
+    } catch (_) {
+      ends = null;
+    }
+    _breakCache[page] = ends;
+  }
+  final ends = _breakCache[page];
+  if (ends == null || ends.length != textLines.length) {
+    return _BalancedPage(originalRows, const <int>{});
+  }
+  final rows = List<List<_Unit>>.generate(15, (_) => <_Unit>[]);
+  var start = 0;
+  for (var k = 0; k < textLines.length; k++) {
+    rows[textLines[k] - 1] = flat.sublist(start, ends[k]);
+    start = ends[k];
+  }
+  return _BalancedPage(rows, _centeredCache[page] ?? const <int>{});
 }
 
 final RegExp _endMarker = RegExp('[\\u00A0 ]*[\\uFC00-\\uFDFF]\\s*\$');
