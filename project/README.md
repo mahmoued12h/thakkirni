@@ -212,6 +212,8 @@ See `STAGE6_NOTES.md` for implementation notes, schema v9 migration, content ref
 
 ## License
 
+Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada (محمود محمد ابراهيم حماده)
+
 Original code, documentation and branding are licensed under the GNU General
 Public License, version 3 or (at your option) any later version
 (GPL-3.0-or-later). See `LICENSE`.

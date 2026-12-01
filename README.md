@@ -17,4 +17,6 @@ This is a development foundation, not yet a verified production/store release. R
 
 ## License
 
+Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada (محمود محمد ابراهيم حماده)
+
 GPL-3.0-or-later for original code, docs and branding (see `LICENSE`). Third-party assets keep their own licenses (see `THIRD_PARTY_NOTICES.md`).

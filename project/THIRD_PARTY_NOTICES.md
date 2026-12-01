@@ -1,5 +1,7 @@
 # Third-party notices
 
+Thakkirni: Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada.
+
 The Thakkirni original source code, documentation and branding (including the
 app icon) are licensed GPL-3.0-or-later (see `LICENSE`). Third-party material
 bundled in this repository keeps its own license. It is separate work shipped
