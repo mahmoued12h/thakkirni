@@ -149,6 +149,10 @@ jobs:
           print("Android compile SDK set to 36.")
           PY
 
+      - name: Sign with the fixed sideload keystore (updates install over old builds)
+        working-directory: project
+        run: python3 ../.github/scripts/apply_sideload_signing.py
+
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get
