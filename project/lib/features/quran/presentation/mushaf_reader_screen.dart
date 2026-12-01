@@ -1,3 +1,4 @@
+import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -273,15 +274,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               width: double.infinity,
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Text(
-                appText(
-                  context,
-                  'المصدر: مجمع الملك فهد (نسخة مؤقتة). النص قيد المراجعة الشرعية ولم يُعتمد بعد.',
-                  'Source: King Fahd Complex (provisional copy). Text is pending scholarly review and not yet approved.',
-                ),
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(appText(context, 'نسخة مؤقتة · قيد المراجعة', 'Provisional copy · pending review'), style: Theme.of(context).textTheme.bodySmall),
+                const SourcesInfoButton(size: 16),
+              ]),
             ),
           ],
         ),

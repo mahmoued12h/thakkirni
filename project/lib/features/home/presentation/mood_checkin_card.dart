@@ -1,3 +1,4 @@
+import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -230,12 +231,13 @@ class _MoodCheckinCardState extends ConsumerState<MoodCheckinCard> {
                     ],
                     if (_items.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text(
-                        ar
-                            ? 'اختيار آلي من مصادر التطبيق، قيد المراجعة الشرعية ولم يُعتمد بعد.'
-                            : 'Automatic picks from the app\'s sources, pending scholarly review and not yet approved.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      Row(children: [
+                        Expanded(child: Text(
+                          ar ? 'اختيار آلي، قيد المراجعة.' : 'Automatic picks, pending review.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        )),
+                        const SourcesInfoButton(size: 16),
+                      ]),
                     ],
                     const SizedBox(height: 8),
                     Text(ar

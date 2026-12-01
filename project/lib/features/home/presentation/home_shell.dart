@@ -1,3 +1,4 @@
+import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -70,6 +71,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 case 'library':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen()));
                   break;
+                case 'sources':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SourcesScreen()));
+                  break;
                 case 'qiyam':
                   setState(() => index = 9);
                   break;
@@ -78,6 +82,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             itemBuilder: (context) => [
               PopupMenuItem(value: 'calendar', child: ListTile(leading: const Icon(Icons.calendar_month_rounded), title: Text(appText(context, 'التقويم الهجري', 'Hijri calendar')))),
               PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'مكتبة الحديث', 'Hadith library')))),
+              PopupMenuItem(value: 'sources', child: ListTile(leading: const Icon(Icons.verified_outlined), title: Text(appText(context, 'المصادر والمراجعات', 'Sources & review')))),
               PopupMenuItem(value: 'qiyam', child: ListTile(leading: const Icon(Icons.nightlight_round), title: Text(appText(context, 'قيام الليل', 'Qiyam')))),
             ],
           ),

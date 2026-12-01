@@ -1,3 +1,4 @@
+import '../../sources/presentation/sources_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -68,7 +69,10 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: pal.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(18)),
-            child: Text(appText(context, kHadithLibraryNotice, 'Open-source text (fawazahmed0/hadith-api), not scholarly reviewed, and the source has no grades. Pending review.'), style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6)),
+            child: Row(children: [
+              Expanded(child: Text(appText(context, 'نص مفتوح المصدر، قيد المراجعة، بلا درجات.', 'Open-source text, pending review, no grades.'), style: Theme.of(context).textTheme.bodyMedium)),
+              const SourcesInfoButton(),
+            ]),
           ),
           const SizedBox(height: 14),
           for (final e in kHadithEditions) _editionCard(context, e),
