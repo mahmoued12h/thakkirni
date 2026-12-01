@@ -26,3 +26,9 @@ Sahih al-Bukhari and Sahih Muslim Arabic text is downloaded on demand from https
 
 ## Magnetic declination (Qibla compass)
 World Magnetic Model 2025 coefficients (NOAA/NCEI and British Geological Survey, US government work, public domain), embedded in project/lib/features/qibla/data/wmm2025_coefficients.dart. Used only to convert the compass's magnetic heading to true north.
+
+## World city list (manual location search)
+project/assets/data/world_cities.tsv and world_countries.tsv are derived from GeoNames (https://www.geonames.org), cities with population above 15,000 (cities15000) plus Arabic alternate names and country names. Licence: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: columns reduced to name, Arabic name, country, latitude, longitude, timezone, population. Coordinates and timezones are used only to compute prayer times and the Qibla bearing.
+
+## Prayer-time and Qibla test references
+project/test/fixtures/aladhan_reference.json holds times fetched from the public Aladhan API (https://aladhan.com/prayer-times-api) once, as a cross-check only; the app does not call it. solver_reference.py is the astronomical solver written for the tests (NOAA/Meeus equations).

@@ -9,6 +9,7 @@ import 'prayer_providers.dart';
 import 'adhan_settings_card.dart';
 import 'fasting_reminder_card.dart';
 import 'location_card.dart';
+import 'prayer_method_card.dart';
 
 class PrayersScreen extends ConsumerStatefulWidget {
   const PrayersScreen({super.key});
@@ -103,7 +104,7 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          schedule.maybeWhen(data: (value) => LocationCard(schedule: value), orElse: () => const SizedBox.shrink()),
+          schedule.maybeWhen(data: (value) => Column(children: [LocationCard(schedule: value), const SizedBox(height: 8), PrayerMethodCard(schedule: value)]), orElse: () => const SizedBox.shrink()),
           const SizedBox(height: 12),
           Card(
             child: Padding(

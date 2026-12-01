@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/egypt_cities.dart';
+import 'city_picker_sheet.dart';
 import '../domain/prayer_schedule.dart';
 import 'prayer_providers.dart';
 
@@ -20,32 +20,15 @@ class LocationCard extends ConsumerWidget {
 
   Future<void> _pickCity(BuildContext context, WidgetRef ref) async {
     final service = ref.read(locationServiceProvider);
-    final chosen = await showModalBottomSheet<CityLocation>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: .7,
-          builder: (ctx, controller) => ListView(
-            controller: controller,
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('اختر مدينتك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-              for (final city in egyptCities)
-                ListTile(
-                  title: Text(city.nameAr),
-                  onTap: () => Navigator.of(ctx).pop(city),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final chosen = await showCityPicker(context);
     if (chosen == null) return;
-    await service.setManualLocation(chosen.nameAr, chosen.latitude, chosen.longitude);
+    await service.setManualLocation(
+      chosen.displayName(true),
+      chosen.latitude,
+      chosen.longitude,
+      timezone: chosen.timezone,
+      countryCode: chosen.countryCode,
+    );
     ref.invalidate(prayerScheduleProvider);
   }
 

@@ -32,6 +32,10 @@ class PrayerSchedule {
     this.accuracyMeters,
     this.isMocked = false,
     this.manualName,
+    this.timezoneName,
+    this.countryCode,
+    this.methodAr,
+    this.methodIsSuggested = true,
   });
 
   final List<PrayerEvent> events;
@@ -43,6 +47,10 @@ class PrayerSchedule {
   final double? accuracyMeters;
   final bool isMocked;
   final String? manualName;
+  final String? timezoneName;
+  final String? countryCode;
+  final String? methodAr;
+  final bool methodIsSuggested;
 
   DateTime get sunrise => events.firstWhere((e) => e.name == PrayerName.sunrise).time;
   DateTime get sunset => events.firstWhere((e) => e.name == PrayerName.maghrib).time;

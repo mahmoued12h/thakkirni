@@ -91,6 +91,8 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     final coordinates = DeviceCoordinates(
       latitude: schedule.latitude,
       longitude: schedule.longitude,
+      timezone: schedule.timezoneName,
+      countryCode: schedule.countryCode,
     );
     await ref.read(adhanAudioServiceProvider).reschedulePrayerNotifications(
           coordinates: coordinates,
@@ -227,6 +229,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   @override
   Widget build(BuildContext context) {
     ref.listen(madhabProvider, (previous, next) {
+      if (previous != next && !_loading) _reschedule();
+    });
+    ref.listen(prayerSettingsRevisionProvider, (previous, next) {
       if (previous != next && !_loading) _reschedule();
     });
     final theme = Theme.of(context);

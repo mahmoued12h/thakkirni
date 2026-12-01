@@ -65,6 +65,8 @@ class _PrayerAlertStartupRefresherState
             coordinates: DeviceCoordinates(
               latitude: schedule.latitude,
               longitude: schedule.longitude,
+              timezone: schedule.timezoneName,
+              countryCode: schedule.countryCode,
             ),
             madhab: ref.read(madhabProvider),
             calculationService: ref.read(prayerCalculationServiceProvider),

@@ -336,10 +336,9 @@ class AdhanAudioService {
     }
 
     for (var dayOffset = 0; dayOffset < _daysToSchedule; dayOffset++) {
-      final date = DateTime.now().add(Duration(days: dayOffset));
       final schedule = calculationService.calculate(
         coordinates: coordinates,
-        date: DateTime(date.year, date.month, date.day),
+        dayOffset: dayOffset,
         madhab: madhab,
       );
 
