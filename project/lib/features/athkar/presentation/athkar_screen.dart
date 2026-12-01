@@ -183,7 +183,7 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                               child: ListTile(
                                 leading: const Icon(Icons.local_library_rounded),
                                 title: const Text('مكتبة صحيح البخاري ومسلم'),
-                                subtitle: const Text('حمّل الكتاب كاملًا مرة واحدة، ثم ابحث وتصفّح بدون إنترنت (قيد المراجعة).'),
+                                subtitle: const Text('حمّل الكتاب كاملًا مرة واحدة، ثم ابحث وتصفّح بدون إنترنت.'),
                                 trailing: const Icon(Icons.chevron_left_rounded),
                                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen())),
                               ),
