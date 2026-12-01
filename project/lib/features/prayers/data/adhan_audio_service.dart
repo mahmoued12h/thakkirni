@@ -53,7 +53,10 @@ class AdhanAudioService {
         _player = player ?? AudioPlayer();
 
   static const int _idBase = 42000;
-  static const int _daysToSchedule = 6; // 60 notifications, below iOS's 64 cap. Rescheduled on every app start.
+  // 14 days ahead on Android so the adhan keeps coming even if the app is not
+  // opened for two weeks. The batch is rebuilt on every app start and the
+  // plugin's boot receiver restores it after a reboot.
+  static const int _daysToSchedule = 14;
   static const int _prayerCount = 5;
   static const String _adhanPathKey = 'adhan_audio_path';
   static const String _reminderEnabledKey = 'prayer_reminder_enabled';
@@ -388,7 +391,7 @@ class AdhanAudioService {
     if (isAdhan && sound != null) {
       // One channel per recording: Android freezes a channel's sound after it is created.
       androidDetails = AndroidNotificationDetails(
-        'thakkirni_adhan_${sound.id}',
+        'thakkirni_adhan_v2_${sound.id}',
         'الأذان: ${sound.titleAr}',
         channelDescription: 'صوت الأذان عند دخول وقت الصلاة',
         importance: Importance.max,
@@ -396,7 +399,10 @@ class AdhanAudioService {
         enableVibration: true,
         playSound: true,
         sound: RawResourceAndroidNotificationSound(sound.rawResource),
-        category: AndroidNotificationCategory.reminder,
+        // Alarm audio stream: plays at alarm volume, not the (often muted)
+        // notification volume.
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        category: AndroidNotificationCategory.alarm,
         actions: const [
           AndroidNotificationAction(
             'stop_adhan',
