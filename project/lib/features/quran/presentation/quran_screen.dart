@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_tafsir_resource.dart';
 import 'quran_providers.dart';
+import 'mushaf_reader_screen.dart';
 
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
@@ -57,7 +58,18 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         Text(appText(context, 'المصحف الشريف', 'The Holy Quran'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         Text('نصٌّ عثماني من Tanzil Uthmani v1.1، اجتاز فحوص البصمة الرقمية وعدد السور والآيات وترتيبها. يعمل دون إنترنت؛ ولا ندّعي أنه صورة مطابقة لطبعة ورقية بعينها.', style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        Card(
+          color: context.pal.heroA,
+          child: ListTile(
+            leading: Icon(Icons.auto_stories_rounded, color: context.pal.onHero),
+            title: Text(appText(context, 'المصحف صفحة بصفحة', 'Mushaf, page by page'), style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.bold)),
+            subtitle: Text(appText(context, 'الرسم العثماني، ١٥ سطرًا، فهرس وعلامات ومتابعة', 'Uthmani script, 15 lines, index, bookmarks, resume'), style: TextStyle(color: context.pal.onHeroMuted)),
+            trailing: Icon(Icons.chevron_left, color: context.pal.onHero),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MushafReaderScreen())),
+          ),
+        ),
+        const SizedBox(height: 12),
         _buildSearch(repository),
         if (_searchFuture != null) _searchResults(context),
         const SizedBox(height: 12),

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/theme/app_palettes.dart';
 import '../domain/kfgqpc_hafs_v2_csv_parser.dart';
 import '../domain/mushaf_repository.dart';
 import '../domain/mushaf_user_data.dart';
@@ -251,6 +252,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 itemBuilder: (context, index) => _MushafPage(
                   lines: repo.linesOnPage(index + 1),
                   headers: repo.surahHeadersOnPage(index + 1),
+                  pageNumber: index + 1,
                   fontSize: _fontSize,
                   isBookmarked: (a) => _data?.isBookmarked(a.surah, a.ayah) ?? false,
                 ),
@@ -296,8 +298,10 @@ class _MushafPage extends StatelessWidget {
     required this.headers,
     required this.fontSize,
     required this.isBookmarked,
+    required this.pageNumber,
   });
 
+  final int pageNumber;
   final List<MushafPageLine> lines;
   final List<MushafSurahHeader> headers;
   final double fontSize;
@@ -305,30 +309,55 @@ class _MushafPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
+    final color = context.pal.ink;
     final headerByLine = {for (final h in headers) h.lineNumber: h};
-    final scheme = Theme.of(context).colorScheme;
+    final pal = context.pal;
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      margin: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scheme.primary.withAlpha(110), width: 1.6),
+        color: pal.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: pal.accent, width: 2.4),
       ),
-      child: Column(children: [
-        for (final line in lines)
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: pal.line, width: 1),
+        ),
+        child: Column(children: [
           Expanded(
-            child: line.isEmpty
-                ? _OrnamentLine(header: headerByLine[line.lineNumber])
-                : _TextLine(
-                    line: line,
-                    fontSize: fontSize,
-                    color: color,
-                    isBookmarked: isBookmarked,
-                  ),
+            child: Column(children: [
+              for (final line in lines)
+                Expanded(
+                  child: line.isEmpty
+                      ? _OrnamentLine(header: headerByLine[line.lineNumber])
+                      : _TextLine(
+                          line: line,
+                          fontSize: fontSize,
+                          color: color,
+                          isBookmarked: isBookmarked,
+                        ),
+                ),
+            ]),
           ),
-      ]),
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: pal.accent, width: 1.6),
+            ),
+            child: Text(
+              localizeDigits(pageNumber.toString(), arabicLocale: true),
+              style: TextStyle(color: pal.accent, fontWeight: FontWeight.w700, height: 1.0),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -345,21 +374,37 @@ class _OrnamentLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final header = this.header;
     if (header == null) return const SizedBox.expand();
+    final pal = context.pal;
     return Center(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
+        width: double.infinity,
+        alignment: Alignment.center,
+        margin: const EdgeInsets.symmetric(vertical: 2),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primary.withAlpha(30),
-          border: Border.all(color: Theme.of(context).colorScheme.primary, width: 1.4),
-          borderRadius: BorderRadius.circular(14),
+          gradient: LinearGradient(colors: [pal.card2, pal.card, pal.card2]),
+          border: Border.all(color: pal.accent, width: 1.6),
+          borderRadius: BorderRadius.circular(24),
         ),
-        child: Text(
-          header.nameAr,
-          style: TextStyle(
-            fontFamily: MushafReaderScreen.fontFamily,
-            fontSize: 26,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          textDirection: TextDirection.rtl,
+          children: [
+            Icon(Icons.auto_awesome, size: 14, color: pal.accent2),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  header.nameAr,
+                  style: TextStyle(
+                    fontFamily: MushafReaderScreen.fontFamily,
+                    fontSize: 26,
+                    color: pal.accent,
+                  ),
+                ),
+              ),
+            ),
+            Icon(Icons.auto_awesome, size: 14, color: pal.accent2),
+          ],
         ),
       ),
     );
@@ -436,7 +481,7 @@ class _TextLine extends StatelessWidget {
             _AyahMarker(
               number: unit.number,
               size: effective * 1.2,
-              color: Theme.of(context).colorScheme.primary,
+              color: context.pal.accent,
             )
           else
             Text(
