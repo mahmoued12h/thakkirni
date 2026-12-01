@@ -153,6 +153,10 @@ jobs:
         working-directory: project
         run: python3 ../.github/scripts/apply_sideload_signing.py
 
+      - name: Disable R8 for release (notifications plugin needs Gson generics)
+        working-directory: project
+        run: python3 ../.github/scripts/apply_release_no_r8.py
+
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get

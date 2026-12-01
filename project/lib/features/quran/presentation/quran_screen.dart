@@ -13,6 +13,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_tafsir_resource.dart';
 import 'quran_providers.dart';
 import 'mushaf_reader_screen.dart';
+import '../../search/presentation/search_screen.dart';
 import '../domain/mushaf_repository.dart';
 
 class QuranScreen extends ConsumerStatefulWidget {
@@ -162,7 +163,11 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   Widget _buildSearch(QuranRepository repository) => TextField(
     controller: _searchController,
     textInputAction: TextInputAction.search,
-    onSubmitted: (value) => setState(() => _searchFuture = repository.search(value)),
+    // The smart search (spelling tolerance, "did you mean", closest ayat) lives on the search page.
+    onSubmitted: (value) {
+      if (value.trim().isEmpty) return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SearchScreen(initialQuery: value)));
+    },
     decoration: InputDecoration(
       prefixIcon: const Icon(Icons.search),
       hintText: appText(context, 'ابحث في آيات القرآن', 'Search Quran verses'),

@@ -9,7 +9,10 @@ import '../domain/arabic_search_normalizer.dart';
 import '../engine/smart_search.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.initialQuery});
+
+  /// When set, the search runs as soon as the screen opens.
+  final String? initialQuery;
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
@@ -33,6 +36,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   List<_SearchEntry> _near = const [];
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialQuery?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      _controller.text = initial;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _search(initial));
+    }
+  }
 
   @override
   void dispose() {

@@ -472,21 +472,27 @@ class _MushafPage extends StatelessWidget {
         ),
         child: Column(children: [
           Expanded(
-            child: Column(children: [
+            child: LayoutBuilder(builder: (context, box) {
+              // One font size for the whole page, like the printed Madinah
+              // Mushaf: the widest line must fit, and a line must fit its
+              // row height. Other lines are justified at the same size.
+              final pageFont = _uniformFontSize(lines, fontSize * 1.6, box.maxWidth, box.maxHeight / 15);
+              return Column(children: [
               for (final line in lines)
                 Expanded(
                   child: line.isEmpty
                       ? _OrnamentLine(header: headerByLine[line.lineNumber], style: style)
                       : _TextLine(
                           line: line,
-                          fontSize: fontSize,
+                          fontSize: pageFont,
                           color: color,
                           style: style,
                           onAyahTap: onAyahTap,
                           isBookmarked: isBookmarked,
                         ),
                 ),
-            ]),
+              ]);
+            }),
           ),
           Container(
             width: 34,
@@ -581,48 +587,10 @@ class _TextLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final highlight = style.accent.withAlpha(48);
-    // A unit is a word, or (word == null) a numbered ayah-end marker.
-    final units = <({String? word, int number, bool marked, KfgqpcAyahRecord record})>[];
-    for (final segment in line.segments) {
-      final marked = isBookmarked(segment.record);
-      final text = segment.text;
-      // The data ends each ayah with NBSP + a presentation-form number glyph.
-      // The app draws its own numbered marker (visible on every device and in
-      // the theme colors) and keeps every Quran letter untouched.
-      final endsAyah = _endMarker.hasMatch(text);
-      final body = endsAyah ? text.replaceFirst(_endMarker, '') : text;
-      for (final word in MushafRepository.splitWords(body)) {
-        units.add((word: word, number: 0, marked: marked, record: segment.record));
-      }
-      if (endsAyah) {
-        units.add((word: null, number: segment.record.ayah, marked: marked, record: segment.record));
-      }
-    }
+    final units = _unitsOf(line, isBookmarked);
     if (units.isEmpty) return const SizedBox.expand();
     return LayoutBuilder(builder: (context, constraints) {
-      // Measure every word at the requested size, then shrink the whole
-      // line uniformly if it is wider than the page. This keeps every line
-      // on one printed line without ever overflowing.
-      var natural = 0.0;
-      for (final unit in units) {
-        if (unit.word == null) {
-          natural += fontSize * 1.25;
-          continue;
-        }
-        final painter = TextPainter(
-          text: TextSpan(
-            text: unit.word,
-            style: TextStyle(
-              fontFamily: MushafReaderScreen.fontFamily,
-              fontSize: fontSize,
-              height: 1.0,
-            ),
-          ),
-          textDirection: TextDirection.rtl,
-        )..layout();
-        natural += painter.width;
-        painter.dispose();
-      }
+      final natural = _naturalWidth(units, fontSize);
       final scale = natural > constraints.maxWidth && natural > 0
           ? constraints.maxWidth / natural
           : 1.0;
@@ -662,6 +630,63 @@ class _TextLine extends StatelessWidget {
       );
     });
   }
+}
+
+typedef _Unit = ({String? word, int number, bool marked, KfgqpcAyahRecord record});
+
+List<_Unit> _unitsOf(MushafPageLine line, bool Function(KfgqpcAyahRecord) isBookmarked) {
+  final units = <_Unit>[];
+  for (final segment in line.segments) {
+    final marked = isBookmarked(segment.record);
+    final text = segment.text;
+    final endsAyah = _endMarker.hasMatch(text);
+    final body = endsAyah ? text.replaceFirst(_endMarker, '') : text;
+    for (final word in MushafRepository.splitWords(body)) {
+      units.add((word: word, number: 0, marked: marked, record: segment.record));
+    }
+    if (endsAyah) {
+      units.add((word: null, number: segment.record.ayah, marked: marked, record: segment.record));
+    }
+  }
+  return units;
+}
+
+double _naturalWidth(List<_Unit> units, double size) {
+  var natural = 0.0;
+  for (final unit in units) {
+    if (unit.word == null) {
+      natural += size * 1.25;
+      continue;
+    }
+    final painter = TextPainter(
+      text: TextSpan(
+        text: unit.word,
+        style: TextStyle(fontFamily: MushafReaderScreen.fontFamily, fontSize: size, height: 1.0),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    natural += painter.width;
+    painter.dispose();
+  }
+  return natural;
+}
+
+/// Largest size <= [wanted] at which every line of the page fits on one row.
+double _uniformFontSize(List<MushafPageLine> lines, double wanted, double maxWidth, double rowHeight) {
+  const ref = 40.0;
+  var size = wanted;
+  if (rowHeight > 0) size = size < rowHeight * 0.8 ? size : rowHeight * 0.8;
+  for (final line in lines) {
+    if (line.isEmpty) continue;
+    final units = _unitsOf(line, (_) => false);
+    if (units.isEmpty) continue;
+    // Reserve a small gap between words (about 0.12 em each).
+    final w = _naturalWidth(units, ref) / ref + 0.12 * (units.length - 1);
+    if (w <= 0) continue;
+    final fit = maxWidth / w;
+    if (fit < size) size = fit;
+  }
+  return size;
 }
 
 final RegExp _endMarker = RegExp('[\\u00A0 ]*[\\uFC00-\\uFDFF]\\s*\$');
