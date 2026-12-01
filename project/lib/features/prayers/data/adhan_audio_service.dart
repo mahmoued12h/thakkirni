@@ -85,7 +85,7 @@ class AdhanAudioService {
     }
 
     const initializationSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@drawable/ic_launcher'),
+      android: AndroidInitializationSettings('@drawable/ic_stat_thakkirni'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: true,
         requestBadgePermission: false,

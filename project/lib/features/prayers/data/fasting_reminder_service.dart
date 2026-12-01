@@ -28,7 +28,7 @@ class FastingReminderService {
       tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
     }
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@drawable/ic_launcher'),
+      android: AndroidInitializationSettings('@drawable/ic_stat_thakkirni'),
       iOS: DarwinInitializationSettings(),
     );
     await _notifications.initialize(settings);
