@@ -173,6 +173,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
+        if (!_hasSearched && !_loading) ...[
+          Text(ar ? 'جرّب البحث عن:' : 'Try searching for:',
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final q in const ['الصبر', 'الاستغفار', 'الهم والحزن', 'الحمد لله', 'و الذين يقولون ربنا', 'الرحمة', 'الصلاة'])
+              ActionChip(
+                label: Text(q),
+                onPressed: () {
+                  _controller.text = q;
+                  _controller.selection = TextSelection.collapsed(offset: q.length);
+                  _debounce?.cancel();
+                  _search(q);
+                },
+              ),
+          ]),
+        ],
+        if (_hasSearched && _quran.isEmpty && _hadith.isEmpty && _athkar.isEmpty && _tafsir.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              ar
+                  ? 'لا نتائج. جرّب كلمة واحدة أو كلمات أقل، فالبحث يتجاهل التشكيل والهمزات. الأذكار والأحاديث تظهر فقط ما هو متاح في مكتبة التطبيق.'
+                  : 'No results. Try fewer or single words; search ignores diacritics and hamza forms.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
         if (_hasSearched) ...[
           _section(ar ? 'القرآن الكريم' : 'Quran', _quran),
           _section(ar ? 'الأحاديث' : 'Hadith', _hadith),
@@ -187,7 +214,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const SizedBox(height: 16),
-      Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+      Text('$title (${rows.length}${rows.length >= 30 ? '+' : ''})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
       if (rows.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),

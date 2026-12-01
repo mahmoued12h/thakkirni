@@ -22,6 +22,10 @@ String moodCompanionMessage(String mood, {required bool arabic}) {
       'لا يلزم أن تحل كل شيء الآن. خذ نفسًا هادئًا، واستعن بالله، وابدأ بأقرب خطوة ممكنة.',
       'You do not have to solve everything at once. Take a gentle breath, turn to God, and focus on the next manageable step.',
     ),
+    'Guilty': (
+      'الشعور بالذنب بداية طريق العودة. لا تيأس من الرحمة: استغفر الله بصدق، واعزم على الخير، وابدأ بعمل صالح صغير الآن.',
+      'Feeling guilt can be the start of returning. Do not despair of mercy: seek forgiveness sincerely, resolve to do better, and begin with one small good deed now.',
+    ),
     'Sad': (
       'لا بأس أن تمر بيوم ثقيل. امنح نفسك وقتًا، وقرّب منك شخصًا تثق به، واختر دعاءً يعبّر عما في قلبك.',
       'It is okay to have a difficult day. Give yourself time, reach out to someone you trust, and choose a prayer that reflects what is in your heart.',
