@@ -29,7 +29,7 @@ class BeadString extends StatefulWidget {
 }
 
 class _BeadStringState extends State<BeadString> with SingleTickerProviderStateMixin {
-  static const double spacing = 46;
+  static const double spacing = 58;
   double _offset = 0;
   late final AnimationController _fling;
   double _flingStart = 0;
@@ -79,7 +79,7 @@ class _BeadStringState extends State<BeadString> with SingleTickerProviderStateM
           HapticFeedback.selectionClick();
         },
         child: SizedBox(
-          height: 120,
+          height: 140,
           width: double.infinity,
           child: CustomPaint(
             painter: _BeadPainter(
@@ -150,12 +150,12 @@ class _BeadPainter extends CustomPainter {
       if (x < -20 || x > size.width + 20) continue;
       final y = _y(x, size);
       final near = (x - cx).abs() < spacing / 2;
-      final r = near ? 17.0 : 14.0;
+      final r = near ? 24.0 : 20.0;
       canvas.drawCircle(Offset(x, y), r, near ? centerPaint : fillPaint);
       if (!near) canvas.drawCircle(Offset(x, y), r, edgePaint);
       canvas.drawCircle(Offset(x - r * .3, y - r * .35), r * .22, shine);
     }
-    final my = _y(cx, size) + 28;
+    final my = _y(cx, size) + 38;
     final tri = Path()
       ..moveTo(cx - 9, my + 10)
       ..lineTo(cx + 9, my + 10)
