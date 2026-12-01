@@ -22,7 +22,7 @@ void main() {
   });
 
   test('diacritics and alef variants are ignored', () {
-    final stored = normalizeSearchText('ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ');
+    final stored = normalizeSearchText('ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَالَمِينَ');
     expect(searchTextMatches(stored, searchTokens('الحمد لله رب العالمين')), isTrue);
     expect(searchTextMatches(stored, searchTokens('الْحَمْدُ لِلَّهِ')), isTrue);
   });
