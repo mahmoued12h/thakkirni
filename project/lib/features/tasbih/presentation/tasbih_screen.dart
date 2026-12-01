@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:drift/drift.dart' as drift;
@@ -13,6 +12,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../domain/dhikr_phrase.dart';
+import 'bead_string.dart';
 import 'tasbih_controller.dart';
 import '../domain/shake_detector.dart';
 
@@ -30,6 +30,8 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   bool _appResumed = true;
   bool _shakeEnabled = true;
   bool _hapticsEnabled = true;
+  bool _beadsMode = true;
+  static const _beadsPreferenceKey = 'tasbih_beads_mode';
   // Streams are created once. Creating them inside build() resubscribed both
   // StreamBuilders on every tap or shake.
   late final Stream<List<TasbihLog>> _logsStream;
@@ -66,6 +68,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     setState(() {
       _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true;
       _hapticsEnabled = preferences.getBool(TasbihController.hapticsPreferenceKey) ?? true;
+      _beadsMode = preferences.getBool(_beadsPreferenceKey) ?? true;
     });
     _syncShakeListener();
   }
@@ -75,6 +78,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_shakePreferenceKey, enabled);
     _syncShakeListener();
+  }
+
+  Future<void> _setBeadsMode(bool beads) async {
+    setState(() => _beadsMode = beads);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_beadsPreferenceKey, beads);
   }
 
   Future<void> _setHapticsEnabled(bool enabled) async {
@@ -303,15 +312,11 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                   ),
                 ),
                 const SizedBox(height: 12),
-                CustomPaint(
-                  size: const Size(double.infinity, 52),
-                  painter: _TasbihBeadsPainter(
-                    progress: state.count / state.phrase.target,
-                    beadColor: context.pal.onHero.withValues(alpha: .7),
-                    activeColor: context.pal.onHero,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                if (_beadsMode) ...[
+                  BeadString(onBead: () => controller.increment(fromBead: true)),
+                  Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold, height: 1.2)),
+                  Text(appText(context, 'اسحب بإصبعك على الخرز', 'Swipe along the beads'), style: TextStyle(color: context.pal.onHeroMuted)),
+                ] else ...[
                 GestureDetector(
                   onTap: controller.increment,
                   onHorizontalDragEnd: (_) => controller.increment(),
@@ -339,6 +344,11 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                       ),
                     ),
                   ),
+                ),
+                ],
+                TextButton(
+                  onPressed: () => _setBeadsMode(!_beadsMode),
+                  child: Text(_beadsMode ? appText(context, 'وضع اللمس', 'Tap mode') : appText(context, 'وضع الخرز', 'Bead mode'), style: TextStyle(color: context.pal.onHero)),
                 ),
                 const SizedBox(height: 14),
                 Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style:  TextStyle(color: context.pal.onHero)),
@@ -416,37 +426,4 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
       ],
     );
   }
-}
-
-class _TasbihBeadsPainter extends CustomPainter {
-  const _TasbihBeadsPainter({required this.progress, required this.beadColor, required this.activeColor});
-  final double progress;
-  final Color beadColor;
-  final Color activeColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final beadPaint = Paint()..color = beadColor;
-    final activePaint = Paint()..color = activeColor;
-    final linePaint = Paint()
-      ..color = beadColor.withValues(alpha: .65)
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-    final rect = Rect.fromLTWH(8, 2, size.width - 16, size.height * 1.8);
-    canvas.drawArc(rect, 3.35, 2.72, false, linePaint);
-    const count = 27;
-    final activeIndex = ((progress.clamp(0.0, 1.0)) * count).floor().clamp(0, count - 1);
-    for (var i = 0; i < count; i++) {
-      final angle = 3.35 + (2.72 * i / (count - 1));
-      final x = size.width / 2 + (size.width * .46) * math.cos(angle);
-      final y = size.height * .82 + (size.height * .78) * math.sin(angle);
-      canvas.drawCircle(Offset(x, y), i == activeIndex ? 5.5 : 4, i == activeIndex ? activePaint : beadPaint);
-    }
-  }
-
-
-  @override
-  bool shouldRepaint(covariant _TasbihBeadsPainter oldDelegate) => oldDelegate.progress != progress ||
-      oldDelegate.beadColor != beadColor ||
-      oldDelegate.activeColor != activeColor;
 }

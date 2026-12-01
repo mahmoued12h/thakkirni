@@ -65,10 +65,12 @@ class TasbihController extends StateNotifier<TasbihState> {
     await _hapticSelect();
   }
 
-  Future<void> increment() async {
+  /// [fromBead] counts are one per bead that physically passes the marker, so
+  /// they skip the double-gesture gap that protects tap and shake counting.
+  Future<void> increment({bool fromBead = false}) async {
     final now = DateTime.now();
     final last = _lastCountAt;
-    if (last != null && now.difference(last) < _minCountGap) return;
+    if (!fromBead && last != null && now.difference(last) < _minCountGap) return;
     final phraseAtStart = state.phrase;
     if (state.count >= phraseAtStart.target) return;
     _lastCountAt = now;
