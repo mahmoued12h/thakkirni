@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_palettes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/adhan_audio_service.dart';
@@ -218,6 +219,68 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     return 'تم اختيار تسجيل: ${path.split('/').last}';
   }
 
+  final Set<String> _creditsOpen = {};
+
+  Widget _soundCard(BuildContext context, AdhanBundledSound sound) {
+    final pal = context.pal;
+    final selected = _selectedBundledId == sound.id;
+    final open = _creditsOpen.contains(sound.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: pal.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: selected ? pal.accent : pal.line, width: selected ? 2.5 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: _working ? null : () => _selectBundled(sound),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 14, 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                IconButton.filled(
+                  style: IconButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.onAccent),
+                  tooltip: 'سماع',
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  onPressed: _working
+                      ? null
+                      : () async {
+                          if (!selected) await _selectBundled(sound);
+                          await _previewAudio();
+                        },
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(sound.shortNameAr ?? sound.titleAr, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: pal.ink)),
+                    if (sound.durationAr != null)
+                      Text('المدة ${sound.durationAr}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: pal.inkMuted)),
+                  ]),
+                ),
+                if (selected) Icon(Icons.check_circle_rounded, color: pal.accent),
+              ]),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, foregroundColor: pal.inkMuted),
+                  onPressed: () => setState(() => open ? _creditsOpen.remove(sound.id) : _creditsOpen.add(sound.id)),
+                  child: Text(open ? 'الاعتماد (إخفاء)' : 'الاعتماد', style: const TextStyle(fontSize: 12)),
+                ),
+              ),
+              if (open)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('${sound.titleEn}, ${sound.license}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: pal.inkMuted)),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _selectBundled(AdhanBundledSound sound) async {
     setState(() => _working = true);
     try {
@@ -310,21 +373,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                   ),
                   const SizedBox(height: 6),
                   for (final sound in AdhanAudioService.bundledSounds)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  _selectedBundledId == sound.id
-                      ? Icons.check_circle
-                      : Icons.circle_outlined,
-                  color: _selectedBundledId == sound.id
-                      ? colors.primary
-                      : colors.onSurfaceVariant,
-                ),
-                title: Text(sound.titleAr),
-                subtitle: Text('${sound.titleEn}, ${sound.license}', style: theme.textTheme.bodySmall),
-                onTap: _working ? null : () => _selectBundled(sound),
-              ),
+                    _soundCard(context, sound),
                   const SizedBox(height: 10),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     OutlinedButton.icon(

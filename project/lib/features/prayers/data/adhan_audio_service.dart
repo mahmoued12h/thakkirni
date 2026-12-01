@@ -26,6 +26,8 @@ class AdhanBundledSound {
     required this.titleAr,
     required this.titleEn,
     required this.license,
+    this.shortNameAr,
+    this.durationAr,
   });
 
   final String id;
@@ -36,6 +38,10 @@ class AdhanBundledSound {
   final String titleAr;
   final String titleEn;
   final String license;
+
+  /// Short display name for the picker; the long title stays for credits.
+  final String? shortNameAr;
+  final String? durationAr;
 }
 
 /// Schedules prayer-time notifications and the optional 15-minute reminder.
@@ -163,6 +169,7 @@ class AdhanAudioService {
       rawResource: 'adhan_andrewler',
       titleAr: 'أذان (تسجيل Andrewler)',
       titleEn: 'Adhan by Andrewler, Wikimedia Commons',
+      shortNameAr: 'أذان (Andrewler)',
       license: 'CC BY-SA 4.0',
     ),
     AdhanBundledSound(
@@ -171,6 +178,7 @@ class AdhanAudioService {
       rawResource: 'adhan_aaqib',
       titleAr: 'الأذان - عاقب عزيز',
       titleEn: 'The Adhan by Aaqib Azeez, Wikimedia Commons',
+      shortNameAr: 'أذان عاقب عزيز',
       license: 'CC BY-SA 4.0',
     ),
     AdhanBundledSound(
@@ -179,6 +187,8 @@ class AdhanAudioService {
       rawResource: 'adhan_cc0_aishatu',
       titleAr: 'أذان قصير (٤٢ ثانية)',
       titleEn: 'Adhan by Aishatu98, Wikimedia Commons',
+      shortNameAr: 'أذان هادئ',
+      durationAr: '٤٢ ث',
       license: 'CC0',
     ),
     AdhanBundledSound(
@@ -187,6 +197,8 @@ class AdhanAudioService {
       rawResource: 'adhan_cc0_beautiful',
       titleAr: 'أذان كامل (حوالي ٢٫٥ دقيقة)',
       titleEn: 'Beautiful adhan by Adam-synagda, Wikimedia Commons',
+      shortNameAr: 'أذان كامل',
+      durationAr: '٢٫٥ د',
       license: 'CC0',
     ),
     AdhanBundledSound(
@@ -195,6 +207,8 @@ class AdhanAudioService {
       rawResource: 'adhan_medina_ejaz',
       titleAr: 'أذان المسجد النبوي (٤٥ ثانية)',
       titleEn: 'Call to prayer from the Prophet\'s Mosque by ejaz215 (trimmed to 45 s), Wikimedia Commons',
+      shortNameAr: 'أذان المسجد النبوي',
+      durationAr: '٤٥ ث',
       license: 'CC BY 3.0',
     ),
     AdhanBundledSound(
@@ -203,6 +217,8 @@ class AdhanAudioService {
       rawResource: 'adhan_madeenah_azzan',
       titleAr: 'أذان المدينة (٣٠ ثانية)',
       titleEn: 'Al-Azzan, Madeenah evening liturgy (30 s), Wikimedia Commons, public domain as stated there',
+      shortNameAr: 'أذان المدينة',
+      durationAr: '٣٠ ث',
       license: 'Public domain (as stated on Commons)',
     ),
   ];
