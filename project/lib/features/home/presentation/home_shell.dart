@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/app_strings.dart';
@@ -12,6 +14,8 @@ import 'home_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import 'settings_screen.dart';
+import '../../../core/database/database_provider.dart';
+import '../../widget/home_widget_sync.dart';
 import '../../library/presentation/hadith_library_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -22,6 +26,21 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   int index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_syncWidget()));
+  }
+
+  Future<void> _syncWidget() async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (!mounted) return;
+      final stored = await syncHomeWidgetContent(ref.read(appDatabaseProvider));
+      if (stored > 0) return;
+      await Future<void>.delayed(const Duration(seconds: 6));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
