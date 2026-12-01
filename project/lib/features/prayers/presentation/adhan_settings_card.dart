@@ -99,7 +99,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     try {
       final (count, titles) = await ref.read(adhanAudioServiceProvider).pendingAdhanSummary();
       _showMessage(count == 0
-          ? 'لا يوجد أذان مجدول الآن. اضغط "إعادة الجدولة" ثم أعد الفحص.'
+          ? 'لا يوجد أذان مجدول الآن. أغلق التطبيق وافتحه من جديد ثم أعد الفحص.'
           : 'مجدول $count أذان. التالي: ${titles.join(' · ')}');
     } catch (error) {
       _showMessage('تعذر قراءة الأذان المجدول: $error');
