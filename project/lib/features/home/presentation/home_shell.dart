@@ -40,6 +40,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             Text('ذَكِّرْنِي', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
             Text(appText(context, 'رفيقك للذكر والطمأنينة', 'Your companion for remembrance and peace'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).hintColor)),
           ])),
+          IconButton(tooltip: appText(context, 'التقويم الهجري', 'Hijri calendar'), onPressed: () => setState(() => index = 6), icon: const Icon(Icons.calendar_month_rounded)),
           IconButton(tooltip: appText(context, 'البحث', 'Search'), onPressed: () => setState(() => index = 8), icon: const Icon(Icons.search_rounded)),
           IconButton(tooltip: appText(context, 'قيام الليل', 'Qiyam'), onPressed: () => setState(() => index = 9), icon: const Icon(Icons.nightlight_round)),
           IconButton(tooltip: appText(context, 'الإعدادات', 'Settings'), onPressed: () => setState(() => index = 7), icon: const Icon(Icons.tune_rounded)),

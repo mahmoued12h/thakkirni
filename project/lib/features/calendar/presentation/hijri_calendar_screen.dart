@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_strings.dart';
 import '../domain/hijri_date.dart';
+import '../domain/hijri_occasions.dart';
 
 class HijriCalendarScreen extends StatefulWidget {
   const HijriCalendarScreen({super.key});
@@ -34,7 +35,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   String _digits(String value, bool arabic) {
     if (!arabic) return value;
     const digits = '٠١٢٣٤٥٦٧٨٩';
-    return value.replaceAllMapped(RegExp(r'\\d'), (m) => digits[int.parse(m[0]!)]);
+    return value.replaceAllMapped(RegExp(r'\d'), (m) => digits[int.parse(m[0]!)]);
   }
 
   String _monthLabel(DateTime date, bool arabic) {
@@ -98,6 +99,16 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                         Text(_digits(day.toString(), arabic), style: TextStyle(fontWeight: selected || isToday ? FontWeight.bold : FontWeight.normal, color: selected ? Theme.of(context).colorScheme.onPrimary : null)),
                         const SizedBox(height: 2),
                         Text(_digits(dateHijri.day.toString(), arabic), style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9, color: selected ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .8) : Theme.of(context).colorScheme.secondary)),
+                        if (isNotableHijriDay(dateHijri))
+                          Container(
+                            margin: const EdgeInsets.only(top: 2),
+                            width: 5,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: selected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.secondary,
+                            ),
+                          ),
                       ]),
                     ),
                   );
@@ -112,6 +123,18 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                   subtitle: Text(gregorian, textAlign: TextAlign.end),
                 ),
               ),
+              if (hijriOccasions(hijri, _selectedDate.weekday).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final o in hijriOccasions(hijri, _selectedDate.weekday))
+                        Chip(label: Text(arabic ? o.ar : o.en)),
+                    ],
+                  ),
+                ),
               OutlinedButton.icon(
                 onPressed: () => setState(() {
                   final now = DateTime.now();
