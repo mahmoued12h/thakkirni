@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// The three complete app themes. Every screen takes its colors from the
+/// The eight complete app themes. Every screen takes its colors from the
 /// active palette (through the colorScheme or the [ThakkirniPalette] theme
 /// extension), so no screen keeps a hardcoded brown or white area.
-enum AppThemeId { sand, night, garden }
+enum AppThemeId { sand, night, garden, rose, lavender, ottoman, digital, sunset }
 
 @immutable
 class ThakkirniPalette extends ThemeExtension<ThakkirniPalette> {
@@ -137,7 +137,115 @@ const gardenPalette = ThakkirniPalette(
   onHero: Color(0xFFFFFFFF),
 );
 
-const allPalettes = <ThakkirniPalette>[sandPalette, nightPalette, gardenPalette];
+const rosePalette = ThakkirniPalette(
+  id: AppThemeId.rose,
+  nameAr: 'وردة',
+  nameEn: 'Rose',
+  brightness: Brightness.light,
+  scaffold: Color(0xFFFFF4F6),
+  scaffold2: Color(0xFFFCE8ED),
+  card: Color(0xFFFFFAFB),
+  card2: Color(0xFFFADDE5),
+  ink: Color(0xFF4A2433),
+  inkMuted: Color(0xFF8C5E70),
+  accent: Color(0xFFB93A62),
+  accent2: Color(0xFFD9698C),
+  onAccent: Color(0xFFFFFFFF),
+  line: Color(0xFFF2C8D4),
+  nav: Color(0xFFFFF9FA),
+  heroA: Color(0xFFC2456E),
+  heroB: Color(0xFFA53057),
+  onHero: Color(0xFFFFFFFF),
+);
+
+const lavenderPalette = ThakkirniPalette(
+  id: AppThemeId.lavender,
+  nameAr: 'بنفسج',
+  nameEn: 'Lavender',
+  brightness: Brightness.light,
+  scaffold: Color(0xFFF7F3FD),
+  scaffold2: Color(0xFFEEE6FA),
+  card: Color(0xFFFDFBFF),
+  card2: Color(0xFFE6DAF7),
+  ink: Color(0xFF33244F),
+  inkMuted: Color(0xFF75649A),
+  accent: Color(0xFF6A3FB5),
+  accent2: Color(0xFFB24FA6),
+  onAccent: Color(0xFFFFFFFF),
+  line: Color(0xFFD9CBF0),
+  nav: Color(0xFFFBF8FF),
+  heroA: Color(0xFF7A4FC4),
+  heroB: Color(0xFF5E3499),
+  onHero: Color(0xFFFFFFFF),
+);
+
+const ottomanPalette = ThakkirniPalette(
+  id: AppThemeId.ottoman,
+  nameAr: 'زخارف عثمانية',
+  nameEn: 'Ottoman Ornament',
+  brightness: Brightness.light,
+  scaffold: Color(0xFFF4EBD3),
+  scaffold2: Color(0xFFEFE5C9),
+  card: Color(0xFFFBF5E4),
+  card2: Color(0xFFEADFBF),
+  ink: Color(0xFF12353B),
+  inkMuted: Color(0xFF4E6A6D),
+  accent: Color(0xFF0F6B73),
+  accent2: Color(0xFFA9781F),
+  onAccent: Color(0xFFFFFFFF),
+  line: Color(0xFFCDB77F),
+  nav: Color(0xFFF8F0DB),
+  heroA: Color(0xFF0F5E66),
+  heroB: Color(0xFF0A4650),
+  onHero: Color(0xFFF7E9B9),
+);
+
+const digitalPalette = ThakkirniPalette(
+  id: AppThemeId.digital,
+  nameAr: 'رقمي',
+  nameEn: 'Digital',
+  brightness: Brightness.dark,
+  scaffold: Color(0xFF0B1020),
+  scaffold2: Color(0xFF131A33),
+  card: Color(0xFF141C38),
+  card2: Color(0xFF1B2547),
+  ink: Color(0xFFE8ECFF),
+  inkMuted: Color(0xFF9AA6D6),
+  accent: Color(0xFF3EF0C4),
+  accent2: Color(0xFF9B7BFF),
+  onAccent: Color(0xFF06231C),
+  line: Color(0xFF2A3563),
+  nav: Color(0xFF0F1630),
+  heroA: Color(0xFF5B3FE0),
+  heroB: Color(0xFF3A2AB0),
+  onHero: Color(0xFFFFFFFF),
+);
+
+const sunsetPalette = ThakkirniPalette(
+  id: AppThemeId.sunset,
+  nameAr: 'غروب',
+  nameEn: 'Sunset',
+  brightness: Brightness.dark,
+  scaffold: Color(0xFF1E1226),
+  scaffold2: Color(0xFF2C1B36),
+  card: Color(0xFF2C1B38),
+  card2: Color(0xFF3A2447),
+  ink: Color(0xFFFBEAD9),
+  inkMuted: Color(0xFFCDB0C0),
+  accent: Color(0xFFFF9E5E),
+  accent2: Color(0xFFF2617A),
+  onAccent: Color(0xFF2A1206),
+  line: Color(0xFF52385F),
+  nav: Color(0xFF24162E),
+  heroA: Color(0xFFC4482C),
+  heroB: Color(0xFF9E3563),
+  onHero: Color(0xFFFFFFFF),
+);
+
+const allPalettes = <ThakkirniPalette>[
+  sandPalette, nightPalette, gardenPalette, rosePalette, lavenderPalette,
+  ottomanPalette, digitalPalette, sunsetPalette,
+];
 
 ThakkirniPalette paletteFor(AppThemeId id) =>
     allPalettes.firstWhere((p) => p.id == id);

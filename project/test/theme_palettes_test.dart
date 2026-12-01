@@ -10,8 +10,8 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('three distinct themes exist', () {
-    expect(allPalettes.map((p) => p.id).toSet().length, 3);
+  test('eight distinct themes exist', () {
+    expect(allPalettes.map((p) => p.id).toSet().length, 8);
   });
 
   for (final p in allPalettes) {
