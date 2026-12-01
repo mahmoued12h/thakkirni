@@ -34,6 +34,8 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   bool _working = false;
   bool _silent = false;
   String? _audioPath;
+  bool? _notificationsOk;
+  bool? _exactOk;
 
   @override
   void initState() {
@@ -51,11 +53,35 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
       _reminderEnabled = await service.isReminderEnabled();
       _silent = await service.isSilentAlerts();
       _audioPath = await service.getSelectedAdhanSource();
+      await _refreshPermissions();
       await _reschedule();
     } catch (error) {
       _showMessage('تعذر إعداد الإشعارات: $error');
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _refreshPermissions() async {
+    final status = await ref.read(adhanAudioServiceProvider).permissionStatus();
+    if (!mounted) return;
+    setState(() {
+      _notificationsOk = status.$1;
+      _exactOk = status.$2;
+    });
+  }
+
+  Future<void> _fixPermissions() async {
+    await ref.read(adhanAudioServiceProvider).requestPermissions();
+    await _refreshPermissions();
+  }
+
+  Future<void> _testAdhan() async {
+    try {
+      await ref.read(adhanAudioServiceProvider).scheduleTestAdhan();
+      _showMessage('سيصلك إشعار الأذان بعد 10 ثوانٍ. اقفل الشاشة أو اترك التطبيق لتجرب كأنه وقت صلاة.');
+    } catch (error) {
+      _showMessage('تعذرت تجربة الأذان: $error');
     }
   }
 
@@ -293,12 +319,41 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                       },
                     ),
                     OutlinedButton.icon(
+                      onPressed: _testAdhan,
+                      icon: const Icon(Icons.notifications_active_rounded),
+                      label: const Text('جرّب الأذان بعد 10 ثوانٍ'),
+                    ),
+                    OutlinedButton.icon(
                       onPressed: _stopAdhan,
                       icon: const Icon(Icons.volume_off_rounded),
                       label: const Text('إيقاف الأذان الآن'),
                     ),
                   ]),
                   const SizedBox(height: 10),
+                  if (_notificationsOk == false || _exactOk == false)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colors.errorContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _notificationsOk == false
+                                ? 'الإشعارات مغلقة للتطبيق، فلن يصدر الأذان. فعّلها من إعدادات الهاتف.'
+                                : 'تنبيه المنبّه الدقيق غير مسموح، فقد يتأخر الأذان عن وقته. اسمح به من الإعدادات.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          TextButton(
+                            onPressed: _fixPermissions,
+                            child: const Text('السماح الآن'),
+                          ),
+                        ],
+                      ),
+                    ),
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(

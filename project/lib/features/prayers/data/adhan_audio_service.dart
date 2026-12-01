@@ -76,7 +76,7 @@ class AdhanAudioService {
     }
 
     const initializationSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@drawable/ic_launcher'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: true,
         requestBadgePermission: false,
@@ -255,6 +255,47 @@ class AdhanAudioService {
       await _player.setFilePath(source);
     }
     await _player.play();
+  }
+
+  /// Schedules the real adhan notification (same channel and sound as prayer
+  /// time) a few seconds from now, so the user can check sound, stop button and
+  /// permissions without waiting for a prayer.
+  Future<void> scheduleTestAdhan({int seconds = 10}) async {
+    await initialize();
+    await _schedule(
+      id: _idBase + 900,
+      title: 'تجربة الأذان',
+      body: 'هذا اختبار لصوت الأذان المختار. اضغط "إيقاف الأذان" لإيقافه.',
+      at: tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds)),
+      payload: 'adhan:test',
+    );
+  }
+
+  /// (notifications allowed, exact alarms allowed). Null means unknown.
+  Future<(bool?, bool?)> permissionStatus() async {
+    await initialize();
+    final android = _notifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return (null, null);
+    bool? enabled;
+    bool? exact;
+    try {
+      enabled = await android.areNotificationsEnabled();
+    } catch (_) {}
+    try {
+      exact = await android.canScheduleExactNotifications();
+    } catch (_) {}
+    return (enabled, exact);
+  }
+
+  Future<void> requestPermissions() async {
+    await initialize();
+    final android = _notifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestNotificationsPermission();
+    await android?.requestExactAlarmsPermission();
   }
 
   Future<void> stopPreview() => _player.stop();
