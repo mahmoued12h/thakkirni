@@ -12,6 +12,7 @@ import 'home_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import 'settings_screen.dart';
+import '../../library/presentation/hadith_library_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
@@ -41,6 +42,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             Text(appText(context, 'رفيقك للذكر والطمأنينة', 'Your companion for remembrance and peace'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).hintColor)),
           ])),
           IconButton(tooltip: appText(context, 'التقويم الهجري', 'Hijri calendar'), onPressed: () => setState(() => index = 6), icon: const Icon(Icons.calendar_month_rounded)),
+          IconButton(tooltip: appText(context, 'مكتبة الحديث', 'Hadith library'), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen())), icon: const Icon(Icons.local_library_rounded)),
           IconButton(tooltip: appText(context, 'البحث', 'Search'), onPressed: () => setState(() => index = 8), icon: const Icon(Icons.search_rounded)),
           IconButton(tooltip: appText(context, 'قيام الليل', 'Qiyam'), onPressed: () => setState(() => index = 9), icon: const Icon(Icons.nightlight_round)),
           IconButton(tooltip: appText(context, 'الإعدادات', 'Settings'), onPressed: () => setState(() => index = 7), icon: const Icon(Icons.tune_rounded)),

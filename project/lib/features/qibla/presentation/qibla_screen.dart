@@ -6,6 +6,7 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../data/magnetic_declination.dart';
 import '../data/qibla_bearing.dart';
 
 class QiblaScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   StreamSubscription<CompassEvent>? _compassSubscription;
   double? _heading;
   double? _bearing;
+  double _declination = 0;
   String? _error;
   bool _loading = true;
 
@@ -29,7 +31,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
     _compassSubscription = FlutterCompass.events?.listen(
       (event) {
         if (!mounted) return;
-        setState(() => _heading = event.heading);
+        final raw = event.heading;
+        if (raw == null) return;
+        // Sensor heading is magnetic; the Qibla bearing is relative to true north.
+        final trueHeading = (raw + _declination + 720) % 360;
+        setState(() => _heading = _heading == null ? trueHeading : smoothAngle(_heading!, trueHeading));
       },
       onError: (_) {
         if (mounted) setState(() => _error = appText(context, 'تعذّرت قراءة البوصلة.', 'Unable to read the compass.'));
@@ -54,9 +60,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       );
       final bearing = qiblaBearing(latitude: position.latitude, longitude: position.longitude);
+      final declination = magneticDeclination(latitude: position.latitude, longitude: position.longitude);
       if (!mounted) return;
       setState(() {
         _bearing = bearing;
+        _declination = declination;
         _loading = false;
         _error = null;
       });
@@ -111,6 +119,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
             subtitle: appText(context, 'نحتاج إلى الموقع لحساب الاتجاه بدقة.', 'Location access is needed to calculate the direction.'),
             action: FilledButton.icon(onPressed: () { setState(() { _loading = true; _error = null; }); _initialize(); },
               icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'إعادة المحاولة', 'Try again'))),
+          )
+        else if (bearing != null && (heading == null || difference == null))
+          _QiblaStatusCard(
+            icon: Icons.explore_off_rounded,
+            title: appText(context, 'البوصلة غير متاحة، لكن اتجاه القبلة محسوب', 'Compass unavailable, but the Qibla bearing is calculated'),
+            subtitle: appText(context,
+              'القبلة ${_localizedDegrees(bearing)}° من الشمال الحقيقي (${bearingNameAr(bearing)}). استخدم بوصلة أخرى أو حدّد الشمال بالشمس والخرائط، ثم واجه هذه الزاوية. لو الحساس موجود عايره بتحريك الهاتف على شكل رقم ٨.',
+              'Qibla is ${_localizedDegrees(bearing)}° from true north. Use another compass or a map to find north, then face that angle. If your phone has a compass sensor, calibrate it with a figure-eight.'),
           )
         else if (heading == null || bearing == null || difference == null)
           _QiblaStatusCard(
