@@ -1,3 +1,4 @@
+import '../../sources/presentation/sources_screen.dart';
 import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_palettes.dart';
@@ -189,13 +190,10 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             Icon(Icons.verified_user_outlined),
             SizedBox(width: 8),
             Expanded(child: Text('نص القرآن اجتاز التحقق التقني', style: TextStyle(fontWeight: FontWeight.bold))),
+            SourcesInfoButton(),
           ]),
-          SizedBox(height: 8),
-          Text(
-            'النص الكامل 114 سورة و6236 آية، وبصمته الرقمية وبيانات الصفحات والأجزاء اجتازت اختبارات المطابقة الداخلية. '
-            'هذه مطابقة تقنية لملفات Tanzil المحددة وليست شهادة من مجمع المصحف أو مراجعة عالم مختص، كما أن العرض نصّي وليس صور صفحات طبعة المدينة. '
-            'نسخة Hafs 20 متاحة للمعاينة منفصلة، ولا تُخلط بياناتها مع خريطة صفحات Tanzil.',
-          ),
+          SizedBox(height: 4),
+          Text('مطابقة تقنية لملفات Tanzil، وليست مراجعة عالم مختص. التفاصيل في صفحة المصادر.'),
         ],
       ),
     ),
