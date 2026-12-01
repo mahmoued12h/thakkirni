@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_palettes.dart';
 import 'package:flutter/services.dart';
 import '../domain/hafs20_csv_parser.dart';
 import '../../../core/localization/app_strings.dart';
@@ -694,10 +695,10 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                         style: TextStyle(fontSize: 12),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'أرقام الآيات ظاهرة داخل علامات مستقلة. ملف النص لا يتضمن أرقام الصفحات أو بيانات الأسطر؛ '
                         'لذلك لن نضيف ترقيم صفحات من طبعة أخرى.',
-                        style: TextStyle(fontSize: 12, color: Colors.deepOrange),
+                        style: TextStyle(fontSize: 12, color: context.pal.accent2),
                       ),
                       const SizedBox(height: 8),
                       Text(

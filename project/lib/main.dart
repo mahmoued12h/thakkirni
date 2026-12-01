@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/database/database_provider.dart';
 import 'core/localization/app_locale_controller.dart';
+import 'core/theme/app_palettes.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/theme/thakkirni_theme.dart';
 import 'features/home/presentation/home_shell.dart';
 import 'features/prayers/presentation/prayer_alert_startup_refresher.dart';
@@ -20,12 +23,14 @@ class ThakkirniApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
+    final palette = paletteFor(ref.watch(appThemeProvider));
+    final themeData = ThakkirniTheme.fromPalette(palette);
     return MaterialApp(
       title: 'ذَكِّرْنِي',
       debugShowCheckedModeBanner: false,
-      theme: ThakkirniTheme.light,
-      darkTheme: ThakkirniTheme.dark,
-      themeMode: ThemeMode.system,
+      theme: themeData,
+      darkTheme: themeData,
+      themeMode: ThemeMode.light,
       locale: locale,
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
@@ -33,9 +38,18 @@ class ThakkirniApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => Directionality(
-        textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: palette.isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: palette.isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: palette.nav,
+          systemNavigationBarIconBrightness: palette.isDark ? Brightness.light : Brightness.dark,
+        ),
+        child: Directionality(
+          textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const _ContentBootstrapGate(),
     );
