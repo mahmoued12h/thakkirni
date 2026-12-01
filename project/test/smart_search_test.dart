@@ -57,4 +57,33 @@ void main() {
     expect(index.search('   '), isEmpty);
     expect(index.search('عن في'), isA<List<SearchHit>>());
   });
+
+  // Ayah typed with mistakes: found by search or by the nearest-ayah fallback.
+  bool finds(String q, String id) =>
+      top(q, 5).contains(id) || index.nearestDocs(q, limit: 5).any((h) => h.doc.id == id);
+
+  test('misspelt, spaced and dialect-spelt ayat still find the right ayah', () {
+    const cases = {
+      'الحمد لله رب العالمن': '1:2',
+      'الحمدلله رب العالمين': '1:2',
+      'اياك نعبد و اياك نستعين': '1:5',
+      'قل هو الله احد': '112:1',
+      'الله لا اله الا هوا الحي القيوم': '2:255',
+      'ان الله مع الصبرين': '2:153',
+      'ولا تقربو الزنا': '17:32',
+      'وما خلقت الجن والانس الا ليعبدوني': '51:56',
+      'زلك الكتاب لا ريب فيه': '2:2',
+      'يأيها الذين آمنو كتب عليكم الصيام': '2:183',
+      'ربنا اتنا في الدنيا حسنه': '2:201',
+      'قل اعوز برب الفلق': '113:1',
+      'انا اعطينك الكوثر': '108:1',
+    };
+    cases.forEach((q, id) => expect(finds(q, id), isTrue, reason: q));
+  });
+
+  test('did you mean offers several options and stays quiet for good words', () {
+    expect(index.suggestions('قل اعوز برب الفلق').first, 'قل اعوذ برب الفلق');
+    expect(index.suggestions('الربا'), isEmpty);
+    expect(index.nearestDocs('xyz'), isEmpty);
+  });
 }

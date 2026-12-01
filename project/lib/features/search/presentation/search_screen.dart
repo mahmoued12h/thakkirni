@@ -29,7 +29,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [], _tafsirCatalog = const [];
   List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [], _tafsir = const [];
   SmartSearchIndex? _quranIdx, _hadithIdx, _athkarIdx, _tafsirIdx;
-  String? _suggestion;
+  List<String> _suggestions = const [];
+  List<_SearchEntry> _near = const [];
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
 
@@ -116,7 +117,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         _athkar = _matches(_athkarCatalog, query, _athkarIdx, value);
         _tafsir = _matches(_tafsirCatalog, query, _tafsirIdx, value);
         final total = _quran.length + _hadith.length + _athkar.length + _tafsir.length;
-        _suggestion = total < 3 ? (_quranIdx?.didYouMean(value) ?? _hadithIdx?.didYouMean(value)) : null;
+        // "Did you mean": several corrected spellings, from the Quran words first,
+        // then the hadith words. Shown whenever results are few, never an empty page.
+        _suggestions = const [];
+        _near = const [];
+        if (total < 6) {
+          final all = <String>[
+            ...?_quranIdx?.suggestions(value, max: 4),
+            ...?_hadithIdx?.suggestions(value, max: 3),
+          ];
+          _suggestions = all.toSet().take(5).toList();
+        }
+        if (_quran.length < 2 && _quranIdx != null) {
+          // Nearest ayat by letter triples: finds an ayah typed with mistakes.
+          final shown = _quran.toSet();
+          _near = [
+            for (final hit in _quranIdx!.nearestDocs(value, limit: 5, minScore: total == 0 ? .12 : .25))
+              if (!shown.contains(_quranCatalog[int.parse(hit.doc.id)])) _quranCatalog[int.parse(hit.doc.id)],
+          ];
+        }
         _hasSearched = true;
       });
     } catch (_) {
@@ -211,36 +230,37 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
           ]),
         ],
-        if (_hasSearched && _suggestion != null)
+        if (_hasSearched && _suggestions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ActionChip(
-                avatar: const Icon(Icons.auto_fix_high_rounded, size: 18),
-                label: Text('هل تقصد: $_suggestion؟'),
-                onPressed: () {
-                  final fixed = _suggestion!;
-                  _controller.text = fixed;
-                  _controller.selection = TextSelection.collapsed(offset: fixed.length);
-                  _debounce?.cancel();
-                  _search(fixed);
-                },
-              ),
-            ),
+            child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(ar ? 'هل تقصد:' : 'Did you mean:', style: Theme.of(context).textTheme.labelLarge),
+              for (final suggestion in _suggestions)
+                ActionChip(
+                  avatar: const Icon(Icons.auto_fix_high_rounded, size: 16),
+                  label: Text(suggestion),
+                  onPressed: () {
+                    _controller.text = suggestion;
+                    _controller.selection = TextSelection.collapsed(offset: suggestion.length);
+                    _debounce?.cancel();
+                    _search(suggestion);
+                  },
+                ),
+            ]),
           ),
         if (_hasSearched && _quran.isEmpty && _hadith.isEmpty && _athkar.isEmpty && _tafsir.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Text(
               ar
-                  ? 'لا نتائج. جرّب كلمة واحدة أو كلمات أقل، فالبحث يتجاهل التشكيل والهمزات. الأذكار والأحاديث تظهر فقط ما هو متاح في مكتبة التطبيق.'
+                  ? 'لا نتائج مطابقة تمامًا. شاهد الاقتراحات أعلاه، أو جرّب كلمة واحدة أو كلمات أقل، فالبحث يتجاهل التشكيل والهمزات. الأذكار والأحاديث تظهر فقط ما هو متاح في مكتبة التطبيق.'
                   : 'No results. Try fewer or single words; search ignores diacritics and hamza forms.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
         if (_hasSearched) ...[
           _section(ar ? 'القرآن الكريم' : 'Quran', _quran),
+          if (_near.isNotEmpty) _section(ar ? 'أقرب الآيات لما كتبته' : 'Closest ayat to what you typed', _near),
           _section(ar ? 'الأحاديث' : 'Hadith', _hadith),
           _section(ar ? 'الأذكار والأدعية' : 'Athkar & duas', _athkar),
           _section(ar ? 'التفسير المحفوظ' : 'Saved tafsir', _tafsir),

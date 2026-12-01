@@ -1,5 +1,6 @@
 import '../../sources/presentation/sources_screen.dart';
 import 'package:flutter/material.dart';
+import '../../search/engine/smart_search.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/localization/app_strings.dart';
@@ -134,7 +135,16 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
   String? _error;
   String _query = '';
   int? _book;
+  final _ctl = TextEditingController();
+  SmartSearchIndex? _index;
+  List<String> _suggestions = const [];
   static const _maxShown = 150;
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -153,20 +163,35 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
       for (final h in d.entries)
         if (_book == null || h.book == _book) h,
     ];
-    if (words.isEmpty) return pool.take(_maxShown).toList();
-    // Ranked: an entry matches when it has at least half of the words; more
-    // matching words rank first, so a misspelled extra word does not hide results.
+    if (words.isEmpty) {
+      _suggestions = const [];
+      return pool.take(_maxShown).toList();
+    }
+    // Exact words first (every word present), then the smart index: stems,
+    // topic words, spelling mistakes. The index is built once, on first search.
     final need = (words.length / 2).ceil();
-    final scored = <MapEntry<HadithEntry, int>>[];
+    final exact = <HadithEntry>[];
     for (final h in pool) {
       var score = 0;
       for (final w in words) {
         if (h.normalized.contains(w)) score++;
       }
-      if (score >= need) scored.add(MapEntry(h, score));
+      if (score >= need && score == words.length) exact.add(h);
+      if (exact.length >= _maxShown) break;
     }
-    scored.sort((a, b) => b.value.compareTo(a.value));
-    return [for (final m in scored.take(_maxShown)) m.key];
+    final index = _index ??= SmartSearchIndex([
+      for (var i = 0; i < d.entries.length; i++) SearchDoc(id: '$i', text: d.entries[i].text),
+    ]);
+    final out = [...exact];
+    final seen = exact.toSet();
+    for (final hit in index.search(_query, limit: 200)) {
+      final entry = d.entries[int.parse(hit.doc.id)];
+      if (_book != null && entry.book != _book) continue;
+      if (seen.add(entry)) out.add(entry);
+      if (out.length >= _maxShown) break;
+    }
+    _suggestions = out.length < 8 ? index.suggestions(_query, max: 4) : const [];
+    return out;
   }
 
   @override
@@ -188,10 +213,23 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: TextField(
+            controller: _ctl,
             decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: appText(context, 'ابحث في النص (بدون تشكيل)', 'Search the text (diacritics ignored)')),
             onChanged: (v) => setState(() => _query = v),
           ),
         ),
+        if (_suggestions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(appText(context, 'هل تقصد:', 'Did you mean:')),
+              for (final sug in _suggestions)
+                ActionChip(label: Text(sug), onPressed: () {
+                  _ctl.text = sug;
+                  setState(() => _query = sug);
+                }),
+            ]),
+          ),
         SizedBox(
           height: 48,
           child: ListView(
