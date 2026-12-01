@@ -29,6 +29,9 @@ class PrayerSchedule {
     required this.latitude,
     required this.longitude,
     required this.calculatedAt,
+    this.accuracyMeters,
+    this.isMocked = false,
+    this.manualName,
   });
 
   final List<PrayerEvent> events;
@@ -37,6 +40,9 @@ class PrayerSchedule {
   final double latitude;
   final double longitude;
   final DateTime calculatedAt;
+  final double? accuracyMeters;
+  final bool isMocked;
+  final String? manualName;
 
   DateTime get sunrise => events.firstWhere((e) => e.name == PrayerName.sunrise).time;
   DateTime get sunset => events.firstWhere((e) => e.name == PrayerName.maghrib).time;

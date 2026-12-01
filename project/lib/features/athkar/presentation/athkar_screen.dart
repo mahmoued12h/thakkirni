@@ -1,3 +1,4 @@
+import '../../library/presentation/hadith_library_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_strings.dart';
 import 'package:flutter/services.dart';
@@ -175,7 +176,21 @@ class _AthkarScreenState extends ConsumerState<AthkarScreen>
                         _buildAthkarList(items.where((e) => e.category == 'morning').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'evening').toList()),
                         _buildAthkarList(items.where((e) => e.category == 'dua').toList()),
-                        _buildHadithList(hadiths.where((e) => e.sourceId == 'sahih_muslim_fawaz_api_v1').toList()),
+                        Column(children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                            child: Card(
+                              child: ListTile(
+                                leading: const Icon(Icons.local_library_rounded),
+                                title: const Text('مكتبة صحيح البخاري ومسلم'),
+                                subtitle: const Text('حمّل الكتاب كاملًا مرة واحدة، ثم ابحث وتصفّح بدون إنترنت (قيد المراجعة).'),
+                                trailing: const Icon(Icons.chevron_left_rounded),
+                                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen())),
+                              ),
+                            ),
+                          ),
+                          Expanded(child: _buildHadithList(hadiths.where((e) => e.sourceId == 'sahih_muslim_fawaz_api_v1').toList())),
+                        ]),
                         _buildHadithList(hadiths.where((e) => e.sourceId != 'sahih_muslim_fawaz_api_v1' && !e.topic.startsWith('فضل الذكر') && !e.topic.startsWith('سنة نبوية:') && !e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('سنة نبوية:') || e.topic.startsWith('أدب نبوي:')).toList()),
                         _buildHadithList(hadiths.where((e) => e.topic.startsWith('فضل الذكر')).toList()),

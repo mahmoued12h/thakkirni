@@ -44,8 +44,9 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
       });
     } on FormatException {
       _errors[e.id] = appText(context, 'فشل التحقق من الملف (بصمة SHA-256 غير مطابقة). لم يُحفظ شيء.', 'Checksum mismatch. Nothing was saved.');
-    } catch (_) {
-      _errors[e.id] = appText(context, 'تعذر التنزيل. تأكد من الاتصال وحاول مرة أخرى.', 'Download failed. Check your connection and try again.');
+    } catch (error) {
+      final detail = error.toString().split('\n').first;
+      _errors[e.id] = appText(context, 'تعذر التنزيل. تأكد من الاتصال وحاول مرة أخرى.\n($detail)', 'Download failed. Check your connection and try again.\n($detail)');
     }
     _progress.remove(e.id);
     await _refresh();
@@ -143,15 +144,25 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
 
   List<HadithEntry> _filtered() {
     final d = _data!;
-    final q = normalizeArabic(_query.trim());
-    final out = <HadithEntry>[];
-    for (final h in d.entries) {
-      if (_book != null && h.book != _book) continue;
-      if (q.isNotEmpty && !h.normalized.contains(q)) continue;
-      out.add(h);
-      if (out.length >= _maxShown) break;
+    final words = normalizeArabic(_query.trim()).split(RegExp(r'\s+')).where((w) => w.length > 1).toList();
+    final pool = <HadithEntry>[
+      for (final h in d.entries)
+        if (_book == null || h.book == _book) h,
+    ];
+    if (words.isEmpty) return pool.take(_maxShown).toList();
+    // Ranked: an entry matches when it has at least half of the words; more
+    // matching words rank first, so a misspelled extra word does not hide results.
+    final need = (words.length / 2).ceil();
+    final scored = <MapEntry<HadithEntry, int>>[];
+    for (final h in pool) {
+      var score = 0;
+      for (final w in words) {
+        if (h.normalized.contains(w)) score++;
+      }
+      if (score >= need) scored.add(MapEntry(h, score));
     }
-    return out;
+    scored.sort((a, b) => b.value.compareTo(a.value));
+    return [for (final m in scored.take(_maxShown)) m.key];
   }
 
   @override

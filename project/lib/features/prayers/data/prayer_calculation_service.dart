@@ -33,11 +33,13 @@ class PrayerCalculationService {
     return PrayerSchedule(
       events: List.unmodifiable(today),
       nextPrayer: nextPrayer,
-      coordinatesLabel:
-          '${coordinates.latitude.toStringAsFixed(4)}, ${coordinates.longitude.toStringAsFixed(4)}',
+      coordinatesLabel: coordinates.label,
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
       calculatedAt: now,
+      accuracyMeters: coordinates.accuracyMeters,
+      isMocked: coordinates.isMocked,
+      manualName: coordinates.manualName,
     );
   }
 

@@ -53,18 +53,34 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
     return Scaffold(
       body: SafeArea(child: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 8), child: Row(children: [
-          const ThakkirniLogo(size: 42),
-          const SizedBox(width: 10),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ذَكِّرْنِي', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
-            Text(appText(context, 'رفيقك للذكر والطمأنينة', 'Your companion for remembrance and peace'), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).hintColor)),
-          ])),
-          IconButton(tooltip: appText(context, 'التقويم الهجري', 'Hijri calendar'), onPressed: () => setState(() => index = 6), icon: const Icon(Icons.calendar_month_rounded)),
-          IconButton(tooltip: appText(context, 'مكتبة الحديث', 'Hadith library'), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen())), icon: const Icon(Icons.local_library_rounded)),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 8, 8, 6), child: Row(children: [
+          const ThakkirniLogo(size: 38),
+          const SizedBox(width: 8),
+          Expanded(child: Text('ذَكِّرْنِي', maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.1))),
           IconButton(tooltip: appText(context, 'البحث', 'Search'), onPressed: () => setState(() => index = 8), icon: const Icon(Icons.search_rounded)),
-          IconButton(tooltip: appText(context, 'قيام الليل', 'Qiyam'), onPressed: () => setState(() => index = 9), icon: const Icon(Icons.nightlight_round)),
           IconButton(tooltip: appText(context, 'الإعدادات', 'Settings'), onPressed: () => setState(() => index = 7), icon: const Icon(Icons.tune_rounded)),
+          PopupMenuButton<String>(
+            tooltip: appText(context, 'المزيد', 'More'),
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (value) {
+              switch (value) {
+                case 'calendar':
+                  setState(() => index = 6);
+                  break;
+                case 'library':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen()));
+                  break;
+                case 'qiyam':
+                  setState(() => index = 9);
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'calendar', child: ListTile(leading: const Icon(Icons.calendar_month_rounded), title: Text(appText(context, 'التقويم الهجري', 'Hijri calendar')))),
+              PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'مكتبة الحديث', 'Hadith library')))),
+              PopupMenuItem(value: 'qiyam', child: ListTile(leading: const Icon(Icons.nightlight_round), title: Text(appText(context, 'قيام الليل', 'Qiyam')))),
+            ],
+          ),
         ])),
         Expanded(child: IndexedStack(index: index, children: pages)),
       ])),

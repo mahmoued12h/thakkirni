@@ -78,7 +78,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: firstWeekday + daysInMonth,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 5, crossAxisSpacing: 5),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 5, crossAxisSpacing: 5, childAspectRatio: .86),
                 itemBuilder: (context, index) {
                   if (index < firstWeekday) return const SizedBox.shrink();
                   final day = index - firstWeekday + 1;

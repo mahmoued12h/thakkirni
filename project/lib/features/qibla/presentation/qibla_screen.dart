@@ -3,9 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_compass/flutter_compass.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../prayers/data/location_service.dart';
 import '../data/magnetic_declination.dart';
 import '../data/qibla_bearing.dart';
 
@@ -21,6 +21,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   double? _heading;
   double? _bearing;
   double _declination = 0;
+  DeviceCoordinates? _where;
   String? _error;
   bool _loading = true;
 
@@ -45,34 +46,22 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   Future<void> _initialize() async {
     try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        throw StateError(appText(context, 'فعّل خدمة الموقع أولًا.', 'Enable location services first.'));
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        throw StateError(appText(context, 'إذن الموقع مطلوب لحساب اتجاه القبلة.', 'Location permission is required to calculate Qibla.'));
-      }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-      );
+      final position = await LocationService().getCurrentCoordinates();
       final bearing = qiblaBearing(latitude: position.latitude, longitude: position.longitude);
       final declination = magneticDeclination(latitude: position.latitude, longitude: position.longitude);
       if (!mounted) return;
       setState(() {
         _bearing = bearing;
         _declination = declination;
+        _where = position;
         _loading = false;
         _error = null;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error is StateError
-            ? error.message.toString()
+        _error = error is LocationException
+            ? error.message
             : appText(context, 'تعذّر تحديد موقعك. تحقق من إذن الموقع.', 'Could not determine your location. Check location permission.');
         _loading = false;
       });
@@ -181,6 +170,17 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
             ]),
           ]),
+        if (_where != null) ...[
+          const SizedBox(height: 14),
+          Text(
+            _where!.isManual
+                ? 'الموقع: ${_where!.manualName} (اخترته يدويًا) · ${_where!.label}'
+                : 'الموقع من GPS: ${_where!.label}',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+          Text('لتغيير الموقع افتح تبويب الصلاة والأذان واختر مدينتك.', textAlign: TextAlign.center, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+        ],
         const SizedBox(height: 22),
         _QiblaStatusCard(
           icon: Icons.tips_and_updates_outlined,
@@ -265,18 +265,27 @@ class _QiblaDialPainter extends CustomPainter {
     }
 
     final radians = (angle - 90) * math.pi / 180;
-    final tip = Offset(center.dx + (radius - 40) * math.cos(radians), center.dy + (radius - 40) * math.sin(radians));
-    final base = Offset(center.dx + 118 * math.cos(radians), center.dy + 118 * math.sin(radians));
-    final side = Offset(-math.sin(radians), math.cos(radians));
-    final path = Path()
+    final dir = Offset(math.cos(radians), math.sin(radians));
+    final side = Offset(-dir.dy, dir.dx);
+    final tip = center + dir * (radius - 34);
+    final tail = center - dir * 34;
+    final needlePath = Path()
       ..moveTo(tip.dx, tip.dy)
-      ..quadraticBezierTo(center.dx + (radius - 72) * math.cos(radians) + side.dx * 15, center.dy + (radius - 72) * math.sin(radians) + side.dy * 15, base.dx + side.dx * 13, base.dy + side.dy * 13)
-      ..quadraticBezierTo(center.dx, center.dy, base.dx - side.dx * 13, base.dy - side.dy * 13)
-      ..quadraticBezierTo(center.dx + (radius - 72) * math.cos(radians) - side.dx * 15, center.dy + (radius - 72) * math.sin(radians) - side.dy * 15, tip.dx, tip.dy)
+      ..lineTo(center.dx + side.dx * 11, center.dy + side.dy * 11)
+      ..lineTo(tail.dx, tail.dy)
+      ..lineTo(center.dx - side.dx * 11, center.dy - side.dy * 11)
       ..close();
-    final needle = Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [colors.secondary, colors.primary]).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawShadow(path, colors.primary.withValues(alpha: .22), 10, true);
-    canvas.drawPath(path, needle);
+    canvas.drawShadow(needlePath, colors.primary.withValues(alpha: .35), 6, true);
+    canvas.drawPath(needlePath, Paint()..color = isAligned ? Colors.green : colors.secondary);
+    canvas.drawPath(
+      Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(center.dx + side.dx * 11, center.dy + side.dy * 11)
+        ..lineTo(center.dx - side.dx * 11, center.dy - side.dy * 11)
+        ..close(),
+      Paint()..color = colors.primary,
+    );
+    canvas.drawCircle(center + dir * (radius - 22), 7, Paint()..color = colors.primary);
     final dot = Paint()..color = isAligned ? Colors.green : colors.secondary;
     canvas.drawCircle(center, 7, dot);
     canvas.drawCircle(center, 3, Paint()..color = colors.surface);
