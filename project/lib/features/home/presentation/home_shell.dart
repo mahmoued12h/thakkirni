@@ -27,6 +27,9 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   int index = 0;
+  // Pages are built the first time they are opened, then kept alive. Building
+  // all ten at launch slowed cold start and ran sensors and timers needlessly.
+  final Set<int> _visited = {0};
 
   @override
   void initState() {
@@ -46,6 +49,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    _visited.add(index);
     final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen(), const SearchScreen(), const QiyamScreen()];
     const tabIndexes = [0, 1, 2, 3, 4, 5];
     final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla];
@@ -87,7 +91,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ],
           ),
         ])),
-        Expanded(child: IndexedStack(index: index, children: pages)),
+        Expanded(child: IndexedStack(index: index, children: [for (var i = 0; i < pages.length; i++) _visited.contains(i) ? pages[i] : const SizedBox.shrink()])),
       ])),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
