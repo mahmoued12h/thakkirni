@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/adhan_audio_service.dart';
 import '../data/location_service.dart';
 import '../domain/prayer_schedule.dart';
+import 'adhan_background_guide.dart';
 import 'prayer_providers.dart';
 
 final adhanAudioServiceProvider = Provider<AdhanAudioService>((ref) {
@@ -354,6 +355,7 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                         ],
                       ),
                     ),
+                  const AdhanBackgroundGuide(),
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
