@@ -1,5 +1,6 @@
 import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/localization/app_strings.dart';
 import '../domain/hijri_date.dart';
@@ -15,6 +16,10 @@ class HijriCalendarScreen extends StatefulWidget {
 class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
+  // merged: Gregorian day with the Hijri day under it. hijri: Hijri day first.
+  // separate: Gregorian only in the grid; Hijri shows in the selected-date card.
+  String _mode = 'merged';
+  static const _modeKey = 'calendar_display_mode';
 
   @override
   void initState() {
@@ -22,6 +27,19 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
     final now = DateTime.now();
     _selectedDate = DateTime(now.year, now.month, now.day);
     _visibleMonth = DateTime(now.year, now.month);
+    _loadMode();
+  }
+
+  Future<void> _loadMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_modeKey);
+    if (mounted && (saved == 'merged' || saved == 'hijri' || saved == 'separate')) setState(() => _mode = saved!);
+  }
+
+  Future<void> _setMode(String mode) async {
+    setState(() => _mode = mode);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_modeKey, mode);
   }
 
   void _changeMonth(int amount) {
@@ -61,6 +79,17 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
       children: [
         Text(strings.calendar, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: 'merged', label: Text(arabic ? 'مدمج' : 'Merged')),
+            ButtonSegment(value: 'hijri', label: Text(arabic ? 'هجري أولًا' : 'Hijri first')),
+            ButtonSegment(value: 'separate', label: Text(arabic ? 'منفصل' : 'Separate')),
+          ],
+          selected: {_mode},
+          onSelectionChanged: (v) => _setMode(v.first),
+        ),
+        const SizedBox(height: 8),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -95,9 +124,11 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                         border: isToday && !selected ? Border.all(color: Theme.of(context).colorScheme.secondary, width: 1.5) : null,
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(_digits(day.toString(), arabic), style: TextStyle(fontWeight: selected || isToday ? FontWeight.bold : FontWeight.normal, color: selected ? Theme.of(context).colorScheme.onPrimary : null)),
-                        const SizedBox(height: 2),
-                        Text(_digits(dateHijri.day.toString(), arabic), style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9, color: selected ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .8) : Theme.of(context).colorScheme.secondary)),
+                        Text(_digits((_mode == 'hijri' ? dateHijri.day : day).toString(), arabic), style: TextStyle(fontWeight: selected || isToday ? FontWeight.bold : FontWeight.normal, color: selected ? Theme.of(context).colorScheme.onPrimary : null)),
+                        if (_mode != 'separate') ...[
+                          const SizedBox(height: 2),
+                          Text(_digits((_mode == 'hijri' ? day : dateHijri.day).toString(), arabic), style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9, color: selected ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .8) : Theme.of(context).colorScheme.secondary)),
+                        ],
                         if (isNotableHijriDay(dateHijri))
                           Container(
                             margin: const EdgeInsets.only(top: 2),
