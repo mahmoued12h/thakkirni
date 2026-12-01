@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'features/prayers/presentation/prayer_alert_startup_refresher.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  _installDiagnosticErrorScreen();
   runApp(const ProviderScope(child: ThakkirniApp()));
 }
 
@@ -85,4 +87,29 @@ class _ContentBootstrapGate extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Debug builds only: the red error screen also shows the top of the stack
+/// trace as selectable text, so a screenshot is enough to find the failing
+/// widget. Release builds keep Flutter's default (blank) error widget.
+void _installDiagnosticErrorScreen() {
+  if (!kDebugMode) return;
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    final stack = details.stack?.toString().split('\n').take(28).join('\n') ?? '';
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Material(
+        color: const Color(0xFF8B0000),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: SelectableText(
+              '${details.exceptionAsString()}\n\n$stack',
+              style: const TextStyle(color: Color(0xFFFFF59D), fontSize: 10, fontFamily: 'monospace'),
+            ),
+          ),
+        ),
+      ),
+    );
+  };
 }

@@ -119,10 +119,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
   }
 
-  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query) => catalog
-      .where((entry) => entry.normalized.contains(query))
+  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query) {
+    final tokens = searchTokens(query);
+    return catalog
+      .where((entry) => searchTextMatches(entry.normalized, tokens))
       .take(30)
       .toList(growable: false);
+  }
 
   Future<void> _openEntry(_SearchEntry entry) async {
     if (entry.verseKey != null) {

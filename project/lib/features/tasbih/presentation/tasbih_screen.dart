@@ -29,6 +29,10 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   final _shakeDetector = ShakeDetector();
   bool _appResumed = true;
   bool _shakeEnabled = true;
+  // Streams are created once. Creating them inside build() resubscribed both
+  // StreamBuilders on every tap or shake.
+  late final Stream<List<TasbihLog>> _logsStream;
+  late final Stream<List<CustomDhikrPhrase>> _customPhrasesStream;
 
   static const _shakePreferenceKey = 'tasbih_shake_enabled';
 
@@ -36,6 +40,9 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final database = ref.read(appDatabaseProvider);
+    _logsStream = database.watchTodayLogs();
+    _customPhrasesStream = database.select(database.customDhikrPhrases).watch();
     _loadShakePreference();
     _syncShakeListener();
   }
@@ -185,9 +192,8 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   Widget build(BuildContext context) {
     final state = ref.watch(tasbihControllerProvider);
     final controller = ref.read(tasbihControllerProvider.notifier);
-    final db = ref.watch(appDatabaseProvider);
-    final logs = db.watchTodayLogs();
-    final customPhrases = db.select(db.customDhikrPhrases).watch();
+    final logs = _logsStream;
+    final customPhrases = _customPhrasesStream;
 
     return ListView(
       padding: const EdgeInsets.all(18),
