@@ -13,6 +13,7 @@ import '../data/quran_repository.dart';
 import '../domain/quran_tafsir_resource.dart';
 import 'quran_providers.dart';
 import 'mushaf_reader_screen.dart';
+import '../domain/mushaf_repository.dart';
 
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
@@ -233,6 +234,18 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   Future<void> _openChapter(BuildContext context, String chapterNumber, String verseKey) async {
     final number = int.tryParse(chapterNumber);
     if (number == null) return;
+    // The page-by-page Mushaf is the main reader. The plain text reader is
+    // only a fallback if the Mushaf data cannot be opened.
+    try {
+      final repo = await MushafRepository.load();
+      if (!context.mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => MushafReaderScreen(initialPage: repo.firstPageOfSurah(number)),
+      ));
+      return;
+    } catch (_) {
+      if (!context.mounted) return;
+    }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => QuranReaderScreen(chapterNumber: number, initialVerseKey: verseKey),
     ));

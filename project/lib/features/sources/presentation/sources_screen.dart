@@ -140,6 +140,11 @@ class SourcesScreen extends StatelessWidget {
             'كل مصدر وترخيص وحالة مراجعة في مكان واحد. هذه الصفحة صريحة بما لم تتم مراجعته.',
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
+          const SizedBox(height: 6),
+          const Text(
+            'رقم النسخة: ${const String.fromEnvironment('BUILD_SHA', defaultValue: 'محلية')}',
+            textDirection: TextDirection.rtl,
+          ),
           const SizedBox(height: 12),
           for (final item in _sourceItems)
             Card(
