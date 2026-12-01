@@ -12,8 +12,8 @@ void main() {
     );
     expect(find.text('ذَكِّرْنِي'), findsOneWidget);
     expect(ThakkirniTheme.light.useMaterial3, isTrue);
-    expect(AppColors.navy, const Color(0xFF0B1F3B));
-    expect(AppColors.gold, const Color(0xFFD4AF37));
-    expect(AppColors.ivory, const Color(0xFFF8F4E8));
+    expect(AppColors.navy, const Color(0xFF4B3426));
+    expect(AppColors.gold, const Color(0xFFC9A227));
+    expect(AppColors.ivory, const Color(0xFFFAF6EC));
   });
 }

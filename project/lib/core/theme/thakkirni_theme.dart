@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Single source of truth for the approved Thakkirni navy / petrol / gold identity.
+/// Single source of truth for the Thakkirni warm identity (ivory/sand, coffee brown,
+/// soft gold; warm dark mode). User-approved 2026-12-01. Legacy token names
+/// (navy, petrol, turquoise...) are kept so call sites stay stable; values are warm.
 abstract final class AppColors {
-  static const navy = Color(0xFF0B1F3B);
-  static const petrol = Color(0xFF0F4C5C);
-  static const turquoise = Color(0xFF1F7A7A);
-  static const gold = Color(0xFFD4AF37);
-  static const ivory = Color(0xFFF8F4E8);
+  static const navy = Color(0xFF4B3426);
+  static const petrol = Color(0xFF6B4A35);
+  static const turquoise = Color(0xFFC0774F);
+  static const gold = Color(0xFFC9A227);
+  static const ivory = Color(0xFFFAF6EC);
   static const white = Color(0xFFFFFFFF);
-  static const softGold = Color(0xFFE7C76A);
-  static const mutedGold = Color(0xFFC6A24A);
-  static const deepNavy = Color(0xFF071629);
-  static const cardNavy = Color(0xFF102B49);
-  static const cardPetrol = Color(0xFF123F4C);
-  static const borderGold = Color(0x66D4AF37);
+  static const softGold = Color(0xFFD9B64A);
+  static const mutedGold = Color(0xFFB89B4C);
+  static const deepNavy = Color(0xFF1B1611);
+  static const cardNavy = Color(0xFF262019);
+  static const cardPetrol = Color(0xFF2E2620);
+  static const borderGold = Color(0x66C9A227);
 
   static const midnight = deepNavy;
   static const darkCard = cardNavy;
@@ -27,7 +29,7 @@ abstract final class ThakkirniTheme {
   static ThemeData get light => _build(
         brightness: Brightness.light,
         scaffold: AppColors.ivory,
-        surface: AppColors.white,
+        surface: const Color(0xFFFDFAF2),
         primary: AppColors.navy,
         accent: AppColors.gold,
       );
