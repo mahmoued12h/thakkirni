@@ -317,6 +317,18 @@ class AdhanAudioService {
     await android?.requestExactAlarmsPermission();
   }
 
+  /// Pending adhan alerts the system still holds: how many, and the first few
+  /// titles in schedule order. Used by the in-app diagnostic.
+  Future<(int, List<String>)> pendingAdhanSummary() async {
+    await initialize();
+    final pending = await _notifications.pendingNotificationRequests();
+    final adhan = pending
+        .where((r) => r.id >= _idBase && r.id < _idBase + 1000 && (r.payload ?? '').startsWith('adhan:'))
+        .toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
+    return (adhan.length, adhan.take(3).map((r) => r.title ?? '').toList());
+  }
+
   Future<void> stopPreview() => _player.stop();
 
   /// Rebuilds the next three days of prayer notifications.

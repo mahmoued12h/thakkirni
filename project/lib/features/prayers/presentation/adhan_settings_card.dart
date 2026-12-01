@@ -95,6 +95,17 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     }
   }
 
+  Future<void> _showPending() async {
+    try {
+      final (count, titles) = await ref.read(adhanAudioServiceProvider).pendingAdhanSummary();
+      _showMessage(count == 0
+          ? 'لا يوجد أذان مجدول الآن. اضغط "إعادة الجدولة" ثم أعد الفحص.'
+          : 'مجدول $count أذان. التالي: ${titles.join(' · ')}');
+    } catch (error) {
+      _showMessage('تعذر قراءة الأذان المجدول: $error');
+    }
+  }
+
   Future<void> _reschedule() async {
     final schedule = await ref.read(prayerScheduleProvider.future);
     final coordinates = DeviceCoordinates(
@@ -342,6 +353,11 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                       onPressed: _testAdhanMinute,
                       icon: const Icon(Icons.lock_clock_rounded),
                       label: const Text('جرّب الأذان بعد دقيقة (مع قفل الشاشة)'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _showPending,
+                      icon: const Icon(Icons.fact_check_rounded),
+                      label: const Text('فحص الأذان المجدول'),
                     ),
                     OutlinedButton.icon(
                       onPressed: _stopAdhan,
