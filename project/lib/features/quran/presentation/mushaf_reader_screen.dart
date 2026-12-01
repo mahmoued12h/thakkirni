@@ -310,8 +310,15 @@ class _MushafPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurface;
     final headerByLine = {for (final h in headers) h.lineNumber: h};
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.primary.withAlpha(110), width: 1.6),
+      ),
       child: Column(children: [
         for (final line in lines)
           Expanded(
@@ -345,14 +352,15 @@ class _OrnamentLine extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
         decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.primary),
-          borderRadius: BorderRadius.circular(6),
+          color: Theme.of(context).colorScheme.primary.withAlpha(30),
+          border: Border.all(color: Theme.of(context).colorScheme.primary, width: 1.4),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           header.nameAr,
           style: TextStyle(
             fontFamily: MushafReaderScreen.fontFamily,
-            fontSize: 22,
+            fontSize: 26,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -379,11 +387,21 @@ class _TextLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final highlight = Theme.of(context).colorScheme.primary.withAlpha(38);
-    final units = <({String word, bool marked})>[];
+    // A unit is a word, or (word == null) a numbered ayah-end marker.
+    final units = <({String? word, int number, bool marked})>[];
     for (final segment in line.segments) {
       final marked = isBookmarked(segment.record);
-      for (final word in MushafRepository.splitWords(segment.text)) {
-        units.add((word: word, marked: marked));
+      final text = segment.text;
+      // The data ends each ayah with NBSP + a presentation-form number glyph.
+      // The app draws its own numbered marker (visible on every device and in
+      // the theme colors) and keeps every Quran letter untouched.
+      final endsAyah = _endMarker.hasMatch(text);
+      final body = endsAyah ? text.replaceFirst(_endMarker, '') : text;
+      for (final word in MushafRepository.splitWords(body)) {
+        units.add((word: word, number: 0, marked: marked));
+      }
+      if (endsAyah) {
+        units.add((word: null, number: segment.record.ayah, marked: marked));
       }
     }
     if (units.isEmpty) return const SizedBox.expand();
@@ -393,6 +411,10 @@ class _TextLine extends StatelessWidget {
       // on one printed line without ever overflowing.
       var natural = 0.0;
       for (final unit in units) {
+        if (unit.word == null) {
+          natural += fontSize * 1.25;
+          continue;
+        }
         final painter = TextPainter(
           text: TextSpan(
             text: unit.word,
@@ -411,18 +433,25 @@ class _TextLine extends StatelessWidget {
           ? constraints.maxWidth / natural
           : 1.0;
       final effective = fontSize * scale;
-      final words = [
+      final words = <Widget>[
         for (final unit in units)
-          Text(
-            unit.word,
-            style: TextStyle(
-              fontFamily: MushafReaderScreen.fontFamily,
-              fontSize: effective,
-              height: 1.0,
-              color: color,
-              backgroundColor: unit.marked ? highlight : null,
+          if (unit.word == null)
+            _AyahMarker(
+              number: unit.number,
+              size: effective * 1.2,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          else
+            Text(
+              unit.word!,
+              style: TextStyle(
+                fontFamily: MushafReaderScreen.fontFamily,
+                fontSize: effective,
+                height: 1.0,
+                color: color,
+                backgroundColor: unit.marked ? highlight : null,
+              ),
             ),
-          ),
       ];
       if (words.length == 1) return Center(child: words.first);
       return SizedBox(
@@ -434,6 +463,45 @@ class _TextLine extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+final RegExp _endMarker = RegExp('[\\u00A0 ]*[\\uFC00-\\uFDFF]\\s*\$');
+
+String _arabicIndic(int n) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  return n.toString().split('').map((c) => digits[int.parse(c)]).join();
+}
+
+/// Round numbered ayah-end marker drawn with widgets, in the theme's color.
+class _AyahMarker extends StatelessWidget {
+  const _AyahMarker({required this.number, required this.size, required this.color});
+
+  final int number;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withAlpha(26),
+        border: Border.all(color: color, width: 1.4),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(size * 0.14),
+        child: FittedBox(
+          child: Text(
+            _arabicIndic(number),
+            style: TextStyle(color: color, fontWeight: FontWeight.w700, height: 1.0),
+          ),
+        ),
+      ),
+    );
   }
 }
 
