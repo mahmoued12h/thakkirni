@@ -6,6 +6,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../quran/presentation/quran_screen.dart';
 import '../../athkar/presentation/athkar_screen.dart';
 import '../domain/arabic_search_normalizer.dart';
+import '../engine/smart_search.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -27,6 +28,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Future<void>? _catalogLoad;
   List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [], _tafsirCatalog = const [];
   List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [], _tafsir = const [];
+  SmartSearchIndex? _quranIdx, _hadithIdx, _athkarIdx, _tafsirIdx;
+  String? _suggestion;
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
 
@@ -69,6 +72,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       '${r.tafsirName} · ${r.verseKey}\n${_snippet(r.tafsirContent)}',
       verseKey: r.verseKey,
     )).toList(growable: false);
+    // Smart index: stemming, topic aliases, fuzzy spelling. Built once.
+    SmartSearchIndex build(List<_SearchEntry> list) => SmartSearchIndex([
+          for (var i = 0; i < list.length; i++) SearchDoc(id: '$i', text: list[i].display),
+        ]);
+    _quranIdx = build(_quranCatalog);
+    _hadithIdx = build(_hadithCatalog);
+    _athkarIdx = build(_athkarCatalog);
+    _tafsirIdx = build(_tafsirCatalog);
   }
 
   String _snippet(String value) {
@@ -100,10 +111,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       await _loadCatalogs();
       if (!mounted || requestId != _requestId) return;
       setState(() {
-        _quran = _matches(_quranCatalog, query);
-        _hadith = _matches(_hadithCatalog, query);
-        _athkar = _matches(_athkarCatalog, query);
-        _tafsir = _matches(_tafsirCatalog, query);
+        _quran = _matches(_quranCatalog, query, _quranIdx, value);
+        _hadith = _matches(_hadithCatalog, query, _hadithIdx, value);
+        _athkar = _matches(_athkarCatalog, query, _athkarIdx, value);
+        _tafsir = _matches(_tafsirCatalog, query, _tafsirIdx, value);
+        final total = _quran.length + _hadith.length + _athkar.length + _tafsir.length;
+        _suggestion = total < 3 ? (_quranIdx?.didYouMean(value) ?? _hadithIdx?.didYouMean(value)) : null;
         _hasSearched = true;
       });
     } catch (_) {
@@ -119,12 +132,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
   }
 
-  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query) {
+  /// Exact word matches first (all words present), then smart matches
+  /// (stems, topic aliases, near spellings) ranked by relevance.
+  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query, SmartSearchIndex? index, String rawQuery) {
     final tokens = searchTokens(query);
-    return catalog
-      .where((entry) => searchTextMatches(entry.normalized, tokens))
-      .take(30)
-      .toList(growable: false);
+    final exact = catalog.where((entry) => searchTextMatches(entry.normalized, tokens)).take(30).toList();
+    if (index == null) return exact;
+    final seen = exact.toSet();
+    final merged = [...exact];
+    for (final hit in index.search(rawQuery, limit: 40)) {
+      final entry = catalog[int.parse(hit.doc.id)];
+      if (seen.add(entry)) merged.add(entry);
+      if (merged.length >= 40) break;
+    }
+    return merged;
   }
 
   Future<void> _openEntry(_SearchEntry entry) async {
@@ -178,7 +199,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final q in const ['الصبر', 'الاستغفار', 'الهم والحزن', 'الحمد لله', 'و الذين يقولون ربنا', 'الرحمة', 'الصلاة'])
+            for (final q in const ['الربا', 'الكذب', 'نار جهنم', 'القبر', 'المنافقين', 'الصبر', 'الاستغفار', 'يوم القيامة'])
               ActionChip(
                 label: Text(q),
                 onPressed: () {
@@ -190,6 +211,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
           ]),
         ],
+        if (_hasSearched && _suggestion != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ActionChip(
+                avatar: const Icon(Icons.auto_fix_high_rounded, size: 18),
+                label: Text('هل تقصد: $_suggestion؟'),
+                onPressed: () {
+                  final fixed = _suggestion!;
+                  _controller.text = fixed;
+                  _controller.selection = TextSelection.collapsed(offset: fixed.length);
+                  _debounce?.cancel();
+                  _search(fixed);
+                },
+              ),
+            ),
+          ),
         if (_hasSearched && _quran.isEmpty && _hadith.isEmpty && _athkar.isEmpty && _tafsir.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -214,7 +253,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const SizedBox(height: 16),
-      Text('$title (${rows.length}${rows.length >= 30 ? '+' : ''})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+      Text('$title (${rows.length}${rows.length >= 40 ? '+' : ''})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
       if (rows.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
