@@ -1,3 +1,4 @@
+import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_palettes.dart';
 import 'package:flutter/services.dart';
@@ -623,12 +624,7 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
   ];
 
   String _arabicDigits(int value) {
-    const western = '0123456789';
-    const arabic = '٠١٢٣٤٥٦٧٨٩';
-    return value.toString().split('').map((digit) {
-      final index = western.indexOf(digit);
-      return index < 0 ? digit : arabic[index];
-    }).join();
+    return localizeDigits(value.toString(), arabicLocale: true);
   }
 
   void _changeSurah(int delta) {

@@ -1,3 +1,5 @@
+import 'core/theme/motion_settings.dart';
+import 'core/localization/digits.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +25,8 @@ class ThakkirniApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
+    ref.watch(reduceMotionProvider);
+    ref.watch(digitStyleProvider); // rebuild the app when the digit style changes
     final palette = paletteFor(ref.watch(appThemeProvider));
     final themeData = ThakkirniTheme.fromPalette(palette);
     return MaterialApp(

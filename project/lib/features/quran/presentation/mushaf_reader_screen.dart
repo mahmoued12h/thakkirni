@@ -1,3 +1,4 @@
+import '../../../core/localization/digits.dart';
 import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
@@ -465,8 +466,7 @@ class _TextLine extends StatelessWidget {
 final RegExp _endMarker = RegExp('[\\u00A0 ]*[\\uFC00-\\uFDFF]\\s*\$');
 
 String _arabicIndic(int n) {
-  const digits = '٠١٢٣٤٥٦٧٨٩';
-  return n.toString().split('').map((c) => digits[int.parse(c)]).join();
+  return localizeDigits(n.toString(), arabicLocale: true);
 }
 
 /// Round numbered ayah-end marker drawn with widgets, in the theme's color.

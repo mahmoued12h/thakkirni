@@ -1,3 +1,4 @@
+import '../../../core/localization/digits.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -75,9 +76,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 
   String _localizedDegrees(double value) {
-    final digits = Localizations.localeOf(context).languageCode == 'ar' ? '٠١٢٣٤٥٦٧٨٩' : '0123456789';
-    final raw = value.round().toString();
-    return raw.split('').map((c) => int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
+    return localizeDigits(value.round().toString(), arabicLocale: Localizations.localeOf(context).languageCode == 'ar');
   }
 
   @override

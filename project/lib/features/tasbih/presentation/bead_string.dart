@@ -1,3 +1,4 @@
+import '../../../core/theme/motion_settings.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -89,7 +90,7 @@ class _BeadStringState extends State<BeadString> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final reduce = MediaQuery.of(context).disableAnimations;
+    final reduce = MediaQuery.of(context).disableAnimations || reduceMotionSelected;
     return Semantics(
       label: 'مسبحة: اسحب الخرز للعد',
       child: GestureDetector(

@@ -1,3 +1,5 @@
+import '../../../core/theme/motion_settings.dart';
+import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,6 +61,24 @@ class SettingsScreen extends ConsumerWidget {
             selected: ref.watch(appThemeProvider) == palette.id,
             onTap: () => ref.read(appThemeProvider.notifier).select(palette.id),
           ),
+        const SizedBox(height: 20),
+        Card(
+          child: SwitchListTile(
+            title: Text(appText(context, 'تقليل الحركة', 'Reduce motion')),
+            subtitle: Text(appText(context, 'يوقف حركة الخرز وتأثيرات الانزلاق. إعداد الهاتف لتقليل الحركة يُحترم أيضًا.', 'Stops bead sliding and trailing effects. The phone\'s own reduce-motion setting is also respected.')),
+            value: ref.watch(reduceMotionProvider),
+            onChanged: (v) => ref.read(reduceMotionProvider.notifier).set(v),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: SwitchListTile(
+            title: Text(appText(context, 'الأرقام الغربية (0-9)', 'Western digits (0-9)')),
+            subtitle: Text(appText(context, 'بدلًا من الأرقام العربية (٠-٩) في العدّادات والتقويم والقبلة والمصحف.', 'Instead of Arabic-Indic digits in counters, calendar, Qibla and the Mushaf.')),
+            value: ref.watch(digitStyleProvider),
+            onChanged: (v) => ref.read(digitStyleProvider.notifier).setWestern(v),
+          ),
+        ),
         const SizedBox(height: 20),
         Text(strings.chooseLanguage, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),

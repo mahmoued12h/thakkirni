@@ -1,3 +1,4 @@
+import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_strings.dart';
@@ -33,9 +34,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   }
 
   String _digits(String value, bool arabic) {
-    if (!arabic) return value;
-    const digits = '٠١٢٣٤٥٦٧٨٩';
-    return value.replaceAllMapped(RegExp(r'\d'), (m) => digits[int.parse(m[0]!)]);
+    return localizeDigits(value, arabicLocale: arabic);
   }
 
   String _monthLabel(DateTime date, bool arabic) {

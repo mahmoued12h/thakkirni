@@ -1,3 +1,4 @@
+import '../../../core/localization/digits.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' as drift;
@@ -219,11 +220,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   }
 
   String _localizedNumber(BuildContext context, int value) {
-    final digits = Localizations.localeOf(context).languageCode == 'ar'
-        ? '٠١٢٣٤٥٦٧٨٩'
-        : '0123456789';
-    return value.toString().split('').map((c) =>
-        int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
+    return localizeDigits(value.toString(), arabicLocale: Localizations.localeOf(context).languageCode == 'ar');
   }
 
   @override
