@@ -38,3 +38,22 @@ must be shared under the same or a compatible license.
 - License: CC0 1.0 (no attribution required, credited anyway)
 - SHA-1 (as published by Commons): a1fa4fd942401922c5c3301816384aae86956522
 - Not audited by a religious reviewer: wording and recitation unverified.
+
+## adhan_medina_ejaz215_45s.ogg
+- Title: 33937 ejaz215 call-to-prayer-from-the-prophet-s-mo.ogg
+- Author: ejaz215 (Wikimedia Commons, originally from Freesound)
+- Source: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg
+- License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+- Changes: trimmed to the first 45 seconds with a 3 second fade-out and
+  re-encoded to Ogg Vorbis. Original SHA-1 on Commons:
+  4aa432b9e44804e7d72af4429bd743aa5fa9e3a4
+- Not audited by a religious reviewer: wording and recitation unverified.
+
+## adhan_madeenah_azzan.ogg
+- Title: Oración Al-Azzan.ogg
+- Author/uploader: B9. (Wikimedia Commons)
+- Source: https://commons.wikimedia.org/wiki/File:Oraci%C3%B3n_Al-Azzan.ogg
+- License: Public domain, as stated on the Commons page. The recording's
+  original provenance was not independently verified.
+- SHA-1 (as published by Commons): e257e484475c07c9e8d9e3aaeb69a359ccf8da0c
+- Not audited by a religious reviewer: wording and recitation unverified.

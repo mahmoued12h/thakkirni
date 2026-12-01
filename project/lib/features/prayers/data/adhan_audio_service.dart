@@ -186,6 +186,22 @@ class AdhanAudioService {
       titleEn: 'Beautiful adhan by Adam-synagda, Wikimedia Commons',
       license: 'CC0',
     ),
+    AdhanBundledSound(
+      id: 'adhan_medina_ejaz215',
+      assetPath: 'assets/audio/adhan_medina_ejaz215_45s.ogg',
+      rawResource: 'adhan_medina_ejaz',
+      titleAr: 'أذان المسجد النبوي (٤٥ ثانية)',
+      titleEn: 'Call to prayer from the Prophet\'s Mosque by ejaz215 (trimmed to 45 s), Wikimedia Commons',
+      license: 'CC BY 3.0',
+    ),
+    AdhanBundledSound(
+      id: 'adhan_madeenah_azzan',
+      assetPath: 'assets/audio/adhan_madeenah_azzan.ogg',
+      rawResource: 'adhan_madeenah_azzan',
+      titleAr: 'أذان المدينة (٣٠ ثانية)',
+      titleEn: 'Al-Azzan, Madeenah evening liturgy (30 s), Wikimedia Commons, public domain as stated there',
+      license: 'Public domain (as stated on Commons)',
+    ),
   ];
 
   static const String _assetPrefix = 'asset:';
