@@ -33,7 +33,6 @@ class TasbihController extends StateNotifier<TasbihState> {
   }
 
   final Ref ref;
-  int _completionGeneration = 0;
   int _selectionGeneration = 0;
 
   /// Touch and shake both call [increment]. One physical gesture can fire both,
@@ -61,7 +60,6 @@ class TasbihController extends StateNotifier<TasbihState> {
   }
 
   Future<void> selectPhrase(DhikrPhrase phrase) async {
-    _completionGeneration++;
     final generation = ++_selectionGeneration;
     // Let pending writes finish so the restored count is the saved one.
     await _writeQueue;
@@ -117,7 +115,6 @@ class TasbihController extends StateNotifier<TasbihState> {
   }
 
   Future<void> reset() async {
-    _completionGeneration++;
     _selectionGeneration++;
     final phraseId = state.phrase.id;
     state = state.copyWith(count: 0, milestone: 0);
