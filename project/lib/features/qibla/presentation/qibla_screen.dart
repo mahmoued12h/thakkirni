@@ -18,7 +18,7 @@ class QiblaScreen extends StatefulWidget {
   State<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-class _QiblaScreenState extends State<QiblaScreen> {
+class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   StreamSubscription<CompassEvent>? _compassSubscription;
   double? _heading;
   double? _bearing;
@@ -30,6 +30,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initialize();
     _compassSubscription = FlutterCompass.events?.listen(
       (event) {
@@ -71,7 +72,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-read the location when the app comes back (the user may have moved
+    // or changed the city on the prayer tab).
+    if (state == AppLifecycleState.resumed && mounted && !_loading) _initialize();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _compassSubscription?.cancel();
     super.dispose();
   }
@@ -101,6 +110,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
         const SizedBox(height: 28),
         if (_loading)
           const SizedBox(height: 300, child: Center(child: CircularProgressIndicator()))
+        else if (_where != null &&
+            kaabaDistanceKm(latitude: _where!.latitude, longitude: _where!.longitude) < 1.0)
+          _QiblaStatusCard(
+            icon: Icons.mosque_rounded,
+            title: appText(context, 'أنت عند الكعبة المشرفة أو بجوارها', 'You are at or next to the Kaaba'),
+            subtitle: appText(context,
+              'لا يوجد اتجاه قبلة هنا: واجه الكعبة مباشرة.',
+              'There is no Qibla direction here: face the Kaaba directly.'),
+          )
         else if (_error != null)
           _QiblaStatusCard(
             icon: Icons.location_searching_rounded,
@@ -179,6 +197,17 @@ class _QiblaScreenState extends State<QiblaScreen> {
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
+          if (_where!.isManual)
+            TextButton.icon(
+              onPressed: () async {
+                await LocationService().clearManualLocation();
+                if (!mounted) return;
+                setState(() => _loading = true);
+                _initialize();
+              },
+              icon: const Icon(Icons.my_location_rounded, size: 18),
+              label: Text(appText(context, 'استخدم موقعي الحالي (GPS)', 'Use my current location (GPS)')),
+            ),
           Text('لتغيير الموقع افتح تبويب الصلاة والأذان واختر مدينتك.', textAlign: TextAlign.center, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
         ],
         const SizedBox(height: 22),

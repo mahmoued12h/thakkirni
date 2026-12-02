@@ -13,6 +13,17 @@ double qiblaBearing({required double latitude, required double longitude}) {
   return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
 }
 
+/// Great-circle distance to the Kaaba in kilometres (haversine).
+double kaabaDistanceKm({required double latitude, required double longitude}) {
+  const kaabaLat = 21.4225;
+  const kaabaLon = 39.8262;
+  final dLat = _radians(kaabaLat - latitude);
+  final dLon = _radians(kaabaLon - longitude);
+  final a = math.pow(math.sin(dLat / 2), 2) +
+      math.cos(_radians(latitude)) * math.cos(_radians(kaabaLat)) * math.pow(math.sin(dLon / 2), 2);
+  return 6371.0 * 2 * math.asin(math.sqrt(a.toDouble().clamp(0.0, 1.0)));
+}
+
 double headingDifference(double heading, double bearing) =>
     ((heading - bearing + 540) % 360) - 180;
 
