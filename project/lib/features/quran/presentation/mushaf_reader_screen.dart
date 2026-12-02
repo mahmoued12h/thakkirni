@@ -1,5 +1,6 @@
 import '../../../core/localization/digits.dart';
 import '../../sources/presentation/sources_screen.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import '../../../core/theme/app_palettes.dart';
 import '../domain/kfgqpc_hafs_v2_csv_parser.dart';
 import '../domain/mushaf_repository.dart';
 import '../domain/line_balancer.dart';
+import '../domain/surah_meta.dart';
+import 'mushaf_ornaments.dart';
 import '../domain/mushaf_user_data.dart';
 
 /// Page-by-page reader over the KFGQPC Hafs v2.0 data (604 pages, in order).
@@ -28,24 +31,50 @@ import '../domain/mushaf_user_data.dart';
 /// Page colours. "theme" follows the active palette; "sepia" and "night" are
 /// reading tints that only change the Mushaf page, not the rest of the app.
 class _PageStyle {
-  const _PageStyle({required this.bg, required this.card, required this.card2, required this.ink, required this.accent, required this.accent2, required this.line});
+  const _PageStyle({
+    required this.bg,
+    required this.card,
+    required this.card2,
+    required this.ink,
+    required this.accent,
+    required this.accent2,
+    required this.line,
+  });
 
   final Color bg, card, card2, ink, accent, accent2, line;
 
   static const sepia = _PageStyle(
-    bg: Color(0xFFE9DABB), card: Color(0xFFF4E8CF), card2: Color(0xFFEADBB8),
-    ink: Color(0xFF3F2E20), accent: Color(0xFF8A5A2B), accent2: Color(0xFFB0763A), line: Color(0xFFCDB68A),
+    bg: Color(0xFFE9DABB),
+    card: Color(0xFFF4E8CF),
+    card2: Color(0xFFEADBB8),
+    ink: Color(0xFF3F2E20),
+    accent: Color(0xFF8A5A2B),
+    accent2: Color(0xFFB0763A),
+    line: Color(0xFFCDB68A),
   );
   static const night = _PageStyle(
-    bg: Color(0xFF0D0A07), card: Color(0xFF16110C), card2: Color(0xFF211810),
-    ink: Color(0xFFE9DEC6), accent: Color(0xFFD9B45A), accent2: Color(0xFFC98A52), line: Color(0xFF3A2D1E),
+    bg: Color(0xFF0D0A07),
+    card: Color(0xFF16110C),
+    card2: Color(0xFF211810),
+    ink: Color(0xFFE9DEC6),
+    accent: Color(0xFFD9B45A),
+    accent2: Color(0xFFC98A52),
+    line: Color(0xFF3A2D1E),
   );
 
   static _PageStyle of(BuildContext context, String tint) {
     if (tint == 'sepia') return sepia;
     if (tint == 'night') return night;
     final p = context.pal;
-    return _PageStyle(bg: p.scaffold, card: p.card, card2: p.card2, ink: p.ink, accent: p.accent, accent2: p.accent2, line: p.line);
+    return _PageStyle(
+      bg: p.scaffold,
+      card: p.card,
+      card2: p.card2,
+      ink: p.ink,
+      accent: p.accent,
+      accent2: p.accent2,
+      line: p.line,
+    );
   }
 }
 
@@ -122,19 +151,25 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   Future<void> _toggleBookmark(KfgqpcAyahRecord ayah) async {
     final data = _data;
     if (data == null) return;
-    final added = await data.toggleBookmark(MushafBookmark(
-      surah: ayah.surah,
-      ayah: ayah.ayah,
-      page: ayah.page,
-      createdAt: DateTime.now(),
-    ));
+    final added = await data.toggleBookmark(
+      MushafBookmark(
+        surah: ayah.surah,
+        ayah: ayah.ayah,
+        page: ayah.page,
+        createdAt: DateTime.now(),
+      ),
+    );
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(added
-          ? appText(context, 'تم حفظ العلامة', 'Bookmark saved')
-          : appText(context, 'تم حذف العلامة', 'Bookmark removed')),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added
+              ? appText(context, 'تم حفظ العلامة', 'Bookmark saved')
+              : appText(context, 'تم حذف العلامة', 'Bookmark removed'),
+        ),
+      ),
+    );
   }
 
   Future<void> _setTint(String tint) async {
@@ -145,7 +180,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   void _setChrome(bool show) {
     setState(() => _chrome = show);
-    SystemChrome.setEnabledSystemUIMode(show ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky);
+    SystemChrome.setEnabledSystemUIMode(
+      show ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky,
+    );
   }
 
   /// Tap on a word: actions for that ayah.
@@ -158,48 +195,81 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                '${ayah.surahNameAr} · ${appText(context, 'آية', 'Ayah')} ${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  '${ayah.surahNameAr} · ${appText(context, 'آية', 'Ayah')} ${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
               ),
-            ),
-            ListTile(
-              leading: Icon(data.isBookmarked(ayah.surah, ayah.ayah) ? Icons.bookmark_remove_outlined : Icons.bookmark_add_outlined),
-              title: Text(data.isBookmarked(ayah.surah, ayah.ayah)
-                  ? appText(context, 'حذف العلامة', 'Remove bookmark')
-                  : appText(context, 'حفظ علامة هنا', 'Bookmark this ayah')),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _toggleBookmark(ayah);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.play_circle_outline),
-              title: Text(appText(context, 'متابعة القراءة من هنا', 'Resume reading from here')),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                await data.saveLastPage(ayah.page);
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(appText(context, 'سنفتح المصحف من هذه الصفحة المرة القادمة', 'The Mushaf will open at this page next time')),
-                ));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.copy_rounded),
-              title: Text(appText(context, 'نسخ الآية', 'Copy ayah')),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                final text = ayah.uthmani.replaceFirst(_endMarker, '').trim();
-                await Clipboard.setData(ClipboardData(text: '$text ﴿${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}﴾\n${ayah.surahNameAr}'));
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'تم النسخ', 'Copied'))));
-              },
-            ),
-          ]),
+              ListTile(
+                leading: Icon(
+                  data.isBookmarked(ayah.surah, ayah.ayah)
+                      ? Icons.bookmark_remove_outlined
+                      : Icons.bookmark_add_outlined,
+                ),
+                title: Text(
+                  data.isBookmarked(ayah.surah, ayah.ayah)
+                      ? appText(context, 'حذف العلامة', 'Remove bookmark')
+                      : appText(context, 'حفظ علامة هنا', 'Bookmark this ayah'),
+                ),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _toggleBookmark(ayah);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.play_circle_outline),
+                title: Text(
+                  appText(
+                    context,
+                    'متابعة القراءة من هنا',
+                    'Resume reading from here',
+                  ),
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  await data.saveLastPage(ayah.page);
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        appText(
+                          context,
+                          'سنفتح المصحف من هذه الصفحة المرة القادمة',
+                          'The Mushaf will open at this page next time',
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.copy_rounded),
+                title: Text(appText(context, 'نسخ الآية', 'Copy ayah')),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  final text = ayah.uthmani.replaceFirst(_endMarker, '').trim();
+                  await Clipboard.setData(
+                    ClipboardData(
+                      text:
+                          '$text ﴿${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}﴾\n${ayah.surahNameAr}',
+                    ),
+                  );
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(appText(context, 'تم النسخ', 'Copied')),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -222,9 +292,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 for (final ayah in ayat)
                   ListTile(
                     title: Text('${ayah.surahNameAr} - ${ayah.ayah}'),
-                    trailing: Icon(data.isBookmarked(ayah.surah, ayah.ayah)
-                        ? Icons.bookmark
-                        : Icons.bookmark_border),
+                    trailing: Icon(
+                      data.isBookmarked(ayah.surah, ayah.ayah)
+                          ? Icons.bookmark
+                          : Icons.bookmark_border,
+                    ),
                     onTap: () async {
                       await _toggleBookmark(ayah);
                       setSheetState(() {});
@@ -254,45 +326,55 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
             height: MediaQuery.of(sheetContext).size.height * 0.7,
             child: Column(
               children: [
-                TabBar(tabs: [
-                  Tab(text: appText(context, 'السور', 'Surahs')),
-                  Tab(text: appText(context, 'الأجزاء', 'Juz')),
-                  Tab(text: appText(context, 'العلامات', 'Bookmarks')),
-                ]),
+                TabBar(
+                  tabs: [
+                    Tab(text: appText(context, 'السور', 'Surahs')),
+                    Tab(text: appText(context, 'الأجزاء', 'Juz')),
+                    Tab(text: appText(context, 'العلامات', 'Bookmarks')),
+                  ],
+                ),
                 Expanded(
-                  child: TabBarView(children: [
-                    ListView(children: [
-                      for (final s in repo.surahNumbers)
-                        ListTile(
-                          leading: Text('$s'),
-                          title: Text(repo.surahName(s)),
-                          trailing: Text('${repo.firstPageOfSurah(s)}'),
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            _jumpTo(repo.firstPageOfSurah(s));
-                          },
-                        ),
-                    ]),
-                    ListView(children: [
-                      for (final j in repo.juzNumbers)
-                        ListTile(
-                          title: Text(appText(context, 'الجزء $j', 'Juz $j')),
-                          trailing: Text('${repo.firstPageOfJuz(j)}'),
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            _jumpTo(repo.firstPageOfJuz(j));
-                          },
-                        ),
-                    ]),
-                    _BookmarkList(
-                      bookmarks: data.bookmarks,
-                      surahName: repo.surahName,
-                      onOpen: (page) {
-                        Navigator.pop(sheetContext);
-                        _jumpTo(page);
-                      },
-                    ),
-                  ]),
+                  child: TabBarView(
+                    children: [
+                      ListView(
+                        children: [
+                          for (final s in repo.surahNumbers)
+                            ListTile(
+                              leading: Text('$s'),
+                              title: Text(repo.surahName(s)),
+                              trailing: Text('${repo.firstPageOfSurah(s)}'),
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                _jumpTo(repo.firstPageOfSurah(s));
+                              },
+                            ),
+                        ],
+                      ),
+                      ListView(
+                        children: [
+                          for (final j in repo.juzNumbers)
+                            ListTile(
+                              title: Text(
+                                appText(context, 'الجزء $j', 'Juz $j'),
+                              ),
+                              trailing: Text('${repo.firstPageOfJuz(j)}'),
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                _jumpTo(repo.firstPageOfJuz(j));
+                              },
+                            ),
+                        ],
+                      ),
+                      _BookmarkList(
+                        bookmarks: data.bookmarks,
+                        surahName: repo.surahName,
+                        onOpen: (page) {
+                          Navigator.pop(sheetContext);
+                          _jumpTo(page);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -312,11 +394,14 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(appText(
-              context,
-              'تعذر فتح بيانات المصحف. لم تنجح فحوصات سلامة الملف، فلن يُعرض أي نص.',
-              'The Mushaf data could not be opened. It failed its integrity checks, so no text is shown.',
-            ), textAlign: TextAlign.center),
+            child: Text(
+              appText(
+                context,
+                'تعذر فتح بيانات المصحف. لم تنجح فحوصات سلامة الملف، فلن يُعرض أي نص.',
+                'The Mushaf data could not be opened. It failed its integrity checks, so no text is shown.',
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
       );
@@ -329,96 +414,141 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: style.bg,
-        appBar: !_chrome ? null : AppBar(
-          title: Text('${repo.surahNameOnPage(_page)}  ·  '
-              '${appText(context, 'صفحة', 'Page')} $_page'),
-          actions: [
-            PopupMenuButton<String>(
-              tooltip: appText(context, 'لون الصفحة', 'Page tint'),
-              icon: const Icon(Icons.palette_outlined),
-              onSelected: _setTint,
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'theme', child: Text(appText(context, 'حسب الثيم', 'Theme'))),
-                PopupMenuItem(value: 'sepia', child: Text(appText(context, 'ورقي (سيبيا)', 'Sepia paper'))),
-                PopupMenuItem(value: 'night', child: Text(appText(context, 'ليلي داكن', 'Night'))),
-              ],
-            ),
-            IconButton(
-              tooltip: appText(context, 'قراءة بملء الشاشة', 'Fullscreen'),
-              icon: const Icon(Icons.fullscreen_rounded),
-              onPressed: () => _setChrome(false),
-            ),
-            IconButton(
-              tooltip: appText(context, 'علامات هذه الصفحة', 'Bookmark ayat'),
-              icon: const Icon(Icons.bookmark_add_outlined),
-              onPressed: _showAyatSheet,
-            ),
-            IconButton(
-              tooltip: appText(context, 'الفهرس', 'Index'),
-              icon: const Icon(Icons.list_alt_rounded),
-              onPressed: _showIndexSheet,
-            ),
-          ],
-        ),
-        body: Stack(children: [
-         Column(
-          children: [
-            Expanded(
-              child: PageView.builder(
-                controller: controller,
-                itemCount: MushafRepository.pageCount,
-                onPageChanged: _onPageChanged,
-                itemBuilder: (context, index) => _MushafPage(
-                  lines: repo.linesOnPage(index + 1),
-                  headers: repo.surahHeadersOnPage(index + 1),
-                  pageNumber: index + 1,
-                  fontSize: _fontSize,
-                  style: style,
-                  onAyahTap: _showAyahActions,
-                  onBackgroundTap: () => _setChrome(!_chrome),
-                  isBookmarked: (a) => _data?.isBookmarked(a.surah, a.ayah) ?? false,
+        appBar: !_chrome
+            ? null
+            : AppBar(
+                title: Text(
+                  '${repo.surahNameOnPage(_page)}  ·  '
+                  '${appText(context, 'صفحة', 'Page')} $_page',
                 ),
+                actions: [
+                  PopupMenuButton<String>(
+                    tooltip: appText(context, 'لون الصفحة', 'Page tint'),
+                    icon: const Icon(Icons.palette_outlined),
+                    onSelected: _setTint,
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        value: 'theme',
+                        child: Text(appText(context, 'حسب الثيم', 'Theme')),
+                      ),
+                      PopupMenuItem(
+                        value: 'sepia',
+                        child: Text(
+                          appText(context, 'ورقي (سيبيا)', 'Sepia paper'),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'night',
+                        child: Text(appText(context, 'ليلي داكن', 'Night')),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    tooltip: appText(
+                      context,
+                      'قراءة بملء الشاشة',
+                      'Fullscreen',
+                    ),
+                    icon: const Icon(Icons.fullscreen_rounded),
+                    onPressed: () => _setChrome(false),
+                  ),
+                  IconButton(
+                    tooltip: appText(
+                      context,
+                      'علامات هذه الصفحة',
+                      'Bookmark ayat',
+                    ),
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    onPressed: _showAyatSheet,
+                  ),
+                  IconButton(
+                    tooltip: appText(context, 'الفهرس', 'Index'),
+                    icon: const Icon(Icons.list_alt_rounded),
+                    onPressed: _showIndexSheet,
+                  ),
+                ],
               ),
-            ),
-            if (_chrome) Row(
+        body: Stack(
+          children: [
+            Column(
               children: [
-                const SizedBox(width: 12),
-                const Icon(Icons.text_fields, size: 18),
                 Expanded(
-                  child: Slider(
-                    min: 18,
-                    max: 44,
-                    value: _fontSize,
-                    onChanged: (v) => setState(() => _fontSize = v),
-                    onChangeEnd: (v) => _data?.saveFontSize(v),
+                  child: PageView.builder(
+                    controller: controller,
+                    itemCount: MushafRepository.pageCount,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) => _MushafPage(
+                      lines: repo.linesOnPage(index + 1),
+                      headers: repo.surahHeadersOnPage(index + 1),
+                      pageNumber: index + 1,
+                      juz: repo.juzOnPage(index + 1),
+                      surahName: repo.surahNameOnPage(index + 1),
+                      fontSize: _fontSize,
+                      style: style,
+                      onAyahTap: _showAyahActions,
+                      onBackgroundTap: () => _setChrome(!_chrome),
+                      isBookmarked: (a) =>
+                          _data?.isBookmarked(a.surah, a.ayah) ?? false,
+                    ),
                   ),
                 ),
+                if (_chrome)
+                  Row(
+                    children: [
+                      const SizedBox(width: 12),
+                      const Icon(Icons.text_fields, size: 18),
+                      Expanded(
+                        child: Slider(
+                          min: 18,
+                          max: 44,
+                          value: _fontSize,
+                          onChanged: (v) => setState(() => _fontSize = v),
+                          onChangeEnd: (v) => _data?.saveFontSize(v),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (_chrome)
+                  Container(
+                    width: double.infinity,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          appText(
+                            context,
+                            'نسخة مؤقتة · قيد المراجعة',
+                            'Provisional copy · pending review',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SourcesInfoButton(size: 16),
+                      ],
+                    ),
+                  ),
               ],
             ),
-            if (_chrome) Container(
-              width: double.infinity,
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(appText(context, 'نسخة مؤقتة · قيد المراجعة', 'Provisional copy · pending review'), style: Theme.of(context).textTheme.bodySmall),
-                const SourcesInfoButton(size: 16),
-              ]),
-            ),
+            if (!_chrome)
+              Positioned(
+                top: 6,
+                left: 6,
+                child: SafeArea(
+                  child: IconButton.filledTonal(
+                    tooltip: appText(context, 'إظهار الأدوات', 'Show controls'),
+                    icon: const Icon(Icons.fullscreen_exit_rounded),
+                    onPressed: () => _setChrome(true),
+                  ),
+                ),
+              ),
           ],
-         ),
-         if (!_chrome)
-           Positioned(
-             top: 6,
-             left: 6,
-             child: SafeArea(
-               child: IconButton.filledTonal(
-                 tooltip: appText(context, 'إظهار الأدوات', 'Show controls'),
-                 icon: const Icon(Icons.fullscreen_exit_rounded),
-                 onPressed: () => _setChrome(true),
-               ),
-             ),
-           ),
-        ]),
+        ),
       ),
     );
   }
@@ -434,10 +564,15 @@ class _MushafPage extends StatelessWidget {
     required this.fontSize,
     required this.isBookmarked,
     required this.pageNumber,
+    required this.juz,
+    required this.surahName,
     required this.style,
     required this.onAyahTap,
     required this.onBackgroundTap,
   });
+
+  final int? juz;
+  final String surahName;
 
   final _PageStyle style;
   final void Function(KfgqpcAyahRecord) onAyahTap;
@@ -453,120 +588,160 @@ class _MushafPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = style.ink;
     final headerByLine = {for (final h in headers) h.lineNumber: h};
+    // The printed edition puts the basmalah on the line under the banner,
+    // except for Al-Fatihah (ayah 1) and At-Tawbah (none).
+    final basmalahLines = {
+      for (final h in headers)
+        if (h.surah != 1 && h.surah != 9) h.lineNumber + 1,
+    };
     final pal = style;
     final balanced = _balancedPage(pageNumber, lines, isBookmarked);
+    final stripText =
+        '${juz == null ? '' : 'الجزء ${localizeDigits(juz.toString(), arabicLocale: true)}   '}$surahName'
+            .trim();
     return GestureDetector(
-     behavior: HitTestBehavior.opaque,
-     onTap: onBackgroundTap,
-     child: Container(
-      margin: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: pal.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: pal.accent, width: 2.4),
-      ),
+      behavior: HitTestBehavior.opaque,
+      onTap: onBackgroundTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        margin: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+        padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: pal.line, width: 1),
+          color: pal.card,
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Column(children: [
-          Expanded(
-            child: LayoutBuilder(builder: (context, box) {
-              // One font size for the whole page, like the printed Madinah
-              // Mushaf: the widest line must fit, and a line must fit its
-              // row height. Other lines are justified at the same size.
-              final pageFont = _uniformFontSize(balanced.rows, fontSize * 1.6, box.maxWidth, box.maxHeight / 15);
-              return Column(children: [
-              for (final line in lines)
-                Expanded(
-                  child: (balanced.rows[line.lineNumber - 1]).isEmpty
-                      ? _OrnamentLine(header: headerByLine[line.lineNumber], style: style)
-                      : _TextLine(
-                          units: balanced.rows[line.lineNumber - 1],
-                          centered: balanced.centered.contains(line.lineNumber),
-                          fontSize: pageFont,
-                          color: color,
-                          style: style,
-                          onAyahTap: onAyahTap,
-                          isBookmarked: isBookmarked,
-                        ),
-                ),
-              ]);
-            }),
-          ),
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            margin: const EdgeInsets.only(top: 4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: pal.accent, width: 1.6),
-            ),
-            child: Text(
-              localizeDigits(pageNumber.toString(), arabicLocale: true),
-              style: TextStyle(color: pal.accent, fontWeight: FontWeight.w700, height: 1.0),
-            ),
-          ),
-        ]),
-      ),
-     ),
-    );
-  }
-}
-
-/// An ornament-only line: the surah name header when one belongs here,
-/// otherwise a blank line (basmalah separator or closing ornament), which
-/// the printed edition fills with artwork this package does not contain.
-class _OrnamentLine extends StatelessWidget {
-  const _OrnamentLine({this.header, required this.style});
-
-  final MushafSurahHeader? header;
-  final _PageStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final header = this.header;
-    if (header == null) return const SizedBox.expand();
-    final pal = style;
-    return Center(
-      child: Container(
-        width: double.infinity,
-        alignment: Alignment.center,
-        margin: const EdgeInsets.symmetric(vertical: 2),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [pal.card2, pal.card, pal.card2]),
-          border: Border.all(color: pal.accent, width: 1.6),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          textDirection: TextDirection.rtl,
+        child: Column(
           children: [
-            Icon(Icons.auto_awesome, size: 14, color: pal.accent2),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  header.nameAr,
-                  style: TextStyle(
-                    fontFamily: MushafReaderScreen.fontFamily,
-                    fontSize: 26,
-                    color: pal.accent,
+            Expanded(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    top: 14,
+                    child: CustomPaint(
+                      painter: MushafFramePainter(
+                        accent: pal.accent,
+                        line: pal.line,
+                        bg: pal.card,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(21, 17, 21, 12),
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            // One font size for the whole page, like the printed
+                            // Madinah Mushaf. Banner rows are 1.55x a text row.
+                            final headerCount = headerByLine.length;
+                            final unit =
+                                box.maxHeight / (15 + 0.55 * headerCount);
+                            final pageFont = _uniformFontSize(
+                              balanced.rows,
+                              fontSize * 1.6,
+                              box.maxWidth,
+                              unit,
+                            );
+                            return Column(
+                              children: [
+                                for (final line in lines)
+                                  Expanded(
+                                    flex:
+                                        headerByLine.containsKey(
+                                          line.lineNumber,
+                                        )
+                                        ? 155
+                                        : 100,
+                                    child:
+                                        headerByLine.containsKey(
+                                          line.lineNumber,
+                                        )
+                                        ? _bannerFor(
+                                            headerByLine[line.lineNumber]!,
+                                            pal,
+                                          )
+                                        : basmalahLines.contains(
+                                            line.lineNumber,
+                                          )
+                                        ? Center(
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                _basmalah,
+                                                style: TextStyle(
+                                                  fontFamily: MushafReaderScreen
+                                                      .fontFamily,
+                                                  fontSize: pageFont,
+                                                  height: 1.0,
+                                                  color: color,
+                                                ),
+                                              ),
+                                            ),
+                                          )
+                                        : balanced
+                                              .rows[line.lineNumber - 1]
+                                              .isEmpty
+                                        ? const SizedBox.expand()
+                                        : _TextLine(
+                                            units: balanced
+                                                .rows[line.lineNumber - 1],
+                                            centered: balanced.centered
+                                                .contains(line.lineNumber),
+                                            fontSize: pageFont,
+                                            color: color,
+                                            style: style,
+                                            onAyahTap: onAyahTap,
+                                            isBookmarked: isBookmarked,
+                                          ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: PageTopStrip(
+                        text: stripText,
+                        fontFamily: MushafReaderScreen.fontFamily,
+                        color: pal.accent,
+                        bg: pal.card,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Icon(Icons.auto_awesome, size: 14, color: pal.accent2),
+            const SizedBox(height: 4),
+            PageNumberPill(
+              text: localizeDigits(pageNumber.toString(), arabicLocale: true),
+              color: pal.accent,
+            ),
           ],
         ),
       ),
     );
   }
+
+  Widget _bannerFor(MushafSurahHeader h, _PageStyle pal) {
+    final meta = kSurahMeta[h.surah - 1];
+    final after = surahRevealedBefore(h.surah);
+    final nl = (int n) => localizeDigits(n.toString(), arabicLocale: true);
+    return SurahBanner(
+      title:
+          '${nl(h.surah)}  سُورَةُ ${meta.name}  ${meta.meccan ? 'مكية' : 'مدنية'}',
+      subtitle:
+          'وآياتها ${nl(meta.ayas)}${after == null ? '' : '  نزلت بعد سورة $after'}',
+      fontFamily: MushafReaderScreen.fontFamily,
+      color: pal.accent,
+      lineColor: pal.line,
+      bg: pal.card,
+    );
+  }
 }
+
+const String _basmalah = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
 /// One printed text line: every word of every segment on the line, spread
 /// across the full width. Bookmarked ayat keep a soft highlight.
@@ -593,59 +768,76 @@ class _TextLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final highlight = style.accent.withAlpha(48);
     if (units.isEmpty) return const SizedBox.expand();
-    return LayoutBuilder(builder: (context, constraints) {
-      final natural = _naturalWidth(units, fontSize);
-      final scale = natural > constraints.maxWidth && natural > 0
-          ? constraints.maxWidth / natural
-          : 1.0;
-      final effective = fontSize * scale;
-      final words = <Widget>[
-        for (final unit in units)
-          if (unit.word == null)
-            _AyahMarker(
-              number: unit.number,
-              size: effective * 1.2,
-              color: style.accent,
-            )
-          else
-            GestureDetector(
-             behavior: HitTestBehavior.opaque,
-             onTap: () => onAyahTap(unit.record),
-             child: Text(
-              unit.word!,
-              style: TextStyle(
-                fontFamily: MushafReaderScreen.fontFamily,
-                fontSize: effective,
-                height: 1.0,
-                color: color,
-                backgroundColor: unit.marked ? highlight : null,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final natural = _naturalWidth(units, fontSize);
+        final scale = natural > constraints.maxWidth && natural > 0
+            ? constraints.maxWidth / natural
+            : 1.0;
+        final effective = fontSize * scale;
+        final words = <Widget>[
+          for (final unit in units)
+            if (unit.word == null)
+              AyahRosette(
+                number: _arabicIndic(unit.number),
+                size: effective * 1.2,
+                color: style.accent,
+                bg: style.card,
+              )
+            else
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onAyahTap(unit.record),
+                child: Text(
+                  unit.word!,
+                  style: TextStyle(
+                    fontFamily: MushafReaderScreen.fontFamily,
+                    fontSize: effective,
+                    height: 1.0,
+                    color: color,
+                    backgroundColor: unit.marked ? highlight : null,
+                  ),
+                ),
               ),
-            ),
-            ),
-      ];
-      if (words.length == 1) return Center(child: words.first);
-      if (centered && natural < constraints.maxWidth * 0.85) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          textDirection: TextDirection.rtl,
-          children: [for (final w in words) Padding(padding: EdgeInsets.symmetric(horizontal: effective * 0.06), child: w)],
+        ];
+        if (words.length == 1) return Center(child: words.first);
+        if (centered && natural < constraints.maxWidth * 0.85) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            textDirection: TextDirection.rtl,
+            children: [
+              for (final w in words)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: effective * 0.06),
+                  child: w,
+                ),
+            ],
+          );
+        }
+        return SizedBox(
+          width: constraints.maxWidth,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            textDirection: TextDirection.rtl,
+            children: words,
+          ),
         );
-      }
-      return SizedBox(
-        width: constraints.maxWidth,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          textDirection: TextDirection.rtl,
-          children: words,
-        ),
-      );
-    });
+      },
+    );
   }
 }
 
-typedef _Unit = ({String? word, int number, bool marked, KfgqpcAyahRecord record});
+typedef _Unit = ({
+  String? word,
+  int number,
+  bool marked,
+  KfgqpcAyahRecord record,
+});
 
-List<_Unit> _unitsOf(MushafPageLine line, bool Function(KfgqpcAyahRecord) isBookmarked) {
+List<_Unit> _unitsOf(
+  MushafPageLine line,
+  bool Function(KfgqpcAyahRecord) isBookmarked,
+) {
   final units = <_Unit>[];
   for (final segment in line.segments) {
     final marked = isBookmarked(segment.record);
@@ -653,10 +845,20 @@ List<_Unit> _unitsOf(MushafPageLine line, bool Function(KfgqpcAyahRecord) isBook
     final endsAyah = _endMarker.hasMatch(text);
     final body = endsAyah ? text.replaceFirst(_endMarker, '') : text;
     for (final word in MushafRepository.splitWords(body)) {
-      units.add((word: word, number: 0, marked: marked, record: segment.record));
+      units.add((
+        word: word,
+        number: 0,
+        marked: marked,
+        record: segment.record,
+      ));
     }
     if (endsAyah) {
-      units.add((word: null, number: segment.record.ayah, marked: marked, record: segment.record));
+      units.add((
+        word: null,
+        number: segment.record.ayah,
+        marked: marked,
+        record: segment.record,
+      ));
     }
   }
   return units;
@@ -672,7 +874,11 @@ double _naturalWidth(List<_Unit> units, double size) {
     final painter = TextPainter(
       text: TextSpan(
         text: unit.word,
-        style: TextStyle(fontFamily: MushafReaderScreen.fontFamily, fontSize: size, height: 1.0),
+        style: TextStyle(
+          fontFamily: MushafReaderScreen.fontFamily,
+          fontSize: size,
+          height: 1.0,
+        ),
       ),
       textDirection: TextDirection.rtl,
     )..layout();
@@ -683,7 +889,12 @@ double _naturalWidth(List<_Unit> units, double size) {
 }
 
 /// Largest size <= [wanted] at which every line of the page fits on one row.
-double _uniformFontSize(List<List<_Unit>> rows, double wanted, double maxWidth, double rowHeight) {
+double _uniformFontSize(
+  List<List<_Unit>> rows,
+  double wanted,
+  double maxWidth,
+  double rowHeight,
+) {
   const ref = 40.0;
   var size = wanted;
   if (rowHeight > 0) size = size < rowHeight * 0.8 ? size : rowHeight * 0.8;
@@ -710,7 +921,10 @@ final Map<int, List<int>?> _breakCache = {};
 final Map<int, Set<int>> _centeredCache = {};
 
 _BalancedPage _balancedPage(
-    int page, List<MushafPageLine> lines, bool Function(KfgqpcAyahRecord) isBookmarked) {
+  int page,
+  List<MushafPageLine> lines,
+  bool Function(KfgqpcAyahRecord) isBookmarked,
+) {
   final flat = <_Unit>[];
   final lo = <int>[];
   final hi = <int>[];
@@ -726,16 +940,22 @@ _BalancedPage _balancedPage(
   }
   final textLines = <int>[
     for (var l = 1; l <= 15; l++)
-      if (lo.indexed.any((e) => e.$2 <= l && l <= hi[e.$1])) l
+      if (lo.indexed.any((e) => e.$2 <= l && l <= hi[e.$1])) l,
   ];
   if (!_breakCache.containsKey(page)) {
     List<int>? ends;
     try {
       const ref = 40.0;
       final widths = <double>[
-        for (final u in flat) u.word == null ? ref * 1.25 : _naturalWidth([u], ref)
+        for (final u in flat)
+          u.word == null ? ref * 1.25 : _naturalWidth([u], ref),
       ];
-      final result = balanceLines(widths: widths, lo: lo, hi: hi, textLines: textLines);
+      final result = balanceLines(
+        widths: widths,
+        lo: lo,
+        hi: hi,
+        textLines: textLines,
+      );
       if (result != null) {
         ends = result.ends;
         _centeredCache[page] = {for (final k in result.relaxed) textLines[k]};
@@ -764,38 +984,6 @@ String _arabicIndic(int n) {
   return localizeDigits(n.toString(), arabicLocale: true);
 }
 
-/// Round numbered ayah-end marker drawn with widgets, in the theme's color.
-class _AyahMarker extends StatelessWidget {
-  const _AyahMarker({required this.number, required this.size, required this.color});
-
-  final int number;
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withAlpha(26),
-        border: Border.all(color: color, width: 1.4),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(size * 0.14),
-        child: FittedBox(
-          child: Text(
-            _arabicIndic(number),
-            style: TextStyle(color: color, fontWeight: FontWeight.w700, height: 1.0),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _BookmarkList extends StatelessWidget {
   const _BookmarkList({
     required this.bookmarks,
@@ -814,13 +1002,15 @@ class _BookmarkList extends StatelessWidget {
         child: Text(appText(context, 'لا توجد علامات بعد', 'No bookmarks yet')),
       );
     }
-    return ListView(children: [
-      for (final b in bookmarks)
-        ListTile(
-          title: Text('${surahName(b.surah)} - ${b.ayah}'),
-          trailing: Text('${b.page}'),
-          onTap: () => onOpen(b.page),
-        ),
-    ]);
+    return ListView(
+      children: [
+        for (final b in bookmarks)
+          ListTile(
+            title: Text('${surahName(b.surah)} - ${b.ayah}'),
+            trailing: Text('${b.page}'),
+            onTap: () => onOpen(b.page),
+          ),
+      ],
+    );
   }
 }
