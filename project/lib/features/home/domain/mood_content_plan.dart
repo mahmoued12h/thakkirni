@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 /// Which sourced content each mood looks up. Nothing here is Quran or hadith
 /// text: it is only verse keys and search words. The text itself always comes
 /// from the app's own database, so no wording is typed or invented here.

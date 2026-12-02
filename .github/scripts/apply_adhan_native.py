@@ -30,6 +30,23 @@ class MainActivity : FlutterActivity() {
                             startService(Intent(applicationContext, AdhanService::class.java).setAction(AdhanNative.ACTION_STOP))
                             result.success(true)
                         }
+                        "keepAwake" -> {
+                            val on = call.argument<Boolean>("on") ?: false
+                            runOnUiThread {
+                                if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                                else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            }
+                            result.success(true)
+                        }
+                        "updateWidget" -> {
+                            val mgr = android.appwidget.AppWidgetManager.getInstance(applicationContext)
+                            val ids = mgr.getAppWidgetIds(android.content.ComponentName(applicationContext, ThakkirniWidgetProvider::class.java))
+                            val i = Intent(applicationContext, ThakkirniWidgetProvider::class.java)
+                                .setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                                .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                            sendBroadcast(i)
+                            result.success(ids.size)
+                        }
                         else -> result.notImplemented()
                     }
                 } catch (e: Exception) {

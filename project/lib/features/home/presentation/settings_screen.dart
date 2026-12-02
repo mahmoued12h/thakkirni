@@ -1,6 +1,8 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import '../../../core/theme/motion_settings.dart';
 import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
+import 'settings_extras.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/app_locale_controller.dart';
@@ -113,6 +115,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const SettingsExtras(),
       ],
     );
   }

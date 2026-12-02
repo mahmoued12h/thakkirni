@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_database.dart';
 import '../../features/athkar/data/athkar_content_seed.dart';

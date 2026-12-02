@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter/foundation.dart';
 
 enum PrayerName { fajr, sunrise, dhuhr, asr, maghrib, isha }

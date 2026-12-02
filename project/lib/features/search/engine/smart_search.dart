@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:math' as math;
 
 /// Offline "smart" search for Arabic religious text: no network, no AI model.

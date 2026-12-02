@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 // Generated from assets/data/tanzil_quran_metadata.xml (Tanzil Project, CC BY 3.0).
 // Ayah counts, Meccan/Medinan type and revelation order are Tanzil's metadata,
 // shown on the Mushaf surah banner. Pending scholarly review.

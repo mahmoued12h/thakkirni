@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import '../../library/presentation/hadith_library_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_strings.dart';

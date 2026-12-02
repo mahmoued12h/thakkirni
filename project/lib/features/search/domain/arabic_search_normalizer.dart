@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 /// Normalizes Arabic text for tolerant offline search.
 /// Keeps the original display text untouched; use only for matching.
 String normalizeSearchText(String input) {

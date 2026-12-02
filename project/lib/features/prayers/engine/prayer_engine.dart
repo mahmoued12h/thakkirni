@@ -1,7 +1,9 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:math' as math;
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../calendar/domain/hijri_date.dart';
 import 'prayer_method.dart';
 
 class PrayerSettings {
@@ -41,6 +43,15 @@ class DayTimes {
 
   List<tz.TZDateTime> get all => [fajr, sunrise, dhuhr, asr, maghrib, isha];
 }
+
+/// Umm al-Qura (Makkah) practice: Isha is 90 minutes after Maghrib, and 120
+/// minutes in Ramadan. The Hijri month here comes from the arithmetic
+/// calendar, which can differ by a day from the official Umm al-Qura
+/// calendar, so the first and last day of Ramadan may be off.
+bool ummAlQuraRamadanIshaApplies(PrayerMethod method, int hijriMonth) =>
+    method == PrayerMethod.ummAlQura && hijriMonth == 9;
+
+const int ummAlQuraRamadanIshaMinutes = 120;
 
 /// Calculates one civil day of prayer times for a place.
 /// [timezoneName] is an IANA id (for example Europe/London). The civil date
@@ -87,13 +98,20 @@ DayTimes calculateDay({
     precision: true,
   );
   tz.TZDateTime at(DateTime utc) => tz.TZDateTime.from(utc.toUtc(), location);
+  var ishaUtc = times.isha;
+  if (ummAlQuraRamadanIshaApplies(
+      settings.method, HijriDate.fromGregorian(DateTime(year, month, day)).month)) {
+    ishaUtc = times.maghrib.toUtc().add(Duration(
+        minutes: ummAlQuraRamadanIshaMinutes +
+            (settings.minuteAdjustments[Prayer.isha] ?? 0)));
+  }
   return DayTimes(
     fajr: at(times.fajr),
     sunrise: at(times.sunrise),
     dhuhr: at(times.dhuhr),
     asr: at(times.asr),
     maghrib: at(times.maghrib),
-    isha: at(times.isha),
+    isha: at(ishaUtc),
     location: location,
   );
 }

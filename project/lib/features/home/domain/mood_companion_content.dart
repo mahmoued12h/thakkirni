@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 /// Short, non-clinical spiritual prompts for the user's optional mood check-in.
 /// These are supportive suggestions, not mental-health assessment or treatment.
 String moodCompanionMessage(String mood, {required bool arabic}) {

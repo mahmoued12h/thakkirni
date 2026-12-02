@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 // WMM2025 spherical-harmonic coefficients (NOAA/NCEI World Magnetic Model, US government work, public domain).
 // Epoch 2025.0, valid through 2029.99. Columns: n, m, g, h, gDot, hDot.
 const List<List<num>> kWmm2025 = <List<num>>[

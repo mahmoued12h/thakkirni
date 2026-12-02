@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:adhan_dart/adhan_dart.dart';
 
 /// Calculation methods the app offers. Angles come from the adhan_dart library

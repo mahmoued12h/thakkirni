@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:math' as math;
 
 /// Initial great-circle bearing from a coordinate to the Kaaba, normalized to [0, 360).

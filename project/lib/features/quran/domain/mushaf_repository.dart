@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -88,6 +89,15 @@ class MushafRepository {
 
   List<KfgqpcAyahRecord> ayatOnPage(int page) =>
       _pages[page] ?? const <KfgqpcAyahRecord>[];
+
+  /// Page where [ayah] of [surah] starts, or the surah's first page when the
+  /// ayah is not found.
+  int pageOfAyah(int surah, int ayah) {
+    for (final r in records) {
+      if (r.surah == surah && r.ayah == ayah) return r.page;
+    }
+    return firstPageOfSurah(surah);
+  }
 
   int firstPageOfSurah(int surah) => _surahFirstPage[surah] ?? 1;
   int firstPageOfJuz(int juz) => _juzFirstPage[juz] ?? 1;

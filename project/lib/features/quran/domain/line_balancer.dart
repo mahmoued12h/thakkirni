@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 /// Chooses where the printed lines of a Mushaf page break.
 ///
 /// The KFGQPC dataset records the first and last printed line of every ayah,

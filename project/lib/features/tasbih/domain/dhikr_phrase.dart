@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 class DhikrPhrase {
   const DhikrPhrase({required this.id, required this.text, this.target = 33});
   final String id;

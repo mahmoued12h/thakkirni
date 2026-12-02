@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,11 @@ const widgetVerseKeys = <String>[
 ];
 
 const widgetItemsKey = 'widget_items_v1';
+const widgetShowAyahKey = 'widget_show_ayah';
+const widgetShowHadithKey = 'widget_show_hadith';
+const widgetShowSunnahKey = 'widget_show_sunnah';
+const widgetSlotMinutesKey = 'widget_slot_minutes';
+const widgetTextSpKey = 'widget_text_sp';
 const _maxChars = 260;
 
 /// Collects short items from the app's own database and stores them where the
@@ -17,10 +23,14 @@ const _maxChars = 260;
 /// item stays "pending review". Returns the number of items stored.
 Future<int> syncHomeWidgetContent(AppDatabase db, {DateTime? now}) async {
   final items = <Map<String, String>>[];
+  final prefsForKinds = await SharedPreferences.getInstance();
+  final showAyah = prefsForKinds.getBool(widgetShowAyahKey) ?? true;
+  final showHadith = prefsForKinds.getBool(widgetShowHadithKey) ?? true;
+  final showSunnah = prefsForKinds.getBool(widgetShowSunnahKey) ?? true;
   try {
     final ayat = await (db.select(db.quranAyahs)..where((a) => a.verseKey.isIn(widgetVerseKeys))).get();
     for (final a in ayat) {
-      if (a.textUthmani.length <= _maxChars) {
+      if (showAyah && a.textUthmani.length <= _maxChars) {
         items.add({'kind': 'آية · قيد المراجعة', 'text': a.textUthmani, 'source': 'القرآن الكريم · ${a.verseKey}'});
       }
     }
@@ -31,6 +41,7 @@ Future<int> syncHomeWidgetContent(AppDatabase db, {DateTime? now}) async {
       if (r.sourceId == 'sahih_muslim_fawaz_api_v1') continue;
       if (r.arabicText.length > _maxChars || r.arabicText.trim().isEmpty) continue;
       final isSunnah = r.topic.startsWith('سنة نبوية:') || r.topic.startsWith('أدب نبوي:');
+      if (isSunnah ? !showSunnah : !showHadith) continue;
       items.add({
         'kind': isSunnah ? 'سنة نبوية · قيد المراجعة' : 'حديث · قيد المراجعة',
         'text': r.arabicText,
@@ -40,7 +51,12 @@ Future<int> syncHomeWidgetContent(AppDatabase db, {DateTime? now}) async {
   } catch (_) {
     return 0;
   }
-  if (items.isEmpty) return 0;
+  if (items.isEmpty) {
+    // Nothing selected (or nothing available): clear the stored list so the
+    // widget shows its placeholder instead of stale items.
+    await prefsForKinds.remove(widgetItemsKey);
+    return 0;
+  }
   // Deterministic daily shuffle so the order changes each day.
   final d = now ?? DateTime.now();
   final seed = d.year * 10000 + d.month * 100 + d.day;

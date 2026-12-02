@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 
 import '../../../core/database/app_database.dart';
 import '../domain/quran_tafsir_resource.dart';

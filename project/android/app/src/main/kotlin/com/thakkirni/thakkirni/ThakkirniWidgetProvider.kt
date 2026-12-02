@@ -48,7 +48,7 @@ class ThakkirniWidgetProvider : AppWidgetProvider() {
                 val items = JSONArray(raw)
                 if (items.length() > 0) {
                     val offset = context.getSharedPreferences(OWN_PREFS, Context.MODE_PRIVATE).getInt(KEY_OFFSET, 0)
-                    val slot = (System.currentTimeMillis() / SLOT_MILLIS).toInt()
+                    val slot = (System.currentTimeMillis() / slotMillis(context)).toInt()
                     val index = Math.floorMod(slot + offset, items.length())
                     val item = items.getJSONObject(index)
                     kind = item.optString("kind", kind)
@@ -59,6 +59,7 @@ class ThakkirniWidgetProvider : AppWidgetProvider() {
         } catch (e: Exception) {
             // Keep the placeholder text if the stored data cannot be read.
         }
+        views.setTextViewTextSize(R.id.thakkirni_widget_text, android.util.TypedValue.COMPLEX_UNIT_SP, textSp(context))
         views.setTextViewText(R.id.thakkirni_widget_kind, kind)
         views.setTextViewText(R.id.thakkirni_widget_text, text)
         views.setTextViewText(R.id.thakkirni_widget_source, source)
@@ -79,6 +80,20 @@ class ThakkirniWidgetProvider : AppWidgetProvider() {
         }
         manager.updateAppWidget(id, views)
     }
+
+    private fun longPref(context: Context, key: String, default: Long): Long = try {
+        context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE).getLong(key, default)
+    } catch (e: Exception) {
+        default
+    }
+
+    /** Rotation interval chosen in the app's widget settings (minutes, 15 to 720). */
+    private fun slotMillis(context: Context): Long =
+        longPref(context, "flutter.widget_slot_minutes", 30L).coerceIn(15L, 720L) * 60L * 1000L
+
+    /** Text size chosen in the app's widget settings (sp, 12 to 26). */
+    private fun textSp(context: Context): Float =
+        longPref(context, "flutter.widget_text_sp", 17L).coerceIn(12L, 26L).toFloat()
 
     companion object {
         const val ACTION_NEXT = "com.thakkirni.thakkirni.WIDGET_NEXT"

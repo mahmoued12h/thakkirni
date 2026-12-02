@@ -1,4 +1,6 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter/material.dart';
+import '../../../core/widgets/keep_awake_scope.dart';
 import '../../../core/theme/app_palettes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
@@ -94,7 +96,7 @@ class HomeScreen extends ConsumerWidget {
           crossAxisSpacing: 10,
           childAspectRatio: 1.22,
           children: [
-            _ShortcutCard(icon: Icons.fingerprint_rounded, title: appText(context, 'المسبحة', 'Tasbih'), subtitle: appText(context, 'اذكر الله بقلب حاضر', 'Remember with presence'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TasbihScreen()))),
+            _ShortcutCard(icon: Icons.fingerprint_rounded, title: appText(context, 'المسبحة', 'Tasbih'), subtitle: appText(context, 'اذكر الله بقلب حاضر', 'Remember with presence'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KeepAwakeScope(active: true, child: TasbihScreen())))),
             _ShortcutCard(icon: Icons.menu_book_rounded, title: appText(context, 'قراءة القرآن', 'Read Quran'), subtitle: appText(context, 'تابع من موضعك', 'Continue reading'), onTap: () => onNavigate(2)),
             _ShortcutCard(icon: Icons.wb_twilight_rounded, title: appText(context, 'الأذكار اليومية', 'Daily adhkar'), subtitle: appText(context, 'أذكار الصباح والمساء', 'Morning and evening'), onTap: () => onNavigate(3)),
             _ShortcutCard(icon: Icons.explore_rounded, title: appText(context, 'اتجاه القبلة', 'Qibla direction'), subtitle: appText(context, 'اعرف اتجاه القبلة', 'Find the Qibla'), onTap: () => onNavigate(5)),

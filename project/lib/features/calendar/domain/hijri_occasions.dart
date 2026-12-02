@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'hijri_date.dart';
 
 /// Well-known dates on the calculated Hijri calendar. The calculation can be a

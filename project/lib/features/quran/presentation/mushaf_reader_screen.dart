@@ -1,9 +1,11 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import '../../../core/localization/digits.dart';
 import '../../sources/presentation/sources_screen.dart';
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/native/native_bridge.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,6 +107,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   @override
   void initState() {
     super.initState();
+    KeepAwake.acquire();
     _load();
   }
 
@@ -130,6 +133,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   void dispose() {
+    KeepAwake.release();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _saveTimer?.cancel();
     _controller?.dispose();

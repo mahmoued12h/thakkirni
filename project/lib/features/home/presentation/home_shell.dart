@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
@@ -15,6 +16,13 @@ import 'home_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import 'settings_screen.dart';
+import '../../../core/theme/backdrop.dart';
+import '../../habits/presentation/habit_screen.dart';
+import '../../social/friend_reminder_screen.dart';
+import '../../stories/stories_screen.dart';
+import '../../../core/profile/profile_controller.dart';
+import 'welcome_checkin.dart';
+import '../../../core/widgets/keep_awake_scope.dart';
 import '../../../core/database/database_provider.dart';
 import '../../widget/home_widget_sync.dart';
 import '../../library/presentation/hadith_library_screen.dart';
@@ -34,7 +42,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_syncWidget()));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_syncWidget());
+      unawaited(maybeShowWelcomeCheckin(context, name: ref.read(profileNameProvider)));
+    });
   }
 
   Future<void> _syncWidget() async {
@@ -50,14 +61,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     _visited.add(index);
-    final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), TasbihScreen(isActive: index == 1), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen(), const SearchScreen(), const QiyamScreen()];
+    final pages = [HomeScreen(onNavigate: (value) => setState(() => index = value)), KeepAwakeScope(active: index == 1, child: TasbihScreen(isActive: index == 1)), const QuranScreen(), const AthkarScreen(), const PrayersScreen(), const QiblaScreen(), const HijriCalendarScreen(), const SettingsScreen(), const SearchScreen(), const QiyamScreen()];
     const tabIndexes = [0, 1, 2, 3, 4, 5];
     final labels = [s.home, s.tasbih, s.quran, s.athkar, s.prayers, s.qibla];
     const icons = [Icons.home_rounded, Icons.fingerprint_rounded, Icons.menu_book_rounded, Icons.wb_twilight_rounded, Icons.mosque_rounded, Icons.explore_rounded];
     final selectedTab = tabIndexes.indexOf(index) < 0 ? 0 : tabIndexes.indexOf(index);
 
     return Scaffold(
-      body: SafeArea(child: Column(children: [
+      body: Stack(children: [const Positioned.fill(child: AppBackdrop()), SafeArea(child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(14, 8, 8, 6), child: Row(children: [
           const ThakkirniLogo(size: 38),
           const SizedBox(width: 8),
@@ -81,18 +92,30 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 case 'qiyam':
                   setState(() => index = 9);
                   break;
+                case 'habits':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HabitScreen()));
+                  break;
+                case 'friend':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FriendReminderScreen()));
+                  break;
+                case 'stories':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StoriesScreen()));
+                  break;
               }
             },
             itemBuilder: (context) => [
               PopupMenuItem(value: 'calendar', child: ListTile(leading: const Icon(Icons.calendar_month_rounded), title: Text(appText(context, 'التقويم الهجري', 'Hijri calendar')))),
               PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'مكتبة الحديث', 'Hadith library')))),
               PopupMenuItem(value: 'sources', child: ListTile(leading: const Icon(Icons.verified_outlined), title: Text(appText(context, 'المصادر والمراجعات', 'Sources & review')))),
+              PopupMenuItem(value: 'habits', child: ListTile(leading: const Icon(Icons.checklist_rounded), title: Text(appText(context, 'متتبع العادات', 'Habit tracker')))),
+              PopupMenuItem(value: 'stories', child: ListTile(leading: const Icon(Icons.auto_stories_rounded), title: Text(appText(context, 'قصص القرآن', 'Stories in the Quran')))),
+              PopupMenuItem(value: 'friend', child: ListTile(leading: const Icon(Icons.share_rounded), title: Text(appText(context, 'تذكير صديق', 'Remind a friend')))),
               PopupMenuItem(value: 'qiyam', child: ListTile(leading: const Icon(Icons.nightlight_round), title: Text(appText(context, 'قيام الليل', 'Qiyam')))),
             ],
           ),
         ])),
         Expanded(child: IndexedStack(index: index, children: [for (var i = 0; i < pages.length; i++) _visited.contains(i) ? pages[i] : const SizedBox.shrink()])),
-      ])),
+      ]))]),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
         child: ClipRRect(
