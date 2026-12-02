@@ -22,17 +22,21 @@ Future<Map<String, DayActivity>> loadActivity(WidgetRef ref, {int days = 90}) as
   final qiyam = <String, int>{};
   final habits = <String, int>{};
 
-  for (final r in await (db.select(db.tasbihLogs)..where((t) => t.dateKey.isBiggerOrEqualValue(from))).get()) {
+  for (final r in await db.select(db.tasbihLogs).get()) {
+    if (r.dateKey.compareTo(from) < 0) continue;
     tasbih[r.dateKey] = (tasbih[r.dateKey] ?? 0) + r.count;
   }
-  for (final r in await (db.select(db.athkarProgress)..where((t) => t.dateKey.isBiggerOrEqualValue(from))).get()) {
+  for (final r in await db.select(db.athkarProgress).get()) {
+    if (r.dateKey.compareTo(from) < 0) continue;
     if (r.remaining <= 0) athkar[r.dateKey] = (athkar[r.dateKey] ?? 0) + 1;
   }
-  for (final r in await (db.select(db.quranDailyLogs)..where((t) => t.dateKey.isBiggerOrEqualValue(from))).get()) {
+  for (final r in await db.select(db.quranDailyLogs).get()) {
+    if (r.dateKey.compareTo(from) < 0) continue;
     final p = r.pagesRead > 0 ? r.pagesRead : (r.readingSessions > 0 ? 1 : 0);
     pages[r.dateKey] = (pages[r.dateKey] ?? 0) + p;
   }
-  for (final r in await (db.select(db.nightPrayerLogs)..where((t) => t.dateKey.isBiggerOrEqualValue(from))).get()) {
+  for (final r in await db.select(db.nightPrayerLogs).get()) {
+    if (r.dateKey.compareTo(from) < 0) continue;
     qiyam[r.dateKey] = (qiyam[r.dateKey] ?? 0) + r.qiyamRakaat + r.witrRakaat;
   }
   try {
