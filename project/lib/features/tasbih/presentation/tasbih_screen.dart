@@ -392,6 +392,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                       : appText(context, 'لفة ${_localizedNumber(context, state.laps + 1)}', 'Lap ${_localizedNumber(context, state.laps + 1)}'),
                   style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w700),
                 ),
+                Text(appText(context, 'المجموع اليوم: ${_localizedNumber(context, state.total)}', 'Total today: ${_localizedNumber(context, state.total)}'), style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w700)),
                 Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style:  TextStyle(color: context.pal.onHero)),
                 const SizedBox(height: 8),
                 ClipRRect(

@@ -10,7 +10,7 @@ import '../../../core/database/database_provider.dart';
 import '../domain/dhikr_phrase.dart';
 
 class TasbihState {
-  TasbihState({DhikrPhrase? phrase, this.count = 0, this.milestone = 0, this.laps = 0})
+  TasbihState({DhikrPhrase? phrase, this.count = 0, this.milestone = 0, this.laps = 0, this.total = 0})
       : phrase = phrase ?? defaultDhikrPhrases[0];
   final DhikrPhrase phrase;
   final int count;
@@ -18,9 +18,12 @@ class TasbihState {
 
   /// Rounds of this dhikr completed today.
   final int laps;
-  TasbihState copyWith({DhikrPhrase? phrase, int? count, int? milestone, int? laps}) =>
+
+  /// All counts of this dhikr logged today, across rounds.
+  final int total;
+  TasbihState copyWith({DhikrPhrase? phrase, int? count, int? milestone, int? laps, int? total}) =>
       TasbihState(phrase: phrase ?? this.phrase, count: count ?? this.count,
-        milestone: milestone ?? this.milestone, laps: laps ?? this.laps);
+        milestone: milestone ?? this.milestone, laps: laps ?? this.laps, total: total ?? this.total);
 }
 
 final tasbihControllerProvider = StateNotifierProvider<TasbihController, TasbihState>((ref) {
@@ -55,7 +58,7 @@ class TasbihController extends StateNotifier<TasbihState> {
     final count = await db.loadTasbihSessionCount(phrase.id);
     final total = await db.todayDhikrTotal(phrase.id);
     if (mounted && generation == _selectionGeneration && state.phrase.id == phrase.id) {
-      state = state.copyWith(count: count, laps: total ~/ phrase.target);
+      state = state.copyWith(count: count, laps: total ~/ phrase.target, total: total);
     }
   }
 
@@ -67,7 +70,7 @@ class TasbihController extends StateNotifier<TasbihState> {
     final restored = await db.loadTasbihSessionCount(phrase.id);
     final total = await db.todayDhikrTotal(phrase.id);
     if (!mounted || generation != _selectionGeneration) return;
-    state = TasbihState(phrase: phrase, count: restored, laps: total ~/ phrase.target);
+    state = TasbihState(phrase: phrase, count: restored, laps: total ~/ phrase.target, total: total);
     await _hapticSelect();
   }
 
@@ -94,6 +97,7 @@ class TasbihController extends StateNotifier<TasbihState> {
       count: next,
       milestone: completed ? next : 0,
       laps: completed ? state.laps + 1 : state.laps,
+      total: state.total + 1,
     );
 
     _enqueueWrite(() async {
