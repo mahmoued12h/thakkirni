@@ -294,6 +294,14 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Total counts logged today for one dhikr (all rounds), used for the lap number.
+  Future<int> todayDhikrTotal(String phraseId) async {
+    final row = await (select(tasbihLogs)
+          ..where((t) => t.phraseId.equals(phraseId) & t.dateKey.equals(_todayDateKey())))
+        .getSingleOrNull();
+    return row?.count ?? 0;
+  }
+
   Stream<List<TasbihLog>> watchTodayLogs() {
     final now = DateTime.now();
     final key = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';

@@ -332,6 +332,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 if (_beadsMode) ...[
                   Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold, height: 1.2)),
                   BeadString(
+                    roundDone: state.milestone > 0,
                     ring: _layout == 'ring',
                     window: _layout == 'window',
                     amber: _amber,
@@ -354,7 +355,6 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 ] else ...[
                 GestureDetector(
                   onTap: controller.increment,
-                  onHorizontalDragEnd: (_) => controller.increment(),
                   child: AnimatedScale(
                     scale: state.milestone > 0 ? 1.035 : 1,
                     duration: const Duration(milliseconds: 180),
@@ -386,6 +386,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                   child: Text(_beadsMode ? appText(context, 'وضع اللمس', 'Tap mode') : appText(context, 'وضع الخرز', 'Bead mode'), style: TextStyle(color: context.pal.onHero)),
                 ),
                 const SizedBox(height: 14),
+                Text(
+                  state.count >= state.phrase.target
+                      ? appText(context, 'اكتملت اللفة ${_localizedNumber(context, state.laps)}', 'Lap ${_localizedNumber(context, state.laps)} complete')
+                      : appText(context, 'لفة ${_localizedNumber(context, state.laps + 1)}', 'Lap ${_localizedNumber(context, state.laps + 1)}'),
+                  style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w700),
+                ),
                 Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style:  TextStyle(color: context.pal.onHero)),
                 const SizedBox(height: 8),
                 ClipRRect(
@@ -399,7 +405,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  state.count >= state.phrase.target ? appText(context, 'اكتملت الحلقة، تقبّل الله ذكرك 🌿', 'Round completed. May Allah accept your remembrance 🌿') : appText(context, 'المتبقي ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}', 'Remaining: ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}'),
+                  state.count >= state.phrase.target ? appText(context, 'اكتملت الحلقة، تقبّل الله ذكرك 🌿 المسّة التالية تبدأ لفة جديدة', 'Round completed. May Allah accept your remembrance 🌿 The next count starts a new lap') : appText(context, 'المتبقي ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}', 'Remaining: ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}'),
                   style:  TextStyle(color: context.pal.onHero),
                 ),
                 OutlinedButton.icon(

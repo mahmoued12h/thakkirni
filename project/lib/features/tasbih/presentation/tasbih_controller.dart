@@ -10,14 +10,17 @@ import '../../../core/database/database_provider.dart';
 import '../domain/dhikr_phrase.dart';
 
 class TasbihState {
-  TasbihState({DhikrPhrase? phrase, this.count = 0, this.milestone = 0})
+  TasbihState({DhikrPhrase? phrase, this.count = 0, this.milestone = 0, this.laps = 0})
       : phrase = phrase ?? defaultDhikrPhrases[0];
   final DhikrPhrase phrase;
   final int count;
   final int milestone;
-  TasbihState copyWith({DhikrPhrase? phrase, int? count, int? milestone}) =>
+
+  /// Rounds of this dhikr completed today.
+  final int laps;
+  TasbihState copyWith({DhikrPhrase? phrase, int? count, int? milestone, int? laps}) =>
       TasbihState(phrase: phrase ?? this.phrase, count: count ?? this.count,
-        milestone: milestone ?? this.milestone);
+        milestone: milestone ?? this.milestone, laps: laps ?? this.laps);
 }
 
 final tasbihControllerProvider = StateNotifierProvider<TasbihController, TasbihState>((ref) {
@@ -49,9 +52,11 @@ class TasbihController extends StateNotifier<TasbihState> {
   Future<void> _restoreInitial() async {
     final phrase = state.phrase;
     final generation = _selectionGeneration;
-    final count = await ref.read(appDatabaseProvider).loadTasbihSessionCount(phrase.id);
+    final db = ref.read(appDatabaseProvider);
+    final count = await db.loadTasbihSessionCount(phrase.id);
+    final total = await db.todayDhikrTotal(phrase.id);
     if (mounted && generation == _selectionGeneration && state.phrase.id == phrase.id) {
-      state = state.copyWith(count: count);
+      state = state.copyWith(count: count, laps: total ~/ phrase.target);
     }
   }
 
@@ -60,24 +65,38 @@ class TasbihController extends StateNotifier<TasbihState> {
     final generation = ++_selectionGeneration;
     // Let pending writes finish so the restored count is the saved one.
     await _writeQueue;
-    final restored = await ref.read(appDatabaseProvider).loadTasbihSessionCount(phrase.id);
+    final db = ref.read(appDatabaseProvider);
+    final restored = await db.loadTasbihSessionCount(phrase.id);
+    final total = await db.todayDhikrTotal(phrase.id);
     if (!mounted || generation != _selectionGeneration) return;
-    state = TasbihState(phrase: phrase, count: restored);
+    state = TasbihState(phrase: phrase, count: restored, laps: total ~/ phrase.target);
     await _hapticSelect();
   }
 
+  DateTime? _roundDoneAt;
+
   /// [fromBead] counts are one per bead that physically passes the marker, so
   /// they skip the double-gesture gap that protects tap and shake counting.
+  /// When a round is complete the next count starts a new round at 1 with the
+  /// same dhikr (laps are counted); the dhikr only changes from the picker.
   Future<void> increment({bool fromBead = false}) async {
     final now = DateTime.now();
     final last = _lastCountAt;
     if (!fromBead && last != null && now.difference(last) < _minCountGap) return;
+    // Beads still flying after the round ended must not leak into the next round.
+    final done = _roundDoneAt;
+    if (done != null && now.difference(done) < const Duration(milliseconds: 600)) return;
     final phraseAtStart = state.phrase;
-    if (state.count >= phraseAtStart.target) return;
     _lastCountAt = now;
 
-    final next = state.count + 1;
-    state = state.copyWith(count: next, milestone: next == phraseAtStart.target ? next : 0);
+    final base = state.count >= phraseAtStart.target ? 0 : state.count;
+    final next = base + 1;
+    final completed = next >= phraseAtStart.target;
+    state = state.copyWith(
+      count: next,
+      milestone: completed ? next : 0,
+      laps: completed ? state.laps + 1 : state.laps,
+    );
 
     _enqueueWrite(() async {
       final db = ref.read(appDatabaseProvider);
@@ -85,31 +104,11 @@ class TasbihController extends StateNotifier<TasbihState> {
       await db.saveTasbihSessionCount(phraseAtStart.id, next);
     });
 
-    if (next == phraseAtStart.target) {
+    if (completed) {
+      _roundDoneAt = now;
       await _hapticStrong();
-      final generation = ++_completionGeneration;
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-      if (!mounted || generation != _completionGeneration ||
-          state.phrase.id != phraseAtStart.id || state.count < phraseAtStart.target) {
-        return;
-      }
-      await _writeQueue;
-      final db = ref.read(appDatabaseProvider);
-      final custom = await db.select(db.customDhikrPhrases).get();
-      if (!mounted || generation != _completionGeneration) return;
-      final phrases = <DhikrPhrase>[
-        ...defaultDhikrPhrases,
-        ...custom.map((row) => DhikrPhrase(
-          id: row.phraseId,
-          text: row.phraseText,
-          target: row.target,
-        )),
-      ];
-      final currentIndex = phrases.indexWhere((phrase) => phrase.id == phraseAtStart.id);
-      final nextPhrase = currentIndex < 0
-          ? defaultDhikrPhrases.first
-          : phrases[(currentIndex + 1) % phrases.length];
-      await selectPhrase(nextPhrase);
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      await _hapticStrong();
     } else if (next % 33 == 0) {
       await _hapticMedium();
     } else {

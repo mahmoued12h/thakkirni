@@ -21,7 +21,10 @@ int beadCrossings(double from, double to, double spacing) {
 /// passes the marker calls [onBead] once. Colors come from the active palette
 /// so each theme restyles the beads.
 class BeadString extends StatefulWidget {
-  const BeadString({super.key, required this.onBead, this.enabled = true, this.ring = true, this.window = false, this.amber = false, this.center});
+  const BeadString({super.key, required this.onBead, this.enabled = true, this.ring = true, this.window = false, this.amber = false, this.center, this.roundDone = false});
+
+  /// True while a round has just been completed: a fling in progress stops.
+  final bool roundDone;
 
   final VoidCallback onBead;
   final bool enabled;
@@ -55,6 +58,7 @@ class _BeadStringState extends State<BeadString> with SingleTickerProviderStateM
   late final AnimationController _settle;
   double _lag = 0;
   double _flingStart = 0;
+  double? _hi; // furthest bead boundary already counted (forward only)
 
   @override
   void initState() {
@@ -63,6 +67,17 @@ class _BeadStringState extends State<BeadString> with SingleTickerProviderStateM
       ..addListener(() => _moveTo(_flingStart + _fling.value));
     _settle = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))
       ..addListener(() => setState(() => _lag *= (1 - _settle.value)));
+  }
+
+  double get _step => widget.window ? windowStep : (widget.ring ? ringStep : spacing);
+
+  @override
+  void didUpdateWidget(covariant BeadString oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.roundDone && !oldWidget.roundDone) _fling.stop();
+    if (oldWidget.window != widget.window || oldWidget.ring != widget.ring) {
+      _hi = (_offset / _step).floorToDouble();
+    }
   }
 
   @override
@@ -74,7 +89,11 @@ class _BeadStringState extends State<BeadString> with SingleTickerProviderStateM
 
   void _moveTo(double next) {
     if (!widget.enabled) return;
-    final n = beadCrossings(_offset, next, widget.window ? windowStep : (widget.ring ? ringStep : spacing));
+    final idx = (next / _step).floorToDouble();
+    final hi = _hi ?? (_offset / _step).floorToDouble();
+    // Only forward movement counts; moving back is harmless.
+    final n = idx > hi ? (idx - hi).toInt() : 0;
+    _hi = idx > hi ? idx : hi;
     // Beads further from the touched one trail a little, as if pushed along.
     final push = (next - _offset).clamp(-24.0, 24.0);
     _settle.stop();
@@ -108,7 +127,12 @@ class _BeadStringState extends State<BeadString> with SingleTickerProviderStateM
         },
         onTap: () {
           if (!widget.enabled) return;
-          HapticFeedback.selectionClick();
+          // A tap counts one bead and nudges the string one step.
+          setState(() {
+            _offset += _step;
+            _hi = (_offset / _step).floorToDouble();
+          });
+          widget.onBead();
         },
         child: SizedBox(
           height: widget.window ? 150 : (widget.ring ? 280 : 140),
