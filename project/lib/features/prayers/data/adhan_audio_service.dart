@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:just_audio/just_audio.dart';
@@ -55,14 +57,19 @@ class AdhanAudioService {
   AdhanAudioService({
     FlutterLocalNotificationsPlugin? notifications,
     AudioPlayer? player,
-  })  : _notifications = notifications ?? FlutterLocalNotificationsPlugin(),
-        _player = player ?? AudioPlayer();
+  }) : _notifications = notifications ?? FlutterLocalNotificationsPlugin(),
+       _player = player ?? AudioPlayer();
 
   static const int _idBase = 42000;
   // 14 days ahead on Android so the adhan keeps coming even if the app is not
   // opened for two weeks. The batch is rebuilt on every app start and the
   // plugin's boot receiver restores it after a reboot.
   static const int _daysToSchedule = 14;
+  // Rolling window of precomputed times handed to the native alarm engine.
+  static const int _nativeDays = 30;
+  static const String _nativePlanKey = 'adhan_native_plan_v1';
+  static const MethodChannel _native = MethodChannel('thakkirni/adhan_native');
+  bool _nativeOk = false;
   static const int _prayerCount = 5;
   static const String _adhanPathKey = 'adhan_audio_path';
   static const String _reminderEnabledKey = 'prayer_reminder_enabled';
@@ -96,12 +103,14 @@ class AdhanAudioService {
     await _notifications.initialize(initializationSettings);
     final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.requestNotificationsPermission();
     await androidPlugin?.requestExactAlarmsPermission();
     await _notifications
         .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
+          IOSFlutterLocalNotificationsPlugin
+        >()
         ?.requestPermissions(alert: true, sound: true);
 
     _initialized = true;
@@ -140,14 +149,19 @@ class AdhanAudioService {
 
   /// True while the in-app preview is playing; false when stopped or finished.
   Stream<bool> get previewPlaying => _player.playerStateStream
-      .map((state) =>
-          state.playing && state.processingState != ProcessingState.completed)
+      .map(
+        (state) =>
+            state.playing && state.processingState != ProcessingState.completed,
+      )
       .distinct();
 
   /// Stops the in-app preview and dismisses any adhan notification that is
   /// showing, which also stops its sound.
   Future<void> stopAdhanNow() async {
     await _player.stop();
+    try {
+      await _native.invokeMethod('stop');
+    } catch (_) {}
     try {
       final active = await _notifications.getActiveNotifications();
       for (final item in active) {
@@ -241,9 +255,9 @@ class AdhanAudioService {
   /// Selects one of [bundledSounds] as the adhan recording.
   Future<void> selectBundledAdhan(String soundId) async {
     final sound = bundledSounds.cast<AdhanBundledSound?>().firstWhere(
-          (s) => s?.id == soundId,
-          orElse: () => null,
-        );
+      (s) => s?.id == soundId,
+      orElse: () => null,
+    );
     if (sound == null) {
       throw ArgumentError('Unknown bundled adhan sound: $soundId');
     }
@@ -297,6 +311,7 @@ class AdhanAudioService {
   /// permissions without waiting for a prayer.
   Future<void> scheduleTestAdhan({int seconds = 10}) async {
     await initialize();
+    if (Platform.isAndroid && await _armNativeTest(seconds)) return;
     await _schedule(
       id: _idBase + 900,
       title: 'تجربة الأذان',
@@ -311,7 +326,8 @@ class AdhanAudioService {
     await initialize();
     final android = _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android == null) return (null, null);
     bool? enabled;
     bool? exact;
@@ -328,7 +344,8 @@ class AdhanAudioService {
     await initialize();
     final android = _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await android?.requestNotificationsPermission();
     await android?.requestExactAlarmsPermission();
   }
@@ -338,10 +355,16 @@ class AdhanAudioService {
   Future<(int, List<String>)> pendingAdhanSummary() async {
     await initialize();
     final pending = await _notifications.pendingNotificationRequests();
-    final adhan = pending
-        .where((r) => r.id >= _idBase && r.id < _idBase + 1000 && (r.payload ?? '').startsWith('adhan:'))
-        .toList()
-      ..sort((a, b) => a.id.compareTo(b.id));
+    final adhan =
+        pending
+            .where(
+              (r) =>
+                  r.id >= _idBase &&
+                  r.id < _idBase + 1000 &&
+                  (r.payload ?? '').startsWith('adhan:'),
+            )
+            .toList()
+          ..sort((a, b) => a.id.compareTo(b.id));
     return (adhan.length, adhan.take(3).map((r) => r.title ?? '').toList());
   }
 
@@ -365,6 +388,12 @@ class AdhanAudioService {
         await _notifications.cancel(id + 1);
       }
     }
+
+    await _writeNativePlan(
+      coordinates: coordinates,
+      madhab: madhab,
+      calculationService: calculationService,
+    );
 
     for (var dayOffset = 0; dayOffset < _daysToSchedule; dayOffset++) {
       final schedule = calculationService.calculate(
@@ -404,6 +433,119 @@ class AdhanAudioService {
     }
   }
 
+  /// Saves the next [_nativeDays] days of enabled prayer times for the native
+  /// alarm engine and arms its next alarm. Offline: pure calculation.
+  Future<void> _writeNativePlan({
+    required DeviceCoordinates coordinates,
+    required Madhab madhab,
+    required PrayerCalculationService calculationService,
+  }) async {
+    if (!Platform.isAndroid) return;
+    try {
+      final times = <Map<String, Object>>[];
+      final now = DateTime.now();
+      for (var dayOffset = 0; dayOffset < _nativeDays; dayOffset++) {
+        final schedule = calculationService.calculate(
+          coordinates: coordinates,
+          dayOffset: dayOffset,
+          madhab: madhab,
+        );
+        for (final prayer in _prayers) {
+          if (!await isPrayerEnabled(prayer)) continue;
+          final event = schedule.events.firstWhere(
+            (item) => item.name == prayer,
+          );
+          if (!event.time.isAfter(now)) continue;
+          times.add({
+            't': event.time.millisecondsSinceEpoch,
+            'p': prayer.name,
+            'ar': event.arabicName,
+          });
+        }
+      }
+      final source = await getAdhanFilePath();
+      String sound = '';
+      if (source != null) {
+        if (source.startsWith(_assetPrefix)) {
+          final asset = source.substring(_assetPrefix.length);
+          for (final item in bundledSounds) {
+            if (item.assetPath == asset) sound = item.rawResource;
+          }
+        } else {
+          sound = 'file:$source';
+        }
+      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _nativePlanKey,
+        jsonEncode({
+          'sound': sound,
+          'silent': await isSilentAlerts(),
+          'built': now.millisecondsSinceEpoch,
+          'times': times,
+        }),
+      );
+      await _native.invokeMethod('arm');
+      _nativeOk = true;
+    } catch (_) {
+      _nativeOk = false;
+    }
+  }
+
+  Future<bool> _armNativeTest(int seconds) async {
+    try {
+      // Make sure the sound choice is stored before the test fires.
+      final prefs = await SharedPreferences.getInstance();
+      Map<String, dynamic> plan = {'silent': false, 'times': []};
+      final raw = prefs.getString(_nativePlanKey);
+      if (raw != null) {
+        try {
+          plan = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+        } catch (_) {}
+      }
+      plan['sound'] = await _nativeSoundName();
+      plan['silent'] = await isSilentAlerts();
+      await prefs.setString(_nativePlanKey, jsonEncode(plan));
+      await _native.invokeMethod('test', {'seconds': seconds});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<String> _nativeSoundName() async {
+    final source = await getAdhanFilePath();
+    if (source == null) return '';
+    if (!source.startsWith(_assetPrefix)) return 'file:$source';
+    final asset = source.substring(_assetPrefix.length);
+    for (final item in bundledSounds) {
+      if (item.assetPath == asset) return item.rawResource;
+    }
+    return '';
+  }
+
+  /// Next native adhan alarm and how many days of stored times remain.
+  Future<(DateTime?, int)> nativePlanStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_nativePlanKey);
+    if (raw == null) return (null, 0);
+    try {
+      final times =
+          (jsonDecode(raw)['times'] as List)
+              .map((e) => (e['t'] as num).toInt())
+              .where((t) => t > DateTime.now().millisecondsSinceEpoch)
+              .toList()
+            ..sort();
+      if (times.isEmpty) return (null, 0);
+      final days = DateTime.fromMillisecondsSinceEpoch(times.last)
+          .difference(DateTime.now())
+          .inDays;
+      return (DateTime.fromMillisecondsSinceEpoch(times.first), days);
+    } catch (_) {
+      return (null, 0);
+    }
+  }
+
   Future<void> _schedule({
     required int id,
     required String title,
@@ -413,7 +555,11 @@ class AdhanAudioService {
   }) async {
     final isAdhan = payload.startsWith('adhan:');
     final silent = await isSilentAlerts();
-    final sound = isAdhan && !silent ? await _selectedBundledSound() : null;
+    // When the native alarm engine is armed it plays the adhan; the
+    // notification then only shows text, so the two never overlap.
+    final sound = isAdhan && !silent && !_nativeOk
+        ? await _selectedBundledSound()
+        : null;
 
     final AndroidNotificationDetails androidDetails;
     if (isAdhan && sound != null) {
@@ -439,7 +585,7 @@ class AdhanAudioService {
           ),
         ],
       );
-    } else if (isAdhan && silent) {
+    } else if (isAdhan && (silent || _nativeOk)) {
       androidDetails = const AndroidNotificationDetails(
         'thakkirni_adhan_silent',
         'تنبيه الصلاة (صامت)',
@@ -473,11 +619,13 @@ class AdhanAudioService {
     // delivered while idle) alarm instead of failing and losing the alert.
     final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     var canExact = true;
     if (androidPlugin != null) {
       try {
-        canExact = (await androidPlugin.canScheduleExactNotifications()) ?? true;
+        canExact =
+            (await androidPlugin.canScheduleExactNotifications()) ?? true;
       } catch (_) {
         canExact = false;
       }

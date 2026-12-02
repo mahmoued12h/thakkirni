@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adhan_settings_card.dart' show adhanAudioServiceProvider;
 import '../data/location_service.dart';
+import 'fasting_reminder_card.dart' show fastingReminderServiceProvider;
 import 'prayer_providers.dart';
 
 /// Wraps the app shell and refreshes the scheduled prayer notifications each
@@ -54,14 +55,20 @@ class _PrayerAlertStartupRefresherState
   Future<void> _refresh() async {
     final last = _lastRun;
     if (_running ||
-        (last != null && DateTime.now().difference(last) < const Duration(hours: 6))) {
+        (last != null &&
+            DateTime.now().difference(last) < const Duration(hours: 6))) {
       return;
     }
     _running = true;
     try {
+      try {
+        await ref.read(fastingReminderServiceProvider).refreshIfEnabled();
+      } catch (_) {}
       if (!await _userConfiguredAlerts()) return;
       final schedule = await ref.read(prayerScheduleProvider.future);
-      await ref.read(adhanAudioServiceProvider).reschedulePrayerNotifications(
+      await ref
+          .read(adhanAudioServiceProvider)
+          .reschedulePrayerNotifications(
             coordinates: DeviceCoordinates(
               latitude: schedule.latitude,
               longitude: schedule.longitude,

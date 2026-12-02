@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_palettes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/adhan_audio_service.dart';
@@ -81,7 +83,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   Future<void> _testAdhan() async {
     try {
       await ref.read(adhanAudioServiceProvider).scheduleTestAdhan();
-      _showMessage('سيصلك إشعار الأذان بعد 10 ثوانٍ. اقفل الشاشة أو اترك التطبيق لتجرب كأنه وقت صلاة.');
+      _showMessage(
+        'سيبدأ الأذان بعد 10 ثوانٍ. أغلق التطبيق واقفل الشاشة لتجربه كوقت صلاة حقيقي.',
+      );
     } catch (error) {
       _showMessage('تعذرت تجربة الأذان: $error');
     }
@@ -90,7 +94,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
   Future<void> _testAdhanMinute() async {
     try {
       await ref.read(adhanAudioServiceProvider).scheduleTestAdhan(seconds: 60);
-      _showMessage('سيصلك الأذان بعد دقيقة. اقفل الشاشة الآن وانتظر: هذا أقرب اختبار لوقت صلاة حقيقي.');
+      _showMessage(
+        'سيصلك الأذان بعد دقيقة. اقفل الشاشة الآن وانتظر: هذا أقرب اختبار لوقت صلاة حقيقي.',
+      );
     } catch (error) {
       _showMessage('تعذرت تجربة الأذان: $error');
     }
@@ -98,10 +104,27 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
 
   Future<void> _showPending() async {
     try {
-      final (count, titles) = await ref.read(adhanAudioServiceProvider).pendingAdhanSummary();
-      _showMessage(count == 0
-          ? 'لا يوجد أذان مجدول الآن. أغلق التطبيق وافتحه من جديد ثم أعد الفحص.'
-          : 'مجدول $count أذان. التالي: ${titles.join(' · ')}');
+      final (next, daysLeft) = await ref
+          .read(adhanAudioServiceProvider)
+          .nativePlanStatus();
+      if (next != null) {
+        final hh = next.hour.toString().padLeft(2, '0');
+        final mm = next.minute.toString().padLeft(2, '0');
+        _showMessage(
+          'الأذان القادم: ${next.year}/${next.month}/${next.day} الساعة $hh:$mm. '
+                  'أوقات محفوظة على الجهاز لحوالي $daysLeft يومًا' +
+              (daysLeft < 7 ? ' (افتح التطبيق مرة لتجديدها).' : '.'),
+        );
+        return;
+      }
+      final (count, titles) = await ref
+          .read(adhanAudioServiceProvider)
+          .pendingAdhanSummary();
+      _showMessage(
+        count == 0
+            ? 'لا يوجد أذان مجدول الآن. أغلق التطبيق وافتحه من جديد ثم أعد الفحص.'
+            : 'مجدول $count أذان. التالي: ${titles.join(' · ')}',
+      );
     } catch (error) {
       _showMessage('تعذر قراءة الأذان المجدول: $error');
     }
@@ -115,7 +138,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
       timezone: schedule.timezoneName,
       countryCode: schedule.countryCode,
     );
-    await ref.read(adhanAudioServiceProvider).reschedulePrayerNotifications(
+    await ref
+        .read(adhanAudioServiceProvider)
+        .reschedulePrayerNotifications(
           coordinates: coordinates,
           madhab: ref.read(madhabProvider),
           calculationService: ref.read(prayerCalculationServiceProvider),
@@ -130,9 +155,11 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     try {
       await ref.read(adhanAudioServiceProvider).setPrayerEnabled(prayer, value);
       await _reschedule();
-      _showMessage(value
-          ? 'تم تفعيل تنبيه ${_arabicName(prayer)}'
-          : 'تم إيقاف تنبيه ${_arabicName(prayer)}');
+      _showMessage(
+        value
+            ? 'تم تفعيل تنبيه ${_arabicName(prayer)}'
+            : 'تم إيقاف تنبيه ${_arabicName(prayer)}',
+      );
     } catch (error) {
       _showMessage('تعذرت إعادة جدولة المواقيت: $error');
     } finally {
@@ -157,10 +184,14 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
 
   Future<void> _importAudio() async {
     try {
-      final path = await ref.read(adhanAudioServiceProvider).importAdhanRecording();
+      final path = await ref
+          .read(adhanAudioServiceProvider)
+          .importAdhanRecording();
       if (path != null && mounted) {
         setState(() => _audioPath = path);
-        _showMessage('تم استيراد التسجيل لمعاينته داخل التطبيق. تشغيله تلقائيًا بالخلفية يحتاج تكاملًا خاصًا بكل نظام.');
+        _showMessage(
+          'تم استيراد التسجيل لمعاينته داخل التطبيق. تشغيله تلقائيًا بالخلفية يحتاج تكاملًا خاصًا بكل نظام.',
+        );
       }
     } catch (error) {
       _showMessage('تعذر استيراد الملف: $error');
@@ -212,8 +243,9 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
     }
     final bundledId = _selectedBundledId;
     if (bundledId != null) {
-      final sound = AdhanAudioService.bundledSounds
-          .firstWhere((s) => s.id == bundledId);
+      final sound = AdhanAudioService.bundledSounds.firstWhere(
+        (s) => s.id == bundledId,
+      );
       return 'تم اختيار تسجيل: ${sound.titleAr}';
     }
     return 'تم اختيار تسجيل: ${path.split('/').last}';
@@ -231,50 +263,91 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
         color: pal.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: selected ? pal.accent : pal.line, width: selected ? 2.5 : 1),
+          side: BorderSide(
+            color: selected ? pal.accent : pal.line,
+            width: selected ? 2.5 : 1,
+          ),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: _working ? null : () => _selectBundled(sound),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 14, 6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                IconButton.filled(
-                  style: IconButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.onAccent),
-                  tooltip: 'سماع',
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  onPressed: _working
-                      ? null
-                      : () async {
-                          if (!selected) await _selectBundled(sound);
-                          await _previewAudio();
-                        },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    IconButton.filled(
+                      style: IconButton.styleFrom(
+                        backgroundColor: pal.accent,
+                        foregroundColor: pal.onAccent,
+                      ),
+                      tooltip: 'سماع',
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      onPressed: _working
+                          ? null
+                          : () async {
+                              if (!selected) await _selectBundled(sound);
+                              await _previewAudio();
+                            },
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            sound.shortNameAr ?? sound.titleAr,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: pal.ink,
+                                ),
+                          ),
+                          if (sound.durationAr != null)
+                            Text(
+                              'المدة ${sound.durationAr}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: pal.inkMuted),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (selected)
+                      Icon(Icons.check_circle_rounded, color: pal.accent),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(sound.shortNameAr ?? sound.titleAr, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: pal.ink)),
-                    if (sound.durationAr != null)
-                      Text('المدة ${sound.durationAr}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: pal.inkMuted)),
-                  ]),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      foregroundColor: pal.inkMuted,
+                    ),
+                    onPressed: () => setState(
+                      () => open
+                          ? _creditsOpen.remove(sound.id)
+                          : _creditsOpen.add(sound.id),
+                    ),
+                    child: Text(
+                      open ? 'الاعتماد (إخفاء)' : 'الاعتماد',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ),
-                if (selected) Icon(Icons.check_circle_rounded, color: pal.accent),
-              ]),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, foregroundColor: pal.inkMuted),
-                  onPressed: () => setState(() => open ? _creditsOpen.remove(sound.id) : _creditsOpen.add(sound.id)),
-                  child: Text(open ? 'الاعتماد (إخفاء)' : 'الاعتماد', style: const TextStyle(fontSize: 12)),
-                ),
-              ),
-              if (open)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text('${sound.titleEn}, ${sound.license}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: pal.inkMuted)),
-                ),
-            ]),
+                if (open)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '${sound.titleEn}, ${sound.license}',
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: pal.inkMuted),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -297,17 +370,18 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _arabicName(PrayerName prayer) => switch (prayer) {
-        PrayerName.fajr => 'الفجر',
-        PrayerName.dhuhr => 'الظهر',
-        PrayerName.asr => 'العصر',
-        PrayerName.maghrib => 'المغرب',
-        PrayerName.isha => 'العشاء',
-        PrayerName.sunrise => 'الشروق',
-      };
+    PrayerName.fajr => 'الفجر',
+    PrayerName.dhuhr => 'الظهر',
+    PrayerName.asr => 'العصر',
+    PrayerName.maghrib => 'المغرب',
+    PrayerName.isha => 'العشاء',
+    PrayerName.sunrise => 'الشروق',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -324,30 +398,57 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: _loading
-            ? const Center(child: Padding(
-                padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(),
-              ))
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: CircularProgressIndicator(),
+                ),
+              )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Icon(Icons.notifications_active_outlined, color: colors.primary),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text('مواقيت الصلاة والتنبيهات', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
-                    if (_working)
-                      const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                  ]),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.notifications_active_outlined,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'مواقيت الصلاة والتنبيهات',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      if (_working)
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 4),
-                  Text('تفعيل تنبيه دخول الوقت لكل صلاة على حدة.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  Text(
+                    'تفعيل تنبيه دخول الوقت لكل صلاة على حدة.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  ..._prayers.map((prayer) => SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text('صلاة ${_arabicName(prayer)}'),
-                        subtitle: const Text('تنبيه عند دخول وقت الصلاة'),
-                        value: _enabled[prayer] ?? true,
-                        onChanged: _working ? null : (value) => _setPrayer(prayer, value),
-                      )),
+                  ..._prayers.map(
+                    (prayer) => SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('صلاة ${_arabicName(prayer)}'),
+                      subtitle: const Text('تنبيه عند دخول وقت الصلاة'),
+                      value: _enabled[prayer] ?? true,
+                      onChanged: _working
+                          ? null
+                          : (value) => _setPrayer(prayer, value),
+                    ),
+                  ),
                   const Divider(),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
@@ -360,60 +461,83 @@ class _AdhanSettingsCardState extends ConsumerState<AdhanSettingsCard> {
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('تنبيه صامت بدون صوت الأذان'),
-                    subtitle: const Text('يظهر إشعار الوقت فقط، دون تشغيل الأذان'),
+                    subtitle: const Text(
+                      'يظهر إشعار الوقت فقط، دون تشغيل الأذان',
+                    ),
                     value: _silent,
                     onChanged: _working ? null : _setSilent,
                   ),
                   const Divider(),
-                  Text('صوت الأذان', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'صوت الأذان',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     _selectionLabel(),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   for (final sound in AdhanAudioService.bundledSounds)
                     _soundCard(context, sound),
                   const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    OutlinedButton.icon(
-                      onPressed: _working ? null : _importAudio,
-                      icon: const Icon(Icons.audio_file_outlined),
-                      label: const Text('استيراد تسجيل'),
-                    ),
-                    StreamBuilder<bool>(
-                      stream: ref.read(adhanAudioServiceProvider).previewPlaying,
-                      initialData: false,
-                      builder: (context, snapshot) {
-                        final playing = snapshot.data ?? false;
-                        return FilledButton.tonalIcon(
-                          onPressed: _audioPath == null ? null : _previewAudio,
-                          icon: Icon(playing ? Icons.stop_rounded : Icons.play_arrow_rounded),
-                          label: Text(playing ? 'إيقاف' : 'سماع'),
-                        );
-                      },
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _testAdhan,
-                      icon: const Icon(Icons.notifications_active_rounded),
-                      label: const Text('جرّب الأذان بعد 10 ثوانٍ'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _testAdhanMinute,
-                      icon: const Icon(Icons.lock_clock_rounded),
-                      label: const Text('جرّب الأذان بعد دقيقة (مع قفل الشاشة)'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _showPending,
-                      icon: const Icon(Icons.fact_check_rounded),
-                      label: const Text('فحص الأذان المجدول'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _stopAdhan,
-                      icon: const Icon(Icons.volume_off_rounded),
-                      label: const Text('إيقاف الأذان الآن'),
-                    ),
-                  ]),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _working ? null : _importAudio,
+                        icon: const Icon(Icons.audio_file_outlined),
+                        label: const Text('استيراد تسجيل'),
+                      ),
+                      StreamBuilder<bool>(
+                        stream: ref
+                            .read(adhanAudioServiceProvider)
+                            .previewPlaying,
+                        initialData: false,
+                        builder: (context, snapshot) {
+                          final playing = snapshot.data ?? false;
+                          return FilledButton.tonalIcon(
+                            onPressed: _audioPath == null
+                                ? null
+                                : _previewAudio,
+                            icon: Icon(
+                              playing
+                                  ? Icons.stop_rounded
+                                  : Icons.play_arrow_rounded,
+                            ),
+                            label: Text(playing ? 'إيقاف' : 'سماع'),
+                          );
+                        },
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _testAdhan,
+                        icon: const Icon(Icons.notifications_active_rounded),
+                        label: const Text('جرّب الأذان بعد 10 ثوانٍ'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _testAdhanMinute,
+                        icon: const Icon(Icons.lock_clock_rounded),
+                        label: const Text(
+                          'جرّب الأذان بعد دقيقة (مع قفل الشاشة)',
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _showPending,
+                        icon: const Icon(Icons.fact_check_rounded),
+                        label: const Text('فحص الأذان المجدول'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _stopAdhan,
+                        icon: const Icon(Icons.volume_off_rounded),
+                        label: const Text('إيقاف الأذان الآن'),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 10),
                   if (_notificationsOk == false || _exactOk == false)
                     Container(
