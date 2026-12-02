@@ -14,6 +14,8 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
 import android.os.PowerManager
 
@@ -22,6 +24,28 @@ class AdhanService : Service() {
     private var player: MediaPlayer? = null
     private var wake: PowerManager.WakeLock? = null
     private var focus: AudioFocusRequest? = null
+    private var arabicTitle: String = ""
+    private val handler = Handler(Looper.getMainLooper())
+    private var restarts = 0
+    private var lastPos = 0
+    private var finished = false
+    private var sourceName = ""
+    private var lastDiag = ""
+    private val watchdog = object : Runnable {
+        override fun run() {
+            val mp = player ?: return
+            try {
+                if (mp.isPlaying) {
+                    lastPos = mp.currentPosition
+                } else if (!finished) {
+                    // Silently paused or stopped by the system before the end: resume.
+                    restartFrom(lastPos, "paused")
+                    return
+                }
+            } catch (_: Exception) {}
+            handler.postDelayed(this, 1000)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -31,6 +55,11 @@ class AdhanService : Service() {
             return START_NOT_STICKY
         }
         val arabic = intent?.getStringExtra("ar") ?: ""
+        arabicTitle = arabic
+        finished = false
+        restarts = 0
+        lastPos = 0
+        lastDiag = ""
         startAsForeground(arabic)
         stopPlayer()
         play()
@@ -55,7 +84,7 @@ class AdhanService : Service() {
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "thakkirni_adhan_playing") else Notification.Builder(this)
         val n = b.setSmallIcon(R.drawable.ic_stat_thakkirni)
             .setContentTitle(if (arabic.isEmpty()) "الأذان" else "حان وقت صلاة $arabic")
-            .setContentText("اضغط لإيقاف الأذان")
+            .setContentText(if (lastDiag.isEmpty()) "اضغط لإيقاف الأذان" else lastDiag)
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "إيقاف الأذان", stop).build())
@@ -76,7 +105,9 @@ class AdhanService : Service() {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (Build.VERSION.SDK_INT >= 26) {
             focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
-                .setAudioAttributes(attrs).build()
+                .setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener { /* ignore: the adhan keeps playing */ }
+                .build()
             am.requestAudioFocus(focus!!)
         }
         try {
@@ -92,23 +123,84 @@ class AdhanService : Service() {
                 mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
             }
-            mp.setOnCompletionListener { finish() }
-            mp.setOnErrorListener { _, _, _ -> finish(); true }
+            sourceName = name
+            mp.setVolume(1f, 1f)
+            mp.setOnCompletionListener {
+                val dur = try { mp.duration } catch (_: Exception) { 0 }
+                val pos = try { mp.currentPosition } catch (_: Exception) { 0 }
+                if (dur > 0 && pos < dur * 0.9 && restarts < 3) restartFrom(pos, "early end $pos/$dur") else finish()
+            }
+            mp.setOnErrorListener { _, what, extra ->
+                restartFrom(lastPos, "error $what/$extra"); true
+            }
             mp.prepare()
             mp.start()
             player = mp
+            handler.removeCallbacks(watchdog)
+            handler.postDelayed(watchdog, 1500)
         } catch (_: Exception) {
             finish()
         }
     }
 
+    private fun restartFrom(pos: Int, why: String) {
+        handler.removeCallbacks(watchdog)
+        if (finished) return
+        if (restarts >= 3) {
+            lastDiag = "توقف الأذان: $why"
+            refreshNotification()
+            finish()
+            return
+        }
+        restarts++
+        lastDiag = "أُعيد التشغيل ($why)"
+        refreshNotification()
+        stopPlayer()
+        try {
+            val mp = MediaPlayer()
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+            mp.setAudioAttributes(attrs)
+            if (sourceName.startsWith("file:")) {
+                mp.setDataSource(sourceName.removePrefix("file:"))
+            } else {
+                val id = resources.getIdentifier(sourceName, "raw", packageName)
+                if (id == 0) { finish(); return }
+                val afd = resources.openRawResourceFd(id)
+                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                afd.close()
+            }
+            mp.setVolume(1f, 1f)
+            mp.setOnCompletionListener {
+                val dur = try { mp.duration } catch (_: Exception) { 0 }
+                val p = try { mp.currentPosition } catch (_: Exception) { 0 }
+                if (dur > 0 && p < dur * 0.9 && restarts < 3) restartFrom(p, "early end $p/$dur") else finish()
+            }
+            mp.setOnErrorListener { _, w, e -> restartFrom(lastPos, "error $w/$e"); true }
+            mp.prepare()
+            if (pos > 0) mp.seekTo(pos)
+            mp.start()
+            player = mp
+            handler.postDelayed(watchdog, 1500)
+        } catch (_: Exception) {
+            finish()
+        }
+    }
+
+    private fun refreshNotification() {
+        try { startAsForeground(arabicTitle) } catch (_: Exception) {}
+    }
+
     private fun stopPlayer() {
+        handler.removeCallbacks(watchdog)
         try { player?.stop() } catch (_: Exception) {}
         try { player?.release() } catch (_: Exception) {}
         player = null
     }
 
     private fun finish() {
+        finished = true
         stopPlayer()
         try {
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
