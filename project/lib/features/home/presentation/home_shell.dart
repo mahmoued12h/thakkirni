@@ -20,6 +20,7 @@ import '../../../core/theme/backdrop.dart';
 import '../../habits/presentation/habit_screen.dart';
 import '../../social/friend_reminder_screen.dart';
 import '../../stories/stories_screen.dart';
+import '../../stats/weekly_stats_screen.dart';
 import '../../../core/profile/profile_controller.dart';
 import 'welcome_checkin.dart';
 import '../../../core/widgets/keep_awake_scope.dart';
@@ -92,6 +93,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 case 'qiyam':
                   setState(() => index = 9);
                   break;
+                case 'stats':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WeeklyStatsScreen()));
+                  break;
                 case 'habits':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HabitScreen()));
                   break;
@@ -107,6 +111,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               PopupMenuItem(value: 'calendar', child: ListTile(leading: const Icon(Icons.calendar_month_rounded), title: Text(appText(context, 'التقويم الهجري', 'Hijri calendar')))),
               PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'مكتبة الحديث', 'Hadith library')))),
               PopupMenuItem(value: 'sources', child: ListTile(leading: const Icon(Icons.verified_outlined), title: Text(appText(context, 'المصادر والمراجعات', 'Sources & review')))),
+              PopupMenuItem(value: 'stats', child: ListTile(leading: const Icon(Icons.insights_rounded), title: Text(appText(context, 'إحصائياتي الأسبوعية', 'Weekly stats')))),
               PopupMenuItem(value: 'habits', child: ListTile(leading: const Icon(Icons.checklist_rounded), title: Text(appText(context, 'متتبع العادات', 'Habit tracker')))),
               PopupMenuItem(value: 'stories', child: ListTile(leading: const Icon(Icons.auto_stories_rounded), title: Text(appText(context, 'قصص القرآن', 'Stories in the Quran')))),
               PopupMenuItem(value: 'friend', child: ListTile(leading: const Icon(Icons.share_rounded), title: Text(appText(context, 'تذكير صديق', 'Remind a friend')))),

@@ -10,6 +10,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
+import '../../stats/weekly_stats_screen.dart';
 import 'mood_checkin_card.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import '../../prayers/presentation/prayer_providers.dart';
@@ -103,6 +104,7 @@ class HomeScreen extends ConsumerWidget {
             _ShortcutCard(icon: Icons.calendar_month_rounded, title: appText(context, 'التقويم الهجري', 'Hijri calendar'), subtitle: appText(context, 'تابع أيامك ومناسباتك', 'Your dates and occasions'), onTap: () => onNavigate(6)),
             _ShortcutCard(icon: Icons.nightlight_round, title: appText(context, 'قيام الليل', 'Qiyam al-Layl'), subtitle: appText(context, 'سجّل ركعاتك بهدوء', 'Log your night prayer'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QiyamScreen()))),
             _ShortcutCard(icon: Icons.access_time_rounded, title: appText(context, 'مواقيت الصلاة', 'Prayer times'), subtitle: appText(context, 'مواقيت وتنبيهات الصلاة', 'Prayer times and alerts'), onTap: () => onNavigate(4)),
+            _ShortcutCard(icon: Icons.insights_rounded, title: appText(context, 'إحصائياتي', 'My stats'), subtitle: appText(context, 'تابع أسبوعك', 'Follow your week'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyStatsScreen()))),
           ],
         ),
       ],
