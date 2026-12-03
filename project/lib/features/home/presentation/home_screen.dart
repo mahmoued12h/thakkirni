@@ -76,6 +76,15 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 14),
+        SizedBox(
+          height: 120,
+          child: Row(children: [
+            Expanded(child: _ShortcutCard(icon: Icons.menu_book_rounded, title: appText(context, 'أكمل قراءتك', 'Continue reading'), subtitle: appText(context, 'افتح المصحف من آخر موضع', 'Open the Mushaf where you stopped'), onTap: () => onNavigate(2))),
+            const SizedBox(width: 10),
+            Expanded(child: _ShortcutCard(icon: Icons.wb_twilight_rounded, title: appText(context, 'أذكار اليوم', 'Today’s adhkar'), subtitle: appText(context, 'الصباح والمساء', 'Morning and evening'), onTap: () => onNavigate(3))),
+          ]),
+        ),
+        const SizedBox(height: 12),
         _PrayerCard(),
         const SizedBox(height: 12),
         _DailyHabitCard(database: database),

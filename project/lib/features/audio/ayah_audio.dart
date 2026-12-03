@@ -10,6 +10,8 @@ import 'reciter_registry.dart';
 /// Plays one ayah (and optionally continues to the end of the surah) in the
 /// reciter chosen by the user. Uses the downloaded file when present, otherwise
 /// streams the same file from EveryAyah. Nothing runs unless the user taps play.
+const _kRepeatKey = 'ayah_repeat_count';
+
 class AyahAudio {
   AyahAudio._();
   static final AyahAudio instance = AyahAudio._();
@@ -54,13 +56,17 @@ class AyahAudio {
     _player = player;
     final last = continueToEnd ? kAyahCounts[surah - 1] : ayah;
     final sources = <AudioSource>[];
+    final times = repeat <= 0 ? 1 : repeat;
     for (var a = ayah; a <= last; a++) {
-      sources.add(await _source(r, surah, a));
+      final src = await _source(r, surah, a);
+      for (var k = 0; k < times; k++) {
+        sources.add(src);
+      }
     }
     playingKey.value = keyOf(surah, ayah);
     player.currentIndexStream.listen((i) {
       if (i != null && identical(_player, player)) {
-        playingKey.value = keyOf(surah, ayah + i);
+        playingKey.value = keyOf(surah, ayah + i ~/ times);
       }
     });
     player.processingStateStream.listen((s) {
@@ -70,6 +76,7 @@ class AyahAudio {
     });
     try {
       await player.setAudioSource(ConcatenatingAudioSource(children: sources));
+      if (repeat <= 0) await player.setLoopMode(sources.length == 1 ? LoopMode.one : LoopMode.all);
       await player.play();
     } catch (_) {
       if (identical(_player, player)) playingKey.value = null;
@@ -98,12 +105,17 @@ class AyahAudioSection extends StatefulWidget {
 class _AyahAudioSectionState extends State<AyahAudioSection> {
   Reciter _reciter = kReciters.first;
   bool _continue = false;
+  int _repeat = 1;
 
   @override
   void initState() {
     super.initState();
     AyahAudio.instance.selectedReciter().then((r) {
       if (mounted) setState(() => _reciter = r);
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      final v = prefs.getInt(_kRepeatKey);
+      if (v != null && mounted) setState(() => _repeat = v);
     });
   }
 
@@ -157,6 +169,29 @@ class _AyahAudioSectionState extends State<AyahAudioSection> {
           title: const Text('أكمل للآيات التالية'),
           value: _continue,
           onChanged: (v) => setState(() => _continue = v),
+        ),
+        ListTile(
+          leading: const Icon(Icons.repeat_rounded),
+          title: const Text('التكرار'),
+          trailing: DropdownButton<int>(
+            value: _repeat,
+            underline: const SizedBox.shrink(),
+            items: const [
+              DropdownMenuItem(value: 1, child: Text('مرة واحدة')),
+              DropdownMenuItem(value: 2, child: Text('٢ مرات')),
+              DropdownMenuItem(value: 3, child: Text('٣ مرات')),
+              DropdownMenuItem(value: 4, child: Text('٤ مرات')),
+              DropdownMenuItem(value: 5, child: Text('٥ مرات')),
+              DropdownMenuItem(value: 10, child: Text('١٠ مرات')),
+              DropdownMenuItem(value: 0, child: Text('بلا توقف')),
+            ],
+            onChanged: (v) async {
+              if (v == null) return;
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setInt(_kRepeatKey, v);
+              if (mounted) setState(() => _repeat = v);
+            },
+          ),
         ),
         ListTile(
           leading: const Icon(Icons.record_voice_over_outlined),
