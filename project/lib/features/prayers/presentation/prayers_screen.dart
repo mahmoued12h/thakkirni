@@ -11,6 +11,7 @@ import 'adhan_settings_card.dart';
 import 'fasting_reminder_card.dart';
 import 'location_card.dart';
 import 'prayer_method_card.dart';
+import 'prayer_log_card.dart';
 
 class PrayersScreen extends ConsumerStatefulWidget {
   const PrayersScreen({super.key});
@@ -142,6 +143,8 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
             )).toList()),
           ),
           const SizedBox(height: 14),
+          const PrayerLogCard(),
+          const SizedBox(height: 12),
           const AdhanSettingsCard(),
           const SizedBox(height: 12),
           const FastingReminderCard(),
