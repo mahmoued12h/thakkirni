@@ -7,7 +7,6 @@ import '../../calendar/presentation/hijri_calendar_screen.dart';
 import '../../library/presentation/islamic_library_screen.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import '../../ramadan/ramadan_screen.dart';
-import '../../social/friend_reminder_screen.dart';
 import '../../sources/presentation/sources_screen.dart';
 import '../../stats/weekly_stats_screen.dart';
 import '../../stories/stories_screen.dart';
@@ -61,7 +60,6 @@ class MorePage extends StatelessWidget {
         item(Icons.calendar_month_rounded, 'التقويم الهجري', () => nav.push(_withBar('التقويم الهجري', const HijriCalendarScreen()))),
         heading('أدواتي'),
         item(Icons.insights_rounded, 'إحصائياتي الأسبوعية', () => nav.push(_page(const WeeklyStatsScreen()))),
-        item(Icons.share_rounded, 'تذكير صديق', () => nav.push(_page(const FriendReminderScreen()))),
         item(Icons.backup_rounded, 'نسخ احتياطي واستعادة', () => nav.push(_page(const BackupScreen()))),
         heading('عن التطبيق'),
         item(Icons.tune_rounded, 'الإعدادات', onOpenSettings),
