@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../quran/domain/surah_meta.dart';
 import 'audio_download_manager.dart';
 import 'audio_manager_screen.dart' show kSelectedReciterKey;
 import 'reciter_registry.dart';
