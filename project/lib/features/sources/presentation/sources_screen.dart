@@ -104,7 +104,7 @@ const _sourceItems = <SourceItem>[
     'أذان المسجد النبوي (ejaz215)',
     'التسجيل الكامل الأصلي بدون أي تعديل.',
     'ejaz215، Wikimedia Commons وأصله في Freesound.',
-    'CC BY 3.0 (يجب ذكر المصدر). تغييرات: قص وتلاشٍ وإعادة ترميز.',
+    'CC BY 3.0 (يجب ذكر المصدر). بدون تغييرات.',
     'لم يراجعها مراجع ديني: الصيغة والأداء غير مُتحقَّق منهما.',
     url: 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',
   ),
