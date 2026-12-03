@@ -47,20 +47,37 @@ class TafsirStore {
   }
 }
 
-void showTafsirSheet(BuildContext context, {required int surah, required int ayah, required String surahName}) {
+void showTafsirSheet(
+  BuildContext context, {
+  required int surah,
+  required int ayah,
+  required String surahName,
+  void Function(Mufassir)? onOpenSurah,
+}) {
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (_) => Directionality(
       textDirection: TextDirection.rtl,
-      child: _TafsirBody(surah: surah, ayah: ayah, surahName: surahName),
+      child: _TafsirBody(
+        surah: surah,
+        ayah: ayah,
+        surahName: surahName,
+        onOpenSurah: onOpenSurah,
+      ),
     ),
   );
 }
 
 class _TafsirBody extends StatefulWidget {
-  const _TafsirBody({required this.surah, required this.ayah, required this.surahName});
+  const _TafsirBody({
+    required this.surah,
+    required this.ayah,
+    required this.surahName,
+    this.onOpenSurah,
+  });
+  final void Function(Mufassir)? onOpenSurah;
   final int surah;
   final int ayah;
   final String surahName;
@@ -116,7 +133,9 @@ class _TafsirBodyState extends State<_TafsirBody> {
     final theme = Theme.of(context);
     return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,7 +144,9 @@ class _TafsirBodyState extends State<_TafsirBody> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
                 'تفسير ${widget.surahName} · الآية ${widget.ayah}',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             SizedBox(
@@ -138,7 +159,9 @@ class _TafsirBodyState extends State<_TafsirBody> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: ChoiceChip(
-                        label: Text(m.available ? m.nameAr : '${m.nameAr} · قريبًا'),
+                        label: Text(
+                          m.available ? m.nameAr : '${m.nameAr} · قريبًا',
+                        ),
                         selected: m.id == _m.id,
                         onSelected: m.available ? (_) => _pick(m) : null,
                       ),
@@ -156,9 +179,26 @@ class _TafsirBodyState extends State<_TafsirBody> {
                         children: [
                           SelectableText(
                             _text ?? 'لا يوجد نص لهذه الآية.',
-                            style: theme.textTheme.bodyLarge?.copyWith(height: 1.9, fontSize: 18),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              height: 1.9,
+                              fontSize: 18,
+                            ),
                           ),
                           const SizedBox(height: 16),
+                          if (widget.onOpenSurah != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  widget.onOpenSurah!(_m);
+                                },
+                                icon: const Icon(Icons.menu_book_rounded),
+                                label: Text(
+                                  'افتح سورة ${widget.surahName} كاملة بتفسير ${_m.nameAr}',
+                                ),
+                              ),
+                            ),
                           if (_m.credit != null)
                             Text(_m.credit!, style: theme.textTheme.bodySmall),
                         ],
@@ -166,6 +206,82 @@ class _TafsirBodyState extends State<_TafsirBody> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reads a whole surah: each ayah followed by its tafsir from [m].
+class SurahTafsirScreen extends StatelessWidget {
+  const SurahTafsirScreen({
+    super.key,
+    required this.surah,
+    required this.surahName,
+    required this.mufassir,
+    required this.ayat,
+  });
+  final int surah;
+  final String surahName;
+  final Mufassir mufassir;
+
+  /// (ayah number, ayah text) pairs of the surah.
+  final List<(int, String)> ayat;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('سورة $surahName · تفسير ${mufassir.nameAr}'),
+        ),
+        body: FutureBuilder<Map<int, String>>(
+          future: () async {
+            final out = <int, String>{};
+            for (final a in ayat) {
+              final t = await TafsirStore.ayahText(mufassir, surah, a.$1);
+              if (t != null) out[a.$1] = t;
+            }
+            return out;
+          }(),
+          builder: (context, snap) {
+            if (!snap.hasData)
+              return const Center(child: CircularProgressIndicator());
+            final texts = snap.data!;
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: ayat.length + 1,
+              separatorBuilder: (_, __) => const Divider(height: 28),
+              itemBuilder: (context, i) {
+                if (i == ayat.length) {
+                  return Text(
+                    mufassir.credit ?? '',
+                    style: theme.textTheme.bodySmall,
+                  );
+                }
+                final a = ayat[i];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '﴿${a.$2}﴾ [${a.$1}]',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        height: 1.9,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SelectableText(
+                      texts[a.$1] ?? '',
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.9),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
         ),
       ),
     );

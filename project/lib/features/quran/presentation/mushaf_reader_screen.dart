@@ -219,7 +219,23 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 title: const Text('التفسير'),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  showTafsirSheet(context, surah: ayah.surah, ayah: ayah.ayah, surahName: ayah.surahNameAr);
+                  showTafsirSheet(
+                    context,
+                    surah: ayah.surah,
+                    ayah: ayah.ayah,
+                    surahName: ayah.surahNameAr,
+                    onOpenSurah: (m) {
+                      final repo = _repo;
+                      if (repo == null || !mounted) return;
+                      final list = [
+                        for (final r in repo.records)
+                          if (r.surah == ayah.surah) (r.ayah, r.uthmani.replaceFirst(_endMarker, '').trim()),
+                      ];
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => SurahTafsirScreen(surah: ayah.surah, surahName: ayah.surahNameAr, mufassir: m, ayat: list),
+                      ));
+                    },
+                  );
                 },
               ),
               ListTile(
