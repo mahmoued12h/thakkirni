@@ -147,6 +147,21 @@ class SourcesScreen extends StatelessWidget {
             textDirection: TextDirection.rtl,
           ),
           const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.mail_outline_rounded),
+              title: const Text('للتواصل أو الإبلاغ عن مصدر أو طلب إزالة محتوى'),
+              subtitle: const Text('appthakkirni@gmail.com', textDirection: TextDirection.ltr),
+              trailing: const Icon(Icons.copy_rounded, size: 18),
+              onTap: () async {
+                await Clipboard.setData(const ClipboardData(text: 'appthakkirni@gmail.com'));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('نُسخ البريد')));
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
           for (final item in _sourceItems)
             Card(
               child: Padding(
