@@ -823,61 +823,73 @@ class _TextLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final highlight = style.accent.withAlpha(48);
     if (units.isEmpty) return const SizedBox.expand();
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final natural = _naturalWidth(units, fontSize);
-        final scale = natural > constraints.maxWidth && natural > 0
-            ? constraints.maxWidth / natural
-            : 1.0;
-        final effective = fontSize * scale;
-        final words = <Widget>[
-          for (final unit in units)
-            if (unit.word == null)
-              AyahRosette(
-                number: _arabicIndic(unit.number),
-                size: effective * 1.2,
-                color: style.accent,
-                bg: style.card,
-              )
-            else
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onAyahTap(unit.record),
-                child: Text(
-                  unit.word!,
-                  style: TextStyle(
-                    fontFamily: MushafReaderScreen.fontFamily,
-                    fontSize: effective,
-                    height: 1.0,
-                    color: color,
-                    backgroundColor: unit.marked ? highlight : null,
+    final playingHighlight = style.accent.withAlpha(110);
+    return ValueListenableBuilder<int?>(
+      valueListenable: AyahAudio.instance.playingKey,
+      builder: (context, playing, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          final natural = _naturalWidth(units, fontSize);
+          final scale = natural > constraints.maxWidth && natural > 0
+              ? constraints.maxWidth / natural
+              : 1.0;
+          final effective = fontSize * scale;
+          final words = <Widget>[
+            for (final unit in units)
+              if (unit.word == null)
+                AyahRosette(
+                  number: _arabicIndic(unit.number),
+                  size: effective * 1.2,
+                  color: style.accent,
+                  bg: style.card,
+                )
+              else
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onAyahTap(unit.record),
+                  child: Text(
+                    unit.word!,
+                    style: TextStyle(
+                      fontFamily: MushafReaderScreen.fontFamily,
+                      fontSize: effective,
+                      height: 1.0,
+                      color: color,
+                      backgroundColor:
+                          playing != null &&
+                              playing ==
+                                  AyahAudio.keyOf(
+                                    unit.record.surah,
+                                    unit.record.ayah,
+                                  )
+                          ? playingHighlight
+                          : (unit.marked ? highlight : null),
+                    ),
                   ),
                 ),
-              ),
-        ];
-        if (words.length == 1) return Center(child: words.first);
-        if (centered && natural < constraints.maxWidth * 0.85) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            textDirection: TextDirection.rtl,
-            children: [
-              for (final w in words)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: effective * 0.06),
-                  child: w,
-                ),
-            ],
+          ];
+          if (words.length == 1) return Center(child: words.first);
+          if (centered && natural < constraints.maxWidth * 0.85) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              textDirection: TextDirection.rtl,
+              children: [
+                for (final w in words)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: effective * 0.06),
+                    child: w,
+                  ),
+              ],
+            );
+          }
+          return SizedBox(
+            width: constraints.maxWidth,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              textDirection: TextDirection.rtl,
+              children: words,
+            ),
           );
-        }
-        return SizedBox(
-          width: constraints.maxWidth,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            textDirection: TextDirection.rtl,
-            children: words,
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }
