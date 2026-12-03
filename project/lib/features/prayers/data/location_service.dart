@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'world_cities.dart';
 
+final bool _kFdroid = const bool.fromEnvironment('FDROID');
+
 const _manualLatKey = 'manual_location_lat';
 const _manualLonKey = 'manual_location_lon';
 const _manualNameKey = 'manual_location_name';
@@ -104,10 +106,18 @@ class LocationService {
     }
 
     final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 20),
-      ),
+      // F-Droid flavour (--dart-define=FDROID=true): use Android's own
+      // LocationManager, never Google Play Services.
+      locationSettings: _kFdroid
+          ? AndroidSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: const Duration(seconds: 20),
+              forceLocationManager: true,
+            )
+          : const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 20),
+            ),
     );
     String? zone;
     try {
