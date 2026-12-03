@@ -32,3 +32,7 @@ project/assets/data/world_cities.tsv and world_countries.tsv are derived from Ge
 
 ## Prayer-time and Qibla test references
 project/test/fixtures/aladhan_reference.json holds times fetched from the public Aladhan API (https://aladhan.com/prayer-times-api) once, as a cross-check only; the app does not call it. solver_reference.py is the astronomical solver written for the tests (NOAA/Meeus equations).
+
+## Library texts (assets/library)
+
+Arabic texts of the Forty Hadith of an-Nawawi, Forty Hadith Qudsi, Riyad as-Salihin and Hisn al-Muslim are taken unmodified (Arabic only; English translations and grades are not included) from the open-hadith-data project, v1.1.0 (https://github.com/Jaguar16/open-hadith-data), whose structured data is released under CC0 1.0. These texts have not been scholarly reviewed; the review flag stays "pending review".

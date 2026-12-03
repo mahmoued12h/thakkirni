@@ -22,13 +22,13 @@ import '../../social/friend_reminder_screen.dart';
 import '../../stories/stories_screen.dart';
 import '../../stats/weekly_stats_screen.dart';
 import '../../zakat/zakat_screen.dart';
+import '../../library/presentation/islamic_library_screen.dart';
 import '../../ramadan/ramadan_screen.dart';
 import '../../../core/profile/profile_controller.dart';
 import 'welcome_checkin.dart';
 import '../../../core/widgets/keep_awake_scope.dart';
 import '../../../core/database/database_provider.dart';
 import '../../widget/home_widget_sync.dart';
-import '../../library/presentation/hadith_library_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
@@ -87,7 +87,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                   setState(() => index = 6);
                   break;
                 case 'library':
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HadithLibraryScreen()));
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IslamicLibraryScreen()));
                   break;
                 case 'sources':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SourcesScreen()));
@@ -117,7 +117,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             },
             itemBuilder: (context) => [
               PopupMenuItem(value: 'calendar', child: ListTile(leading: const Icon(Icons.calendar_month_rounded), title: Text(appText(context, 'التقويم الهجري', 'Hijri calendar')))),
-              PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'مكتبة الحديث', 'Hadith library')))),
+              PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'المكتبة', 'Library')))),
               PopupMenuItem(value: 'sources', child: ListTile(leading: const Icon(Icons.verified_outlined), title: Text(appText(context, 'المصادر والمراجعات', 'Sources & review')))),
               PopupMenuItem(value: 'stats', child: ListTile(leading: const Icon(Icons.insights_rounded), title: Text(appText(context, 'إحصائياتي الأسبوعية', 'Weekly stats')))),
               PopupMenuItem(value: 'ramadan', child: ListTile(leading: const Icon(Icons.nights_stay_rounded), title: Text(appText(context, 'وضع رمضان', 'Ramadan mode')))),
