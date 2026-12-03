@@ -131,6 +131,7 @@ class _AyahAudioSectionState extends State<AyahAudioSection> {
         widget.surah,
         widget.ayah,
         continueToEnd: _continue,
+        repeat: _repeat,
       );
     } catch (_) {
       if (!mounted) return;
