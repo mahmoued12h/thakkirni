@@ -17,6 +17,7 @@ import '../domain/line_balancer.dart';
 import '../domain/surah_meta.dart';
 import 'mushaf_ornaments.dart';
 import '../domain/mushaf_user_data.dart';
+import '../../audio/ayah_audio.dart';
 
 /// Page-by-page reader over the KFGQPC Hafs v2.0 data (604 pages, in order).
 ///
@@ -135,6 +136,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   void dispose() {
     KeepAwake.release();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    AyahAudio.instance.stop();
     _saveTimer?.cancel();
     _controller?.dispose();
     super.dispose();
@@ -210,6 +212,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
+              AyahAudioSection(surah: ayah.surah, ayah: ayah.ayah),
               ListTile(
                 leading: Icon(
                   data.isBookmarked(ayah.surah, ayah.ayah)
