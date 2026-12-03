@@ -76,7 +76,10 @@ const _shelves = <_Shelf>[
     _Entry('qudsi40', 'الأربعون القدسية'),
     _Entry('riyadussalihin', 'رياض الصالحين'),
   ]),
-  _Shelf('الأذكار والأدعية', [_Entry('hisn', 'حصن المسلم')]),
+  _Shelf('الأذكار والأدعية', [
+    _Entry('hisn', 'حصن المسلم'),
+    _Entry('adhkar_nawawi', 'الأذكار النووية'),
+  ]),
 ];
 
 class IslamicLibraryScreen extends StatefulWidget {
