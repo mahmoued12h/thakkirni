@@ -73,6 +73,7 @@ class AdhanAudioService {
   bool _nativeOk = false;
   static const int _prayerCount = 5;
   static const String _adhanPathKey = 'adhan_audio_path';
+  static const String _defaultSoundId = 'adhan_cc0_beautiful';
   static const String _reminderEnabledKey = 'prayer_reminder_enabled';
   static const String _silentKey = 'adhan_silent_alerts';
 
@@ -197,16 +198,6 @@ class AdhanAudioService {
       license: 'CC BY-SA 4.0',
     ),
     AdhanBundledSound(
-      id: 'adhan_cc0_aishatu98',
-      assetPath: 'assets/audio/adhan_cc0_aishatu98.ogg',
-      rawResource: 'adhan_cc0_aishatu',
-      titleAr: 'أذان قصير (٤٢ ثانية)',
-      titleEn: 'Adhan by Aishatu98, Wikimedia Commons',
-      shortNameAr: 'أذان هادئ',
-      durationAr: '٤٢ ث',
-      license: 'CC0',
-    ),
-    AdhanBundledSound(
       id: 'adhan_cc0_beautiful',
       assetPath: 'assets/audio/adhan_cc0_beautiful_adam_synagda.ogg',
       rawResource: 'adhan_cc0_beautiful',
@@ -217,12 +208,22 @@ class AdhanAudioService {
       license: 'CC0',
     ),
     AdhanBundledSound(
+      id: 'adhan_cc0_aishatu98',
+      assetPath: 'assets/audio/adhan_cc0_aishatu98.ogg',
+      rawResource: 'adhan_cc0_aishatu',
+      titleAr: 'أذان هادئ، مقطع قصير (٤٢ ثانية)',
+      titleEn: 'Adhan by Aishatu98, Wikimedia Commons',
+      shortNameAr: 'أذان هادئ (مقطع قصير)',
+      durationAr: '٤٢ ث',
+      license: 'CC0',
+    ),
+    AdhanBundledSound(
       id: 'adhan_medina_ejaz215',
       assetPath: 'assets/audio/adhan_medina_ejaz215_45s.ogg',
       rawResource: 'adhan_medina_ejaz',
-      titleAr: 'أذان المسجد النبوي (٤٥ ثانية)',
+      titleAr: 'أذان المسجد النبوي، مقطع قصير (٤٥ ثانية)',
       titleEn: 'Call to prayer from the Prophet\'s Mosque by ejaz215 (trimmed to 45 s), Wikimedia Commons',
-      shortNameAr: 'أذان المسجد النبوي',
+      shortNameAr: 'أذان المسجد النبوي (مقطع قصير)',
       durationAr: '٤٥ ث',
       license: 'CC BY 3.0',
     ),
@@ -230,9 +231,9 @@ class AdhanAudioService {
       id: 'adhan_madeenah_azzan',
       assetPath: 'assets/audio/adhan_madeenah_azzan.ogg',
       rawResource: 'adhan_madeenah_azzan',
-      titleAr: 'أذان المدينة (٣٠ ثانية)',
+      titleAr: 'أذان المدينة، مقطع قصير (٣٠ ثانية)',
       titleEn: 'Al-Azzan, Madeenah evening liturgy (30 s), Wikimedia Commons, public domain as stated there',
-      shortNameAr: 'أذان المدينة',
+      shortNameAr: 'أذان المدينة (مقطع قصير)',
       durationAr: '٣٠ ث',
       license: 'Public domain (as stated on Commons)',
     ),
@@ -243,7 +244,12 @@ class AdhanAudioService {
   Future<String?> getAdhanFilePath() async {
     final prefs = await SharedPreferences.getInstance();
     final path = prefs.getString(_adhanPathKey);
-    if (path == null || path.startsWith(_assetPrefix)) return path;
+    // Nothing chosen yet: use a full-length adhan (about 2.5 minutes), never a
+    // short excerpt.
+    if (path == null) {
+      return '$_assetPrefix${bundledSounds.firstWhere((x) => x.id == _defaultSoundId).assetPath}';
+    }
+    if (path.startsWith(_assetPrefix)) return path;
     if (!await File(path).exists()) return null;
     return path;
   }
