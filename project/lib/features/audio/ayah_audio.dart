@@ -50,6 +50,7 @@ class AyahAudio {
     int surah,
     int ayah, {
     bool continueToEnd = false,
+    int repeat = 1,
   }) async {
     await stop();
     final player = AudioPlayer();
