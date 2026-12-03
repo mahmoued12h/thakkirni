@@ -312,5 +312,16 @@ class AppDatabase extends _$AppDatabase {
 LazyDatabase _openConnection() => LazyDatabase(() async {
   final directory = await getApplicationDocumentsDirectory();
   final file = File(p.join(directory.path, 'thakkirni.sqlite'));
+  // A backup restore stages its database next to the live one; swap it in
+  // before the connection opens.
+  final staged = File('${file.path}.restore');
+  if (await staged.exists()) {
+    for (final suffix in const ['-wal', '-shm', '-journal']) {
+      final extra = File('${file.path}$suffix');
+      if (await extra.exists()) await extra.delete();
+    }
+    await staged.copy(file.path);
+    await staged.delete();
+  }
   return NativeDatabase.createInBackground(file);
 });

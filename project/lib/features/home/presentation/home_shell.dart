@@ -1,4 +1,5 @@
 // Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+import '../../backup/backup_screen.dart';
 import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
@@ -105,6 +106,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 case 'ramadan':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RamadanScreen()));
                   break;
+                case 'backup':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BackupScreen()));
+                  break;
                 case 'zakat':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ZakatScreen()));
                   break;
@@ -126,6 +130,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               PopupMenuItem(value: 'stats', child: ListTile(leading: const Icon(Icons.insights_rounded), title: Text(appText(context, 'إحصائياتي الأسبوعية', 'Weekly stats')))),
               PopupMenuItem(value: 'audio', child: ListTile(leading: const Icon(Icons.headphones_rounded), title: Text(appText(context, 'التلاوات', 'Recitations')))),
               PopupMenuItem(value: 'ramadan', child: ListTile(leading: const Icon(Icons.nights_stay_rounded), title: Text(appText(context, 'وضع رمضان', 'Ramadan mode')))),
+              PopupMenuItem(value: 'backup', child: ListTile(leading: const Icon(Icons.backup_rounded), title: Text(appText(context, 'نسخ احتياطي واستعادة', 'Backup & restore')))),
               PopupMenuItem(value: 'zakat', child: ListTile(leading: const Icon(Icons.calculate_rounded), title: Text(appText(context, 'حاسبة الزكاة', 'Zakat calculator')))),
               PopupMenuItem(value: 'habits', child: ListTile(leading: const Icon(Icons.checklist_rounded), title: Text(appText(context, 'متتبع العادات', 'Habit tracker')))),
               PopupMenuItem(value: 'stories', child: ListTile(leading: const Icon(Icons.auto_stories_rounded), title: Text(appText(context, 'قصص القرآن', 'Stories in the Quran')))),
