@@ -1,0 +1,6 @@
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keep class com.google.gson.** { *; }
+-keep class * extends com.google.gson.reflect.TypeToken { *; }
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-dontwarn com.google.gson.**
