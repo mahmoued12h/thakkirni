@@ -36,3 +36,7 @@ project/test/fixtures/aladhan_reference.json holds times fetched from the public
 ## Library texts (assets/library)
 
 Arabic texts of the Forty Hadith of an-Nawawi, Forty Hadith Qudsi, Riyad as-Salihin and Hisn al-Muslim are taken unmodified (Arabic only; English translations and grades are not included) from the open-hadith-data project, v1.1.0 (https://github.com/Jaguar16/open-hadith-data), whose structured data is released under CC0 1.0. These texts have not been scholarly reviewed; the review flag stays "pending review".
+
+## Quran recitations (downloaded on request)
+
+Per-ayah recordings of Mahmoud Khalil Al-Husary, Abdul Basit Abdus-Samad (Murattal), Yasser Ad-Dussary and Mohamed Siddiq Al-Minshawi (Murattal) are downloaded from EveryAyah.com only when the user asks, stored unmodified on the device, and never bundled in the app. EveryAyah states no licence; copyright in each recitation stays with the reciter or the rights holder, and any recitation is removed on request (each reciter is one entry in lib/features/audio/reciter_registry.dart). The owner accepted this risk knowingly. The Minshawi edition is still being checked for sections read by other voices and is not presented as a complete recitation by him.

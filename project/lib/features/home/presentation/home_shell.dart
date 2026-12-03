@@ -22,6 +22,7 @@ import '../../social/friend_reminder_screen.dart';
 import '../../stories/stories_screen.dart';
 import '../../stats/weekly_stats_screen.dart';
 import '../../zakat/zakat_screen.dart';
+import '../../audio/audio_manager_screen.dart';
 import '../../library/presentation/islamic_library_screen.dart';
 import '../../ramadan/ramadan_screen.dart';
 import '../../../core/profile/profile_controller.dart';
@@ -98,6 +99,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 case 'stats':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WeeklyStatsScreen()));
                   break;
+                case 'audio':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AudioManagerScreen()));
+                  break;
                 case 'ramadan':
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RamadanScreen()));
                   break;
@@ -120,6 +124,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               PopupMenuItem(value: 'library', child: ListTile(leading: const Icon(Icons.local_library_rounded), title: Text(appText(context, 'المكتبة', 'Library')))),
               PopupMenuItem(value: 'sources', child: ListTile(leading: const Icon(Icons.verified_outlined), title: Text(appText(context, 'المصادر والمراجعات', 'Sources & review')))),
               PopupMenuItem(value: 'stats', child: ListTile(leading: const Icon(Icons.insights_rounded), title: Text(appText(context, 'إحصائياتي الأسبوعية', 'Weekly stats')))),
+              PopupMenuItem(value: 'audio', child: ListTile(leading: const Icon(Icons.headphones_rounded), title: Text(appText(context, 'التلاوات', 'Recitations')))),
               PopupMenuItem(value: 'ramadan', child: ListTile(leading: const Icon(Icons.nights_stay_rounded), title: Text(appText(context, 'وضع رمضان', 'Ramadan mode')))),
               PopupMenuItem(value: 'zakat', child: ListTile(leading: const Icon(Icons.calculate_rounded), title: Text(appText(context, 'حاسبة الزكاة', 'Zakat calculator')))),
               PopupMenuItem(value: 'habits', child: ListTile(leading: const Icon(Icons.checklist_rounded), title: Text(appText(context, 'متتبع العادات', 'Habit tracker')))),
