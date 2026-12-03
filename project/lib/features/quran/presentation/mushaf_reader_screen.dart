@@ -18,6 +18,7 @@ import '../domain/surah_meta.dart';
 import 'mushaf_ornaments.dart';
 import '../domain/mushaf_user_data.dart';
 import '../../audio/ayah_audio.dart';
+import '../../tafsir/tafsir_sheet.dart';
 
 /// Page-by-page reader over the KFGQPC Hafs v2.0 data (604 pages, in order).
 ///
@@ -213,6 +214,14 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 ),
               ),
               AyahAudioSection(surah: ayah.surah, ayah: ayah.ayah),
+              ListTile(
+                leading: const Icon(Icons.menu_book_outlined),
+                title: const Text('التفسير'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  showTafsirSheet(context, surah: ayah.surah, ayah: ayah.ayah, surahName: ayah.surahNameAr);
+                },
+              ),
               ListTile(
                 leading: Icon(
                   data.isBookmarked(ayah.surah, ayah.ayah)

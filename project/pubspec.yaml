@@ -55,6 +55,7 @@ flutter:
     - assets/svg/
     - assets/data/
     - assets/library/
+    - assets/tafsir/
     - assets/data/hafs20/
     - assets/data/kfgqpc_hafs_v2/
     - assets/audio/
