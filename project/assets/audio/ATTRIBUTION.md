@@ -39,13 +39,12 @@ must be shared under the same or a compatible license.
 - SHA-1 (as published by Commons): a1fa4fd942401922c5c3301816384aae86956522
 - Not audited by a religious reviewer: wording and recitation unverified.
 
-## adhan_medina_ejaz215_45s.ogg
+## adhan_medina_ejaz215.ogg
 - Title: 33937 ejaz215 call-to-prayer-from-the-prophet-s-mo.ogg
 - Author: ejaz215 (Wikimedia Commons, originally from Freesound)
 - Source: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg
 - License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
-- Changes: trimmed to the first 45 seconds with a 3 second fade-out and
-  re-encoded to Ogg Vorbis. Original SHA-1 on Commons:
+- Changes: none, the full original file (about 3 min 6 s). SHA-1 on Commons:
   4aa432b9e44804e7d72af4429bd743aa5fa9e3a4
 - Not audited by a religious reviewer: wording and recitation unverified.
 

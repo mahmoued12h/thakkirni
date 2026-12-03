@@ -219,12 +219,12 @@ class AdhanAudioService {
     ),
     AdhanBundledSound(
       id: 'adhan_medina_ejaz215',
-      assetPath: 'assets/audio/adhan_medina_ejaz215_45s.ogg',
+      assetPath: 'assets/audio/adhan_medina_ejaz215.ogg',
       rawResource: 'adhan_medina_ejaz',
-      titleAr: 'أذان المسجد النبوي، مقطع قصير (٤٥ ثانية)',
-      titleEn: 'Call to prayer from the Prophet\'s Mosque by ejaz215 (trimmed to 45 s), Wikimedia Commons',
-      shortNameAr: 'أذان المسجد النبوي (مقطع قصير)',
-      durationAr: '٤٥ ث',
+      titleAr: 'أذان المسجد النبوي (كامل، حوالي ٣ دقائق)',
+      titleEn: 'Call to prayer from the Prophet\'s Mosque by ejaz215 (full recording, about 3 min), Wikimedia Commons',
+      shortNameAr: 'أذان المسجد النبوي',
+      durationAr: '٣ د',
       license: 'CC BY 3.0',
     ),
     AdhanBundledSound(
