@@ -36,7 +36,8 @@ const kHadithEditions = <HadithEdition>[
     nameAr: 'صحيح البخاري',
     nameEn: 'Sahih al-Bukhari',
     url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari.min.json',
-    sha256Hex: 'f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33',
+    sha256Hex:
+        'f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33',
     sizeBytes: 9409647,
   ),
   HadithEdition(
@@ -44,8 +45,45 @@ const kHadithEditions = <HadithEdition>[
     nameAr: 'صحيح مسلم',
     nameEn: 'Sahih Muslim',
     url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-muslim.min.json',
-    sha256Hex: '2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217',
+    sha256Hex:
+        '2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217',
     sizeBytes: 8329204,
+  ),
+  HadithEdition(
+    id: 'ara-abudawud',
+    nameAr: 'سنن أبي داود',
+    nameEn: 'Sunan Abi Dawud',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-abudawud.min.json',
+    sha256Hex:
+        '30dd3792ea65abe7fd0be8d568809d4eac04e38cbbd588b9c6055218fe43675f',
+    sizeBytes: 6623115,
+  ),
+  HadithEdition(
+    id: 'ara-tirmidhi',
+    nameAr: 'جامع الترمذي',
+    nameEn: 'Jami at-Tirmidhi',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-tirmidhi.min.json',
+    sha256Hex:
+        '22b7ffbbca9beb5d4f108cc0389a3cd16917876b3ceb32993c46e1554afd871b',
+    sizeBytes: 6583667,
+  ),
+  HadithEdition(
+    id: 'ara-nasai',
+    nameAr: 'سنن النسائي',
+    nameEn: 'Sunan an-Nasa\'i',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-nasai.min.json',
+    sha256Hex:
+        '18294d8da9ec9a735719f26709858ac30657c1122f6a39d179f128bfc59ecb80',
+    sizeBytes: 6447219,
+  ),
+  HadithEdition(
+    id: 'ara-ibnmajah',
+    nameAr: 'سنن ابن ماجه',
+    nameEn: 'Sunan Ibn Majah',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-ibnmajah.min.json',
+    sha256Hex:
+        '495fcccdea5f2d157794d2b1bd1eaa0e0a5ff5aeb6be2d7817de8f25e3b3349c',
+    sizeBytes: 4971752,
   ),
 ];
 
@@ -58,9 +96,12 @@ class HadithEntry {
 }
 
 class LoadedEdition {
-  const LoadedEdition(this.entries, this.sections);
+  const LoadedEdition(this.entries, this.sections, {this.skippedCorrupt = 0});
   final List<HadithEntry> entries;
   final Map<int, String> sections;
+
+  /// Records left out because the source text contains corrupted characters.
+  final int skippedCorrupt;
 }
 
 /// Removes tashkeel and unifies alef/yaa/taa-marbuta forms for searching only.
@@ -93,16 +134,21 @@ LoadedEdition parseEditionJson(String raw) {
     if (i != null) sections[i] = (v as String).trim();
   });
   final out = <HadithEntry>[];
+  var skipped = 0;
   for (final item in (data['hadiths'] as List<dynamic>)) {
     final m = item as Map<String, dynamic>;
     final text = (m['text'] as String? ?? '').trim();
     if (text.isEmpty) continue;
+    if (text.contains('\u{FFFD}')) {
+      skipped++;
+      continue;
+    }
     final ref = m['reference'] as Map<String, dynamic>?;
     final book = (ref?['book'] as num?)?.toInt() ?? 0;
     final number = (m['hadithnumber'] as num?)?.toInt() ?? 0;
     out.add(HadithEntry(number, book, text, normalizeArabic(text)));
   }
-  return LoadedEdition(out, sections);
+  return LoadedEdition(out, sections, skippedCorrupt: skipped);
 }
 
 Future<LoadedEdition> _loadInIsolate(String path) async {
@@ -121,9 +167,11 @@ class HadithLibraryService {
     return d;
   }
 
-  Future<File> fileFor(HadithEdition e) async => File(p.join((await _dir()).path, e.fileName));
+  Future<File> fileFor(HadithEdition e) async =>
+      File(p.join((await _dir()).path, e.fileName));
 
-  Future<bool> isDownloaded(HadithEdition e) async => (await fileFor(e)).exists();
+  Future<bool> isDownloaded(HadithEdition e) async =>
+      (await fileFor(e)).exists();
 
   Future<String> _sha256Of(File f) async {
     final digest = await sha256.bind(f.openRead()).first;
@@ -132,7 +180,10 @@ class HadithLibraryService {
 
   /// Downloads to a temporary file, verifies SHA-256 against the pinned value,
   /// and only then moves it into place. A mismatch deletes the file.
-  Future<void> download(HadithEdition e, {void Function(double)? onProgress}) async {
+  Future<void> download(
+    HadithEdition e, {
+    void Function(double)? onProgress,
+  }) async {
     final dest = await fileFor(e);
     final tmp = File('${dest.path}.part');
     if (await tmp.exists()) await tmp.delete();

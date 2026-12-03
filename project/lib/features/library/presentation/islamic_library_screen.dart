@@ -12,7 +12,12 @@ import 'hadith_library_screen.dart';
 String normalizeArabic(String s) {
   final b = StringBuffer();
   for (final r in s.runes) {
-    if ((r >= 0x064B && r <= 0x065F) || r == 0x0670 || r == 0x0640 || r == 0x200F || r == 0x200C) continue;
+    if ((r >= 0x064B && r <= 0x065F) ||
+        r == 0x0670 ||
+        r == 0x0640 ||
+        r == 0x200F ||
+        r == 0x200C)
+      continue;
     switch (r) {
       case 0x0623:
       case 0x0625:
@@ -71,9 +76,7 @@ const _shelves = <_Shelf>[
     _Entry('qudsi40', 'الأربعون القدسية'),
     _Entry('riyadussalihin', 'رياض الصالحين'),
   ]),
-  _Shelf('الأذكار والأدعية', [
-    _Entry('hisn', 'حصن المسلم'),
-  ]),
+  _Shelf('الأذكار والأدعية', [_Entry('hisn', 'حصن المسلم')]),
 ];
 
 class IslamicLibraryScreen extends StatefulWidget {
@@ -95,7 +98,10 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
     super.dispose();
   }
 
-  static Future<LibraryBook> loadBook(String id, Map<String, LibraryBook> cache) async {
+  static Future<LibraryBook> loadBook(
+    String id,
+    Map<String, LibraryBook> cache,
+  ) async {
     final cached = cache[id];
     if (cached != null) return cached;
     final raw = await rootBundle.loadString('assets/library/$id.json');
@@ -106,13 +112,14 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
       d['author_ar'] as String,
       [
         for (final s in d['sections'] as List<dynamic>)
-          LibrarySection(
-            (s as Map<String, dynamic>)['t'] as String,
-            [
-              for (final i in s['items'] as List<dynamic>)
-                LibraryItem((i as Map<String, dynamic>)['n'].toString(), i['ar'] as String, (i['src'] ?? '') as String),
-            ],
-          ),
+          LibrarySection((s as Map<String, dynamic>)['t'] as String, [
+            for (final i in s['items'] as List<dynamic>)
+              LibraryItem(
+                (i as Map<String, dynamic>)['n'].toString(),
+                i['ar'] as String,
+                (i['src'] ?? '') as String,
+              ),
+          ]),
       ],
     );
     cache[id] = book;
@@ -162,27 +169,48 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
             onChanged: _runSearch,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
-              hintText: appText(context, 'ابحث في كل الكتب', 'Search all books'),
+              hintText: appText(
+                context,
+                'ابحث في كل الكتب',
+                'Search all books',
+              ),
               border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           if (searching) ...[
             if (_searching) const LinearProgressIndicator(),
-            if (!_searching && _hits.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(appText(context, 'لا نتائج.', 'No results.'))),
+            if (!_searching && _hits.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(appText(context, 'لا نتائج.', 'No results.')),
+              ),
             for (final h in _hits)
               Card(
                 child: ListTile(
-                  title: Text(h.item.ar, maxLines: 4, overflow: TextOverflow.ellipsis),
+                  title: Text(
+                    h.item.ar,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   subtitle: Text('${h.book.name} · ${h.item.n}'),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _SectionScreen(book: h.book, section: h.section))),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          _SectionScreen(book: h.book, section: h.section),
+                    ),
+                  ),
                 ),
               ),
           ] else ...[
             for (final shelf in _shelves) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 6),
-                child: Text(shelf.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                child: Text(
+                  shelf.title,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
               ),
               for (final e in shelf.books)
                 Card(
@@ -192,21 +220,33 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
                     onTap: () async {
                       final book = await loadBook(e.id, _cache);
                       if (!context.mounted) return;
-                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _BookScreen(book: book)));
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => _BookScreen(book: book),
+                        ),
+                      );
                     },
                   ),
                 ),
             ],
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 6),
-              child: Text('الصحيحان (تنزيل عند الطلب)', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              child: Text(
+                'الصحيحان (تنزيل عند الطلب)',
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
             ),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.download_rounded),
                 title: const Text('صحيح البخاري وصحيح مسلم'),
                 subtitle: const Text('يُنزَّلان مرة واحدة ثم يُقرآن دون اتصال'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HadithLibraryScreen())),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HadithLibraryScreen(),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -245,7 +285,11 @@ class _BookScreen extends StatelessWidget {
           return ListTile(
             title: Text(s.title),
             subtitle: Text('${s.items.length}'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _SectionScreen(book: book, section: s))),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => _SectionScreen(book: book, section: s),
+              ),
+            ),
           );
         },
       ),
@@ -261,7 +305,9 @@ class _SectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(section.title, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(section.title, overflow: TextOverflow.ellipsis),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: section.items.length,
@@ -271,7 +317,10 @@ class _SectionScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SelectableText(it.ar, style: const TextStyle(fontSize: 19, height: 1.9)),
+              SelectableText(
+                it.ar,
+                style: const TextStyle(fontSize: 19, height: 1.9),
+              ),
               const SizedBox(height: 6),
               Text(
                 '${book.name} · ${it.n}${it.src.isNotEmpty ? '\n${it.src}' : ''}',

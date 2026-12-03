@@ -22,7 +22,7 @@ Review flags on Quran, hadith and adhkar content stay "pending" until a named
 qualified reviewer signs off. A license is not a religious approval.
 
 ## Hadith library (optional download, not bundled)
-Sahih al-Bukhari and Sahih Muslim Arabic text is downloaded on demand from https://github.com/fawazahmed0/hadith-api (ref 1, repository licence: Unlicense). Pinned SHA-256: ara-bukhari f887d872...ea33, ara-muslim 2cb296f3...8217. Text provenance of the dataset is not independently verified, there are no grades in the source, and nothing is scholarly reviewed (pending review).
+Hadith Arabic text (Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi, Sunan an-Nasa'i, Sunan Ibn Majah) is downloaded on demand from https://github.com/fawazahmed0/hadith-api (ref 1, repository licence: Unlicense), never bundled in the APK, and each file is checked against a pinned SHA-256. The licence covers the repository; the original owner of the digitized text is not identified (the text matches sunnah.com, which says its Arabic came from al-eman.com and other sources), so the app's owner accepted this risk knowingly and any edition is removed on request of a rights holder (each is one entry in lib/features/library/data/hadith_library_service.dart). There are no grades in the source and nothing is scholarly reviewed (pending review). Records with empty text or corrupted characters in the source are left out and the count is shown in the reader.
 
 ## Magnetic declination (Qibla compass)
 World Magnetic Model 2025 coefficients (NOAA/NCEI and British Geological Survey, US government work, public domain), embedded in project/lib/features/qibla/data/wmm2025_coefficients.dart. Used only to convert the compass's magnetic heading to true north.

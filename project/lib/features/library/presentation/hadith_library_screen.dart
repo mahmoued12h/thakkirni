@@ -1,7 +1,10 @@
 // Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import '../../sources/presentation/sources_screen.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../search/engine/smart_search.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../core/localization/app_strings.dart';
@@ -42,14 +45,25 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
       _errors.remove(e.id);
     });
     try {
-      await _service.download(e, onProgress: (v) {
-        if (mounted) setState(() => _progress[e.id] = v);
-      });
+      await _service.download(
+        e,
+        onProgress: (v) {
+          if (mounted) setState(() => _progress[e.id] = v);
+        },
+      );
     } on FormatException {
-      _errors[e.id] = appText(context, 'فشل التحقق من الملف (بصمة SHA-256 غير مطابقة). لم يُحفظ شيء.', 'Checksum mismatch. Nothing was saved.');
+      _errors[e.id] = appText(
+        context,
+        'فشل التحقق من الملف (بصمة SHA-256 غير مطابقة). لم يُحفظ شيء.',
+        'Checksum mismatch. Nothing was saved.',
+      );
     } catch (error) {
       final detail = error.toString().split('\n').first;
-      _errors[e.id] = appText(context, 'تعذر التنزيل. تأكد من الاتصال وحاول مرة أخرى.\n($detail)', 'Download failed. Check your connection and try again.\n($detail)');
+      _errors[e.id] = appText(
+        context,
+        'تعذر التنزيل. تأكد من الاتصال وحاول مرة أخرى.\n($detail)',
+        'Download failed. Check your connection and try again.\n($detail)',
+      );
     }
     _progress.remove(e.id);
     await _refresh();
@@ -64,17 +78,33 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
   Widget build(BuildContext context) {
     final pal = context.pal;
     return Scaffold(
-      appBar: AppBar(title: Text(appText(context, 'مكتبة الحديث', 'Hadith library'))),
+      appBar: AppBar(
+        title: Text(appText(context, 'مكتبة الحديث', 'Hadith library')),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: pal.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(18)),
-            child: Row(children: [
-              Expanded(child: Text(appText(context, 'نص مفتوح المصدر، قيد المراجعة، بلا درجات.', 'Open-source text, pending review, no grades.'), style: Theme.of(context).textTheme.bodyMedium)),
-              const SourcesInfoButton(),
-            ]),
+            decoration: BoxDecoration(
+              color: pal.accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    appText(
+                      context,
+                      'نص مفتوح المصدر، قيد المراجعة، بلا درجات.',
+                      'Open-source text, pending review, no grades.',
+                    ),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                const SourcesInfoButton(),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           for (final e in kHadithEditions) _editionCard(context, e),
@@ -91,40 +121,84 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(appText(context, e.nameAr, e.nameEn), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(appText(context, 'يُحمَّل مرة واحدة ($mb ميجا) ثم يعمل بدون إنترنت', 'Downloaded once ($mb MB), then works offline'), style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 12),
-          if (prog != null)
-            LinearProgressIndicator(value: prog > 0 ? prog : null)
-          else if (have)
-            Row(children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HadithBrowserScreen(edition: e, service: _service))),
-                  icon: const Icon(Icons.menu_book_rounded),
-                  label: Text(appText(context, 'فتح', 'Open')),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              appText(context, e.nameAr, e.nameEn),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              appText(
+                context,
+                'يُحمَّل مرة واحدة ($mb ميجا) ثم يعمل بدون إنترنت',
+                'Downloaded once ($mb MB), then works offline',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            if (prog != null)
+              LinearProgressIndicator(value: prog > 0 ? prog : null)
+            else if (have)
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => HadithBrowserScreen(
+                            edition: e,
+                            service: _service,
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.menu_book_rounded),
+                      label: Text(appText(context, 'فتح', 'Open')),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: appText(
+                      context,
+                      'حذف من الجهاز',
+                      'Remove from device',
+                    ),
+                    onPressed: () => _remove(e),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+                ],
+              )
+            else
+              FilledButton.icon(
+                onPressed: () => _download(e),
+                icon: const Icon(Icons.download_rounded),
+                label: Text(
+                  appText(context, 'تنزيل والتحقق', 'Download and verify'),
                 ),
               ),
-              const SizedBox(width: 8),
-              IconButton(tooltip: appText(context, 'حذف من الجهاز', 'Remove from device'), onPressed: () => _remove(e), icon: const Icon(Icons.delete_outline_rounded)),
-            ])
-          else
-            FilledButton.icon(
-              onPressed: () => _download(e),
-              icon: const Icon(Icons.download_rounded),
-              label: Text(appText(context, 'تنزيل والتحقق', 'Download and verify')),
-            ),
-          if (_errors[e.id] != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_errors[e.id]!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-        ]),
+            if (_errors[e.id] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _errors[e.id]!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class HadithBrowserScreen extends StatefulWidget {
-  const HadithBrowserScreen({super.key, required this.edition, required this.service});
+  const HadithBrowserScreen({
+    super.key,
+    required this.edition,
+    required this.service,
+  });
   final HadithEdition edition;
   final HadithLibraryService service;
   @override
@@ -150,16 +224,22 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
   @override
   void initState() {
     super.initState();
-    widget.service.load(widget.edition).then((d) {
-      if (mounted) setState(() => _data = d);
-    }).catchError((Object _) {
-      if (mounted) setState(() => _error = 'load');
-    });
+    widget.service
+        .load(widget.edition)
+        .then((d) {
+          if (mounted) setState(() => _data = d);
+        })
+        .catchError((Object _) {
+          if (mounted) setState(() => _error = 'load');
+        });
   }
 
   List<HadithEntry> _filtered() {
     final d = _data!;
-    final words = normalizeArabic(_query.trim()).split(RegExp(r'\s+')).where((w) => w.length > 1).toList();
+    final words = normalizeArabic(_query.trim())
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length > 1)
+        .toList();
     final pool = <HadithEntry>[
       for (final h in d.entries)
         if (_book == null || h.book == _book) h,
@@ -181,7 +261,8 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
       if (exact.length >= _maxShown) break;
     }
     final index = _index ??= SmartSearchIndex([
-      for (var i = 0; i < d.entries.length; i++) SearchDoc(id: '$i', text: d.entries[i].text),
+      for (var i = 0; i < d.entries.length; i++)
+        SearchDoc(id: '$i', text: d.entries[i].text),
     ]);
     final out = [...exact];
     final seen = exact.toSet();
@@ -191,7 +272,9 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
       if (seen.add(entry)) out.add(entry);
       if (out.length >= _maxShown) break;
     }
-    _suggestions = out.length < 8 ? index.suggestions(_query, max: 4) : const [];
+    _suggestions = out.length < 8
+        ? index.suggestions(_query, max: 4)
+        : const [];
     return out;
   }
 
@@ -200,84 +283,186 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
     final e = widget.edition;
     final title = appText(context, e.nameAr, e.nameEn);
     if (_error != null) {
-      return Scaffold(appBar: AppBar(title: Text(title)), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(appText(context, 'تعذر فتح الملف. احذفه من المكتبة وأعد التنزيل.', 'Could not open the file. Remove it and download again.')))));
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              appText(
+                context,
+                'تعذر فتح الملف. احذفه من المكتبة وأعد التنزيل.',
+                'Could not open the file. Remove it and download again.',
+              ),
+            ),
+          ),
+        ),
+      );
     }
     if (_data == null) {
-      return Scaffold(appBar: AppBar(title: Text(title)), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     final d = _data!;
     final shown = _filtered();
     final books = d.sections.keys.toList()..sort();
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: TextField(
-            controller: _ctl,
-            decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: appText(context, 'ابحث في النص (بدون تشكيل)', 'Search the text (diacritics ignored)')),
-            onChanged: (v) => setState(() => _query = v),
-          ),
-        ),
-        if (_suggestions.isNotEmpty)
+      body: Column(
+        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text(appText(context, 'هل تقصد:', 'Did you mean:')),
-              for (final sug in _suggestions)
-                ActionChip(label: Text(sug), onPressed: () {
-                  _ctl.text = sug;
-                  setState(() => _query = sug);
-                }),
-            ]),
-          ),
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: [
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6), child: ChoiceChip(label: Text(appText(context, 'كل الكتب', 'All books')), selected: _book == null, onSelected: (_) => setState(() => _book = null))),
-              for (final b in books)
-                if ((d.sections[b] ?? '').isNotEmpty)
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6), child: ChoiceChip(label: Text('$b. ${d.sections[b]}'), selected: _book == b, onSelected: (_) => setState(() => _book = b))),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-          child: Align(alignment: AlignmentDirectional.centerStart, child: Text(appText(context, 'النتائج المعروضة: ${shown.length}${shown.length >= _maxShown ? ' (أول $_maxShown)' : ''} · قيد المراجعة', 'Showing ${shown.length}${shown.length >= _maxShown ? ' (first $_maxShown)' : ''} · pending review'), style: Theme.of(context).textTheme.labelSmall)),
-        ),
-        Expanded(
-          child: shown.isEmpty
-              ? Center(child: Text(appText(context, 'لا نتائج', 'No results')))
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  itemCount: shown.length,
-                  itemBuilder: (context, i) {
-                    final h = shown[i];
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onLongPress: () {
-                          Clipboard.setData(ClipboardData(text: '${h.text}\n(${e.nameAr} - ${h.number})'));
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, 'تم النسخ', 'Copied'))));
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(h.text, textDirection: TextDirection.rtl, style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.9, fontSize: 18)),
-                            const SizedBox(height: 8),
-                            Text('${appText(context, e.nameAr, e.nameEn)} · ${appText(context, 'رقم', 'No.')} ${h.number} · ${d.sections[h.book] ?? ''}', style: Theme.of(context).textTheme.labelSmall),
-                          ]),
-                        ),
-                      ),
-                    );
-                  },
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: TextField(
+              controller: _ctl,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search_rounded),
+                hintText: appText(
+                  context,
+                  'ابحث في النص (بدون تشكيل)',
+                  'Search the text (diacritics ignored)',
                 ),
-        ),
-      ]),
+              ),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+          if (_suggestions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(appText(context, 'هل تقصد:', 'Did you mean:')),
+                  for (final sug in _suggestions)
+                    ActionChip(
+                      label: Text(sug),
+                      onPressed: () {
+                        _ctl.text = sug;
+                        setState(() => _query = sug);
+                      },
+                    ),
+                ],
+              ),
+            ),
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: ChoiceChip(
+                    label: Text(appText(context, 'كل الكتب', 'All books')),
+                    selected: _book == null,
+                    onSelected: (_) => setState(() => _book = null),
+                  ),
+                ),
+                for (final b in books)
+                  if ((d.sections[b] ?? '').isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 6,
+                      ),
+                      child: ChoiceChip(
+                        label: Text('$b. ${d.sections[b]}'),
+                        selected: _book == b,
+                        onSelected: (_) => setState(() => _book = b),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                appText(
+                  context,
+                  'النتائج المعروضة: ${shown.length}${shown.length >= _maxShown ? ' (أول $_maxShown)' : ''} · قيد المراجعة',
+                  'Showing ${shown.length}${shown.length >= _maxShown ? ' (first $_maxShown)' : ''} · pending review',
+                ),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
+          ),
+          if (d.skippedCorrupt > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  appText(
+                    context,
+                    'تم إخفاء ${d.skippedCorrupt} حديثًا لأن نصها في المصدر تالف، ولن نعرض نصًا مشوهًا.',
+                    '${d.skippedCorrupt} hadith hidden because their source text is corrupted; we do not show garbled text.',
+                  ),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ),
+          Expanded(
+            child: shown.isEmpty
+                ? Center(
+                    child: Text(appText(context, 'لا نتائج', 'No results')),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: shown.length,
+                    itemBuilder: (context, i) {
+                      final h = shown[i];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onLongPress: () {
+                            Clipboard.setData(
+                              ClipboardData(
+                                text: '${h.text}\n(${e.nameAr} - ${h.number})',
+                              ),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  appText(context, 'تم النسخ', 'Copied'),
+                                ),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  h.text,
+                                  textDirection: TextDirection.rtl,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(height: 1.9, fontSize: 18),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${appText(context, e.nameAr, e.nameEn)} · ${appText(context, 'رقم', 'No.')} ${h.number} · ${d.sections[h.book] ?? ''}',
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
