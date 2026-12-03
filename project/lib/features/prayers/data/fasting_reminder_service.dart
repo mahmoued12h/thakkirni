@@ -14,6 +14,8 @@ class FastingReminderService {
 
   static const _mondayThursdayKey = 'fasting_monday_thursday_enabled';
   static const _whiteDaysKey = 'fasting_white_days_enabled';
+  static const _occasionsKey = 'fasting_occasions_enabled';
+  static const _occasionIdBase = 45500;
   static const _noteKey = 'fasting_last_scheduled_note';
   static const _idMonday = 45201;
   static const _idThursday = 45202;
@@ -54,6 +56,14 @@ class FastingReminderService {
   Future<bool> whiteDaysEnabled() async =>
       (await SharedPreferences.getInstance()).getBool(_whiteDaysKey) ?? false;
 
+  Future<bool> occasionsEnabled() async =>
+      (await SharedPreferences.getInstance()).getBool(_occasionsKey) ?? false;
+
+  Future<void> setOccasionsEnabled(bool value) async {
+    await (await SharedPreferences.getInstance()).setBool(_occasionsKey, value);
+    await reschedule();
+  }
+
   Future<void> setMondayThursdayEnabled(bool value) async {
     await (await SharedPreferences.getInstance()).setBool(
       _mondayThursdayKey,
@@ -71,12 +81,16 @@ class FastingReminderService {
     await initialize();
     final weekly = await mondayThursdayEnabled();
     final white = await whiteDaysEnabled();
+    final occasions = await occasionsEnabled();
+    for (var i = 0; i < 8; i++) {
+      await _notifications.cancel(_occasionIdBase + i);
+    }
     await _notifications.cancel(_idMonday);
     await _notifications.cancel(_idThursday);
     for (var i = 0; i < 65; i++) {
       await _notifications.cancel(_whiteDayIdBase + i);
     }
-    if (!weekly && !white) return;
+    if (!weekly && !white && !occasions) return;
 
     const details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -137,6 +151,23 @@ class FastingReminderService {
         );
       }
     }
+    if (occasions) {
+      final items = upcomingOccasionReminders(current);
+      for (var i = 0; i < items.length && i < 8; i++) {
+        final item = items[i];
+        await _notifications.zonedSchedule(
+          _occasionIdBase + i,
+          item.title,
+          item.body,
+          tz.TZDateTime.from(item.reminderAt, tz.local),
+          details,
+          androidScheduleMode: mode,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          payload: 'fasting_occasion',
+        );
+      }
+    }
     final stamp = current
         .toIso8601String()
         .substring(0, 16)
@@ -173,7 +204,9 @@ class FastingReminderService {
   /// alarms are one-off and only cover about two months). Never asks for
   /// permission when both are off.
   Future<void> refreshIfEnabled() async {
-    if (await mondayThursdayEnabled() || await whiteDaysEnabled()) {
+    if (await mondayThursdayEnabled() ||
+        await whiteDaysEnabled() ||
+        await occasionsEnabled()) {
       await reschedule();
     }
   }
@@ -187,6 +220,29 @@ class FastingReminderService {
     var days = (weekday - now.weekday) % 7;
     var result = DateTime(now.year, now.month, now.day + days, 20);
     if (!result.isAfter(now)) result = result.add(const Duration(days: 7));
+    return result;
+  }
+
+  /// Evening-before reminders for the day of Arafah (9 Dhul Hijjah) and
+  /// Ashura (10 Muharram) on the approximate calculated calendar, over the next
+  /// year. No rulings or rewards are attached.
+  static List<OccasionReminder> upcomingOccasionReminders(DateTime now) {
+    final result = <OccasionReminder>[];
+    for (var offset = 1; offset <= 400; offset++) {
+      final date = DateTime(now.year, now.month, now.day + offset);
+      final h = HijriDate.fromGregorian(date);
+      final isArafah = h.month == 12 && h.day == 9;
+      final isAshura = h.month == 1 && h.day == 10;
+      if (!isArafah && !isAshura) continue;
+      final reminder = DateTime(date.year, date.month, date.day - 1, 20);
+      if (!reminder.isAfter(now)) continue;
+      result.add(OccasionReminder(
+        reminderAt: reminder,
+        title: isArafah ? 'غدًا يوم عرفة' : 'غدًا يوم عاشوراء',
+        body: (isArafah ? 'يوم عرفة' : 'يوم عاشوراء') +
+            ' غدًا بحسب التقويم الحسابي التقريبي؛ إن كنت تنوي الصيام فاستعد له.',
+      ));
+    }
     return result;
   }
 
@@ -223,4 +279,15 @@ class WhiteDayReminder {
   final DateTime fastingDate;
   final DateTime reminderAt;
   final int hijriDay;
+}
+
+class OccasionReminder {
+  const OccasionReminder({
+    required this.reminderAt,
+    required this.title,
+    required this.body,
+  });
+  final DateTime reminderAt;
+  final String title;
+  final String body;
 }

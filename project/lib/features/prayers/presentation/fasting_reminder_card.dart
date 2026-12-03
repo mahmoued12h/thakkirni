@@ -17,7 +17,7 @@ class FastingReminderCard extends ConsumerStatefulWidget {
 }
 
 class _FastingReminderCardState extends ConsumerState<FastingReminderCard> {
-  bool _weekly = false, _white = false, _loading = true, _saving = false;
+  bool _weekly = false, _white = false, _occasions = false, _loading = true, _saving = false;
   String? _note;
 
   @override
@@ -32,6 +32,7 @@ class _FastingReminderCardState extends ConsumerState<FastingReminderCard> {
       await service.initialize();
       _weekly = await service.mondayThursdayEnabled();
       _white = await service.whiteDaysEnabled();
+      _occasions = await service.occasionsEnabled();
       _note = await service.lastScheduledNote();
     } catch (_) {
       if (mounted)
@@ -43,17 +44,19 @@ class _FastingReminderCardState extends ConsumerState<FastingReminderCard> {
     }
   }
 
-  Future<void> _save({bool? weekly, bool? white}) async {
-    final oldWeekly = _weekly, oldWhite = _white;
+  Future<void> _save({bool? weekly, bool? white, bool? occasions}) async {
+    final oldWeekly = _weekly, oldWhite = _white, oldOccasions = _occasions;
     setState(() {
       if (weekly != null) _weekly = weekly;
       if (white != null) _white = white;
+      if (occasions != null) _occasions = occasions;
       _saving = true;
     });
     try {
       final service = ref.read(fastingReminderServiceProvider);
       if (weekly != null) await service.setMondayThursdayEnabled(weekly);
       if (white != null) await service.setWhiteDaysEnabled(white);
+      if (occasions != null) await service.setOccasionsEnabled(occasions);
       _note = await service.lastScheduledNote();
       if (mounted) setState(() {});
     } catch (_) {
@@ -61,6 +64,7 @@ class _FastingReminderCardState extends ConsumerState<FastingReminderCard> {
         setState(() {
           _weekly = oldWeekly;
           _white = oldWhite;
+          _occasions = oldOccasions;
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تعذر حفظ إعدادات تذكير الصيام.')),
@@ -123,6 +127,16 @@ class _FastingReminderCardState extends ConsumerState<FastingReminderCard> {
                 title: const Text('الأيام البيض (١٣ و١٤ و١٥)'),
                 subtitle: const Text(
                   'الحساب هجري تقريبي وقد يختلف عن إعلان الرؤية المحلية.',
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _occasions,
+                onChanged: _saving ? null : (v) => _save(occasions: v),
+                title: const Text('يوم عرفة وعاشوراء'),
+                subtitle: const Text(
+                  'تذكير مساء اليوم السابق، بالحساب الهجري التقريبي.',
                 ),
               ),
               if (_note != null)
