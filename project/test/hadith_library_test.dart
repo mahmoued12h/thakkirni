@@ -7,6 +7,25 @@ void main() {
     expect(normalizeArabic('إِنَّمَا الأَعْمَالُ'), normalizeArabic('انما الاعمال'));
   });
 
+  test('normalizeArabic unifies hamza, taa marbuta and yaa variants', () {
+    expect(normalizeArabic('مُؤْمِنَةٌ'), normalizeArabic('مومنه'));
+    expect(normalizeArabic('الصَّلَاةِ'), normalizeArabic('الصلاه'));
+    expect(normalizeArabic('رَئِيس'), normalizeArabic('رييس'));
+  });
+
+  test('parseEditionJson hides records with corrupted characters and counts them', () {
+    final raw = jsonEncode({
+      'metadata': {'sections': {'1': 'Faith'}},
+      'hadiths': [
+        {'hadithnumber': 1, 'text': 'نَصٌّ سليم', 'reference': {'book': 1, 'hadith': 1}},
+        {'hadithnumber': 2, 'text': 'نص \u{FFFD}تالف', 'reference': {'book': 1, 'hadith': 2}},
+      ],
+    });
+    final e = parseEditionJson(raw);
+    expect(e.entries.length, 1);
+    expect(e.skippedCorrupt, 1);
+  });
+
   test('parseEditionJson keeps text verbatim and skips empty records', () {
     final raw = jsonEncode({
       'metadata': {'sections': {'0': '', '1': 'Faith'}},

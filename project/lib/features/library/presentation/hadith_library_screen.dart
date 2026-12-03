@@ -214,6 +214,8 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
   SmartSearchIndex? _index;
   List<String> _suggestions = const [];
   static const _maxShown = 150;
+  static const _page = 15;
+  int _limit = _page;
 
   @override
   void dispose() {
@@ -236,41 +238,60 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
 
   List<HadithEntry> _filtered() {
     final d = _data!;
-    final words = normalizeArabic(_query.trim())
-        .split(RegExp(r'\s+'))
-        .where((w) => w.length > 1)
-        .toList();
-    final pool = <HadithEntry>[
-      for (final h in d.entries)
-        if (_book == null || h.book == _book) h,
-    ];
+    final qNorm = normalizeArabic(_query.trim())
+        .replaceAll(RegExp(r'\s+'), ' ');
+    final words = qNorm.split(' ').where((w) => w.length > 1).toList();
+    bool inBook(HadithEntry h) => _book == null || h.book == _book;
     if (words.isEmpty) {
       _suggestions = const [];
-      return pool.take(_maxShown).toList();
+      return [
+        for (final h in d.entries)
+          if (inBook(h)) h,
+      ].take(_maxShown).toList();
     }
-    // Exact words first (every word present), then the smart index: stems,
-    // topic words, spelling mistakes. The index is built once, on first search.
-    final need = (words.length / 2).ceil();
-    final exact = <HadithEntry>[];
-    for (final h in pool) {
-      var score = 0;
-      for (final w in words) {
-        if (h.normalized.contains(w)) score++;
-      }
-      if (score >= need && score == words.length) exact.add(h);
-      if (exact.length >= _maxShown) break;
-    }
+    // Ranking, best first: (1) the whole typed phrase appears in the text,
+    // (2) every word appears, ordered by the smart index score, (3) the smart
+    // index's closest matches (stems, topic words, spelling mistakes), (4) any
+    // other every-word match. The index is built once, on first search.
     final index = _index ??= SmartSearchIndex([
       for (var i = 0; i < d.entries.length; i++)
         SearchDoc(id: '$i', text: d.entries[i].text),
     ]);
-    final out = [...exact];
-    final seen = exact.toSet();
-    for (final hit in index.search(_query, limit: 200)) {
-      final entry = d.entries[int.parse(hit.doc.id)];
-      if (_book != null && entry.book != _book) continue;
-      if (seen.add(entry)) out.add(entry);
-      if (out.length >= _maxShown) break;
+    final hits = <HadithEntry>[];
+    for (final hit in index.search(_query, limit: 300)) {
+      final e = d.entries[int.parse(hit.doc.id)];
+      if (inBook(e)) hits.add(e);
+    }
+    bool allWords(HadithEntry h) => words.every(h.normalized.contains);
+    final out = <HadithEntry>[];
+    final seen = <HadithEntry>{};
+    void add(Iterable<HadithEntry> xs) {
+      for (final h in xs) {
+        if (out.length >= _maxShown) return;
+        if (seen.add(h)) out.add(h);
+      }
+    }
+
+    if (qNorm.length > 2) {
+      final phrase = <HadithEntry>[];
+      for (final h in d.entries) {
+        if (inBook(h) && h.normalized.contains(qNorm)) phrase.add(h);
+        if (phrase.length >= 60) break;
+      }
+      final rank = {for (var i = 0; i < hits.length; i++) hits[i]: i};
+      phrase.sort((x, y) => (rank[x] ?? 9999).compareTo(rank[y] ?? 9999));
+      add(phrase);
+    }
+    add(hits.where(allWords));
+    add(hits);
+    if (out.length < _maxShown) {
+      var n = 0;
+      for (final h in d.entries) {
+        if (inBook(h) && allWords(h)) {
+          add([h]);
+          if (++n >= 60) break;
+        }
+      }
     }
     _suggestions = out.length < 8
         ? index.suggestions(_query, max: 4)
@@ -306,7 +327,9 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
       );
     }
     final d = _data!;
-    final shown = _filtered();
+    final all = _filtered();
+    final shown = all.take(_limit).toList();
+    final hasMore = all.length > shown.length;
     final books = d.sections.keys.toList()..sort();
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -324,7 +347,10 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
                   'Search the text (diacritics ignored)',
                 ),
               ),
-              onChanged: (v) => setState(() => _query = v),
+              onChanged: (v) => setState(() {
+                _query = v;
+                _limit = _page;
+              }),
             ),
           ),
           if (_suggestions.isNotEmpty)
@@ -341,7 +367,10 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
                       label: Text(sug),
                       onPressed: () {
                         _ctl.text = sug;
-                        setState(() => _query = sug);
+                        setState(() {
+                          _query = sug;
+                          _limit = _page;
+                        });
                       },
                     ),
                 ],
@@ -361,7 +390,10 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
                   child: ChoiceChip(
                     label: Text(appText(context, 'كل الكتب', 'All books')),
                     selected: _book == null,
-                    onSelected: (_) => setState(() => _book = null),
+                    onSelected: (_) => setState(() {
+                      _book = null;
+                      _limit = _page;
+                    }),
                   ),
                 ),
                 for (final b in books)
@@ -374,7 +406,10 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
                       child: ChoiceChip(
                         label: Text('$b. ${d.sections[b]}'),
                         selected: _book == b,
-                        onSelected: (_) => setState(() => _book = b),
+                        onSelected: (_) => setState(() {
+                          _book = b;
+                          _limit = _page;
+                        }),
                       ),
                     ),
               ],
@@ -387,8 +422,8 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
               child: Text(
                 appText(
                   context,
-                  'النتائج المعروضة: ${shown.length}${shown.length >= _maxShown ? ' (أول $_maxShown)' : ''} · قيد المراجعة',
-                  'Showing ${shown.length}${shown.length >= _maxShown ? ' (first $_maxShown)' : ''} · pending review',
+                  'الأقرب لبحثك: ${shown.length} من ${all.length} · قيد المراجعة',
+                  'Closest to your search: ${shown.length} of ${all.length} · pending review',
                 ),
                 style: Theme.of(context).textTheme.labelSmall,
               ),
@@ -416,8 +451,19 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: shown.length,
+                    itemCount: shown.length + (hasMore ? 1 : 0),
                     itemBuilder: (context, i) {
+                      if (i >= shown.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: OutlinedButton(
+                            onPressed: () => setState(() => _limit += _page),
+                            child: Text(
+                              appText(context, 'عرض المزيد', 'Show more'),
+                            ),
+                          ),
+                        );
+                      }
                       final h = shown[i];
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),

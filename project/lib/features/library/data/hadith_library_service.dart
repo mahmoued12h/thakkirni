@@ -111,6 +111,12 @@ String normalizeArabic(String input) {
     if ((r >= 0x064B && r <= 0x065F) || r == 0x0670 || r == 0x0640) continue;
     if (r == 0x0622 || r == 0x0623 || r == 0x0625 || r == 0x0671) {
       b.writeCharCode(0x0627);
+    } else if (r == 0x0624) {
+      b.writeCharCode(0x0648);
+    } else if (r == 0x0626) {
+      b.writeCharCode(0x064A);
+    } else if (r == 0x0621) {
+      continue;
     } else if (r == 0x0649) {
       b.writeCharCode(0x064A);
     } else if (r == 0x0629) {
