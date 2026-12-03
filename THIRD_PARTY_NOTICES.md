@@ -32,3 +32,8 @@ project/assets/data/world_cities.tsv and world_countries.tsv are derived from Ge
 
 ## Prayer-time and Qibla test references
 project/test/fixtures/aladhan_reference.json holds times fetched from the public Aladhan API (https://aladhan.com/prayer-times-api) once, as a cross-check only; the app does not call it. solver_reference.py is the astronomical solver written for the tests (NOAA/Meeus equations).
+
+
+## OpenDua (transliteration and English translation of Hisn al-Muslim)
+
+assets/library/hisn_en.json is a reduced extract (transliteration and English translation, keyed by Hisn al-Muslim entry number) of the OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua makes no ownership claim over the underlying religious texts. Not scholarly reviewed; the review flag stays "pending review". Removable on objection.

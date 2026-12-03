@@ -45,3 +45,7 @@ Per-ayah recordings of Mahmoud Khalil Al-Husary (Murattal and Mujawwad), Abdul B
 
 ## Tafsir (assets/tafsir)
 - التفسير الميسر (Al-Tafsir al-Muyassar), King Fahd Glorious Quran Printing Complex. Obtained from QuranEnc.com (key arabic_moyassar, SQLite download, 6,236 ayat, 2026-12-03) and bundled without modification. QuranEnc permits download and republication on these terms: no modification, addition or deletion; clear credit to the publisher and QuranEnc.com; version stated; transcript information kept; notes sent to the source; updates followed; no inappropriate advertising (quranenc.com terms page, read 2026-12-03). Credit is shown on the tafsir sheet. The app does not claim scholarly review of any content.
+
+## OpenDua (transliteration and English translation of Hisn al-Muslim)
+
+assets/library/hisn_en.json is a reduced extract (transliteration and English translation, keyed by Hisn al-Muslim entry number) of the OpenDua dataset v0.0.4 (https://opendua.org), by Ihsan Labs at the Human Development Fund, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua makes no ownership claim over the underlying religious texts. Not scholarly reviewed; the review flag stays "pending review". Removable on objection.

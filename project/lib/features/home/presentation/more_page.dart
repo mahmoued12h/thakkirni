@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../audio/audio_manager_screen.dart';
 import '../../backup/backup_screen.dart';
 import '../../calendar/presentation/hijri_calendar_screen.dart';
+import '../../hifz/hifz_screen.dart';
+import '../../library/presentation/duas_screen.dart';
 import '../../library/presentation/islamic_library_screen.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import '../../ramadan/ramadan_screen.dart';
@@ -49,9 +51,11 @@ class MorePage extends StatelessWidget {
         Text('المزيد', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         heading('القرآن'),
         item(Icons.headphones_rounded, 'التلاوات', () => nav.push(_page(const AudioManagerScreen())), subtitle: 'اختر القارئ ونزّل السور'),
+        item(Icons.psychology_alt_rounded, 'حفظ القرآن', () => nav.push(_page(const HifzScreen())), subtitle: 'تكرار وتسميع وإخفاء ومراجعة'),
         item(Icons.auto_stories_rounded, 'قصص القرآن', () => nav.push(_page(const StoriesScreen()))),
         heading('المكتبة'),
         item(Icons.local_library_rounded, 'المكتبة الإسلامية', () => nav.push(_page(const IslamicLibraryScreen())), subtitle: 'الأربعون النووية والقدسية ورياض الصالحين وحصن المسلم'),
+        item(Icons.front_hand_rounded, 'الأدعية', () => nav.push(_page(const DuasScreen())), subtitle: 'حصن المسلم بالنطق والترجمة، وآيات «رَبَّنَا»'),
         heading('العبادة'),
         item(Icons.nights_stay_rounded, 'وضع رمضان', () => nav.push(_page(const RamadanScreen()))),
         item(Icons.calculate_rounded, 'حاسبة الزكاة', () => nav.push(_page(const ZakatScreen()))),
