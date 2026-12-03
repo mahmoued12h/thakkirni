@@ -5,7 +5,9 @@ import '../../sources/presentation/sources_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import '../../../core/native/native_bridge.dart';
+
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -199,108 +201,129 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  '${ayah.surahNameAr} · ${appText(context, 'آية', 'Ayah')} ${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-              AyahAudioSection(surah: ayah.surah, ayah: ayah.ayah),
-              ListTile(
-                leading: const Icon(Icons.menu_book_outlined),
-                title: const Text('التفسير'),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showTafsirSheet(
-                    context,
-                    surah: ayah.surah,
-                    ayah: ayah.ayah,
-                    surahName: ayah.surahNameAr,
-                    onOpenSurah: (m) {
-                      final repo = _repo;
-                      if (repo == null || !mounted) return;
-                      final list = [
-                        for (final r in repo.records)
-                          if (r.surah == ayah.surah) (r.ayah, r.uthmani.replaceFirst(_endMarker, '').trim()),
-                      ];
-                      Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => SurahTafsirScreen(surah: ayah.surah, surahName: ayah.surahNameAr, mufassir: m, ayat: list),
-                      ));
-                    },
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(
-                  data.isBookmarked(ayah.surah, ayah.ayah)
-                      ? Icons.bookmark_remove_outlined
-                      : Icons.bookmark_add_outlined,
-                ),
-                title: Text(
-                  data.isBookmarked(ayah.surah, ayah.ayah)
-                      ? appText(context, 'حذف العلامة', 'Remove bookmark')
-                      : appText(context, 'حفظ علامة هنا', 'Bookmark this ayah'),
-                ),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _toggleBookmark(ayah);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.play_circle_outline),
-                title: Text(
-                  appText(
-                    context,
-                    'متابعة القراءة من هنا',
-                    'Resume reading from here',
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    '${ayah.surahNameAr} · ${appText(context, 'آية', 'Ayah')} ${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
-                onTap: () async {
-                  Navigator.pop(sheetContext);
-                  await data.saveLastPage(ayah.page);
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        appText(
-                          context,
-                          'سنفتح المصحف من هذه الصفحة المرة القادمة',
-                          'The Mushaf will open at this page next time',
+                AyahAudioSection(surah: ayah.surah, ayah: ayah.ayah),
+                ListTile(
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: const Text('التفسير'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    showTafsirSheet(
+                      context,
+                      surah: ayah.surah,
+                      ayah: ayah.ayah,
+                      surahName: ayah.surahNameAr,
+                      onOpenSurah: (m) {
+                        final repo = _repo;
+                        if (repo == null || !mounted) return;
+                        final list = [
+                          for (final r in repo.records)
+                            if (r.surah == ayah.surah)
+                              (
+                                r.ayah,
+                                r.uthmani.replaceFirst(_endMarker, '').trim(),
+                              ),
+                        ];
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SurahTafsirScreen(
+                              surah: ayah.surah,
+                              surahName: ayah.surahNameAr,
+                              mufassir: m,
+                              ayat: list,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    data.isBookmarked(ayah.surah, ayah.ayah)
+                        ? Icons.bookmark_remove_outlined
+                        : Icons.bookmark_add_outlined,
+                  ),
+                  title: Text(
+                    data.isBookmarked(ayah.surah, ayah.ayah)
+                        ? appText(context, 'حذف العلامة', 'Remove bookmark')
+                        : appText(
+                            context,
+                            'حفظ علامة هنا',
+                            'Bookmark this ayah',
+                          ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _toggleBookmark(ayah);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.play_circle_outline),
+                  title: Text(
+                    appText(
+                      context,
+                      'متابعة القراءة من هنا',
+                      'Resume reading from here',
+                    ),
+                  ),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    await data.saveLastPage(ayah.page);
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          appText(
+                            context,
+                            'سنفتح المصحف من هذه الصفحة المرة القادمة',
+                            'The Mushaf will open at this page next time',
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.copy_rounded),
-                title: Text(appText(context, 'نسخ الآية', 'Copy ayah')),
-                onTap: () async {
-                  Navigator.pop(sheetContext);
-                  final text = ayah.uthmani.replaceFirst(_endMarker, '').trim();
-                  await Clipboard.setData(
-                    ClipboardData(
-                      text:
-                          '$text ﴿${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}﴾\n${ayah.surahNameAr}',
-                    ),
-                  );
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(appText(context, 'تم النسخ', 'Copied')),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.copy_rounded),
+                  title: Text(appText(context, 'نسخ الآية', 'Copy ayah')),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    final text = ayah.uthmani
+                        .replaceFirst(_endMarker, '')
+                        .trim();
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text:
+                            '$text ﴿${localizeDigits(ayah.ayah.toString(), arabicLocale: true)}﴾\n${ayah.surahNameAr}',
+                      ),
+                    );
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(appText(context, 'تم النسخ', 'Copied')),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
