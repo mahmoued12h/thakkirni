@@ -51,18 +51,29 @@ class TasbihController extends StateNotifier<TasbihState> {
     _writeQueue = _writeQueue.then((_) => job()).catchError((Object _) {});
   }
 
+  /// A default dhikr the user edited keeps its id (so logs stay together) and
+  /// takes its text and target from an 'ovr_<id>' row in CustomDhikrPhrases.
+  Future<DhikrPhrase> applyOverride(DhikrPhrase phrase) async {
+    if (!defaultDhikrPhrases.any((d) => d.id == phrase.id)) return phrase;
+    final db = ref.read(appDatabaseProvider);
+    final row = await (db.select(db.customDhikrPhrases)..where((t) => t.phraseId.equals('ovr_${phrase.id}'))).getSingleOrNull();
+    if (row == null) return phrase;
+    return DhikrPhrase(id: phrase.id, text: row.phraseText, target: row.target);
+  }
+
   Future<void> _restoreInitial() async {
-    final phrase = state.phrase;
+    final phrase = await applyOverride(state.phrase);
     final generation = _selectionGeneration;
     final db = ref.read(appDatabaseProvider);
     final count = await db.loadTasbihSessionCount(phrase.id);
     final total = await db.todayDhikrTotal(phrase.id);
     if (mounted && generation == _selectionGeneration && state.phrase.id == phrase.id) {
-      state = state.copyWith(count: count, laps: total ~/ phrase.target, total: total);
+      state = state.copyWith(phrase: phrase, count: count, laps: total ~/ phrase.target, total: total);
     }
   }
 
-  Future<void> selectPhrase(DhikrPhrase phrase) async {
+  Future<void> selectPhrase(DhikrPhrase chosen) async {
+    final phrase = await applyOverride(chosen);
     final generation = ++_selectionGeneration;
     // Let pending writes finish so the restored count is the saved one.
     await _writeQueue;

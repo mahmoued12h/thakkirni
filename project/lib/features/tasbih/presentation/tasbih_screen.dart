@@ -148,53 +148,103 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     super.dispose();
   }
 
-  Future<void> _addPhrase() async {
-    final textController = TextEditingController();
-    var target = 33;
+  /// Dialog for adding or editing a dhikr: free text and a free numeric target.
+  Future<({String text, int target})?> _phraseDialog({
+    required String title,
+    String initialText = '',
+    int initialTarget = 33,
+    VoidCallback? onRestore,
+  }) async {
+    final textController = TextEditingController(text: initialText);
+    final targetController = TextEditingController(text: initialTarget.toString());
     final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إضافة ذكر جديد'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: textController,
-                autofocus: true,
-                textDirection: TextDirection.rtl,
-                maxLength: 180,
-                decoration: const InputDecoration(labelText: 'نص الذكر', hintText: 'اكتب الذكر كما تريد'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: textController,
+              autofocus: true,
+              textDirection: TextDirection.rtl,
+              maxLength: 180,
+              decoration: const InputDecoration(labelText: 'نص الذكر', hintText: 'اكتب الذكر كما تريد'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: targetController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'هدف الحلقة (أي عدد)'),
+            ),
+            if (onRestore != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext, false);
+                    onRestore();
+                  },
+                  child: const Text('استعادة الافتراضي'),
+                ),
               ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<int>(
-                value: target,
-                decoration: const InputDecoration(labelText: 'هدف الحلقة'),
-                items: const [33, 99, 100, 1000]
-                    .map((v) => DropdownMenuItem(value: v, child: Text('$v مرة')))
-                    .toList(),
-                onChanged: (v) => setDialogState(() => target = v ?? 33),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
           ],
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
+        ],
       ),
     );
-    final phraseText = textController.text.trim();
+    final text = textController.text.trim();
+    final target = int.tryParse(targetController.text.trim().replaceAll(RegExp(r'[^0-9]'), '')) ?? 33;
     textController.dispose();
-    if (result != true || phraseText.isEmpty) return;
+    targetController.dispose();
+    if (result != true || text.isEmpty || target < 1) return null;
+    return (text: text, target: target.clamp(1, 100000));
+  }
+
+  Future<void> _addPhrase() async {
+    final res = await _phraseDialog(title: 'إضافة ذكر جديد');
+    if (res == null) return;
     final id = 'custom_${_uuid.v4()}';
-    await ref.read(appDatabaseProvider).into(ref.read(appDatabaseProvider).customDhikrPhrases).insert(
+    final db = ref.read(appDatabaseProvider);
+    await db.into(db.customDhikrPhrases).insert(
       CustomDhikrPhrasesCompanion.insert(
-        phraseId: id, phraseText: phraseText, target: drift.Value(target), createdAt: DateTime.now(),
+        phraseId: id, phraseText: res.text, target: drift.Value(res.target), createdAt: DateTime.now(),
       ),
     );
     await ref.read(tasbihControllerProvider.notifier).selectPhrase(
-      DhikrPhrase(id: id, text: phraseText, target: target),
+      DhikrPhrase(id: id, text: res.text, target: res.target),
+    );
+  }
+
+  /// Edit the current dhikr. Custom ones update in place; defaults get an
+  /// 'ovr_<id>' override row, and "restore default" deletes it.
+  Future<void> _editCurrent() async {
+    final current = ref.read(tasbihControllerProvider).phrase;
+    final db = ref.read(appDatabaseProvider);
+    final isDefault = defaultDhikrPhrases.any((d) => d.id == current.id);
+    final res = await _phraseDialog(
+      title: 'تعديل الذكر',
+      initialText: current.text,
+      initialTarget: current.target,
+      onRestore: isDefault
+          ? () async {
+              await (db.delete(db.customDhikrPhrases)..where((t) => t.phraseId.equals('ovr_${current.id}'))).go();
+              await ref.read(tasbihControllerProvider.notifier).selectPhrase(defaultDhikrPhrases.firstWhere((d) => d.id == current.id));
+            }
+          : null,
+    );
+    if (res == null) return;
+    final rowId = isDefault ? 'ovr_${current.id}' : current.id;
+    await db.into(db.customDhikrPhrases).insertOnConflictUpdate(
+      CustomDhikrPhrasesCompanion.insert(
+        phraseId: rowId, phraseText: res.text, target: drift.Value(res.target), createdAt: DateTime.now(),
+      ),
+    );
+    await ref.read(tasbihControllerProvider.notifier).selectPhrase(
+      DhikrPhrase(id: current.id, text: res.text, target: res.target),
     );
   }
 
@@ -253,7 +303,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                   underline: const SizedBox.shrink(),
                   style:  TextStyle(color: context.pal.onHero, fontSize: 16),
                   items: [
-                    ...defaultDhikrPhrases.map((p) => DropdownMenuItem(value: p, child: Text(p.text))),
+                    ...defaultDhikrPhrases.map((p) => DropdownMenuItem(value: p, child: Text(p.id == state.phrase.id ? state.phrase.text : p.text))),
                     if (!defaultDhikrPhrases.any((p) => p.id == state.phrase.id))
                       DropdownMenuItem(value: state.phrase, child: Text(state.phrase.text)),
                   ],
@@ -263,7 +313,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 StreamBuilder<List<CustomDhikrPhrase>>(
                   stream: customPhrases,
                   builder: (context, snapshot) {
-                    final custom = snapshot.data ?? [];
+                    final custom = (snapshot.data ?? []).where((r) => !r.phraseId.startsWith('ovr_')).toList();
                     return Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 6,
@@ -272,6 +322,11 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                           onPressed: _addPhrase,
                           icon:  Icon(Icons.add_circle_outline, color: context.pal.onHero),
                           label: Text(appText(context, 'إضافة ذكر', 'Add dhikr'), style: TextStyle(color: context.pal.onHero)),
+                        ),
+                        TextButton.icon(
+                          onPressed: _editCurrent,
+                          icon: Icon(Icons.edit_outlined, color: context.pal.onHero),
+                          label: Text(appText(context, 'تعديل الذكر', 'Edit dhikr'), style: TextStyle(color: context.pal.onHero)),
                         ),
                         ...custom.map((p) => InputChip(
                           label: Text(p.phraseText, overflow: TextOverflow.ellipsis),
