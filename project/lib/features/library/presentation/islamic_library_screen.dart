@@ -78,6 +78,7 @@ const _shelves = <_Shelf>[
   ]),
   _Shelf('الجنة والنار', [
     _Entry('takhwif', 'التخويف من النار'),
+    _Entry('hadi_arwah', 'حادي الأرواح (مقتطف: ٥ أبواب)'),
   ]),
   _Shelf('الأذكار والأدعية', [
     _Entry('hisn', 'حصن المسلم'),
