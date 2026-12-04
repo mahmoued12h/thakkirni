@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'hadith_text_fixes.dart';
+
 /// A pinned, checksummed edition of a hadith collection.
 /// Source: https://github.com/fawazahmed0/hadith-api (repository licence: Unlicense).
 /// Text provenance of the dataset is NOT independently verified and nothing
@@ -96,12 +98,21 @@ class HadithEntry {
 }
 
 class LoadedEdition {
-  const LoadedEdition(this.entries, this.sections, {this.skippedCorrupt = 0});
+  const LoadedEdition(
+    this.entries,
+    this.sections, {
+    this.skippedCorrupt = 0,
+    this.repairedCorrupt = 0,
+  });
   final List<HadithEntry> entries;
   final Map<int, String> sections;
 
-  /// Records left out because the source text contains corrupted characters.
+  /// Records left out because the source text contains corrupted characters
+  /// and no cross-checked repair exists.
   final int skippedCorrupt;
+
+  /// Records whose corrupted characters were repaired from a second copy.
+  final int repairedCorrupt;
 }
 
 /// Removes tashkeel and unifies alef/yaa/taa-marbuta forms for searching only.
@@ -129,8 +140,14 @@ String normalizeArabic(String input) {
 }
 
 /// Parses the edition JSON. Empty-text records are skipped (the source has
-/// some placeholders). Text is kept verbatim.
-LoadedEdition parseEditionJson(String raw) {
+/// some placeholders). Text is kept verbatim, except that a record whose text
+/// carries U+FFFD replacement characters is repaired from [fixes] when a
+/// cross-checked replacement exists for its number; otherwise it is skipped.
+LoadedEdition parseEditionJson(
+  String raw, {
+  String editionId = '',
+  Map<String, Map<int, String>> fixes = kHadithTextFixes,
+}) {
   final data = jsonDecode(raw) as Map<String, dynamic>;
   final meta = (data['metadata'] as Map<String, dynamic>?) ?? const {};
   final secRaw = (meta['sections'] as Map<String, dynamic>?) ?? const {};
@@ -139,27 +156,40 @@ LoadedEdition parseEditionJson(String raw) {
     final i = int.tryParse(k);
     if (i != null) sections[i] = (v as String).trim();
   });
+  final editionFixes = fixes[editionId] ?? const <int, String>{};
   final out = <HadithEntry>[];
   var skipped = 0;
+  var repaired = 0;
   for (final item in (data['hadiths'] as List<dynamic>)) {
     final m = item as Map<String, dynamic>;
-    final text = (m['text'] as String? ?? '').trim();
+    var text = (m['text'] as String? ?? '').trim();
     if (text.isEmpty) continue;
     if (text.contains('\u{FFFD}')) {
-      skipped++;
-      continue;
+      final number = (m['hadithnumber'] as num?)?.toInt() ?? 0;
+      final fix = editionFixes[number];
+      if (fix == null) {
+        skipped++;
+        continue;
+      }
+      text = text.replaceFirst(RegExp('\u{FFFD}+'), fix);
+      if (text.contains('\u{FFFD}')) {
+        skipped++;
+        continue;
+      }
+      repaired++;
     }
     final ref = m['reference'] as Map<String, dynamic>?;
     final book = (ref?['book'] as num?)?.toInt() ?? 0;
     final number = (m['hadithnumber'] as num?)?.toInt() ?? 0;
     out.add(HadithEntry(number, book, text, normalizeArabic(text)));
   }
-  return LoadedEdition(out, sections, skippedCorrupt: skipped);
+  return LoadedEdition(out, sections,
+      skippedCorrupt: skipped, repairedCorrupt: repaired);
 }
 
-Future<LoadedEdition> _loadInIsolate(String path) async {
-  final raw = await File(path).readAsString();
-  return parseEditionJson(raw);
+Future<LoadedEdition> _loadInIsolate(List<String> args) async {
+  final raw = await File(args[0]).readAsString();
+  return parseEditionJson(raw, editionId: args[1]);
 }
 
 class HadithLibraryService {
@@ -224,6 +254,6 @@ class HadithLibraryService {
       await f.delete();
       throw const FormatException('checksum-mismatch');
     }
-    return compute(_loadInIsolate, f.path);
+    return compute(_loadInIsolate, <String>[f.path, e.id]);
   }
 }

@@ -429,6 +429,21 @@ class _HadithBrowserScreenState extends State<HadithBrowserScreen> {
               ),
             ),
           ),
+          if (d.repairedCorrupt > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  appText(
+                    context,
+                    'أُصلح نص ${d.repairedCorrupt} حديثًا كان المصدر فقد حرفًا أو تشكيلًا فيه، والمقابلة تمت على نسخة ثانية من الرواية نفسها. النص قيد المراجعة.',
+                    '${d.repairedCorrupt} hadith repaired where the source had lost a letter or a diacritic; cross-checked against a second copy of the same narration. Pending review.',
+                  ),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ),
           if (d.skippedCorrupt > 0)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
