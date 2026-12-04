@@ -16,6 +16,7 @@ terms those owners set.
 | KFGQPC Hafs v2.0 data | `project/assets/data/kfgqpc_hafs_v2/` | Publisher terms, no separate data license found | Provisional mirror copy. NOT GPL. See `KFGQPC_HAFS_V2_PROVISIONAL_NOTICE.txt`. |
 | Tanzil Uthmani text v1.1 | `project/assets/data/tanzil_*` | CC BY 3.0 with verbatim-only terms | Verbatim copies only, source credit and link to tanzil.net required. NOT GPL. See `TANZIL_NOTICE.txt`. |
 | Hadith/adhkar data | `project/assets/data/`, `project/review/` | CC0 1.0 (Jaguar16/open-hadith-data v1.1.0) | See `docs/HADITH_DATABASE_SOURCE_APPROVAL.md`. English translations are not imported. |
+| Ibn Rajab al-Hanbali, *al-Takhwif min al-Nar* (Arabic text) | `project/assets/library/takhwif.json` | No free licence identified; shipped credited and removable on objection | Transcribed from a digital edition at islamicbook.ws; not collated against a print; not scholarly reviewed. See `project/THIRD_PARTY_NOTICES.md`. |
 | Dart/Flutter packages | `project/pubspec.yaml` | MIT, BSD-2/3-Clause, Apache-2.0 | All GPL-3.0 compatible. |
 
 Review flags on Quran, hadith and adhkar content stay "pending" until a named

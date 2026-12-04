@@ -16,6 +16,7 @@ terms those owners set.
 | KFGQPC Hafs v2.0 data | `assets/data/kfgqpc_hafs_v2/` | Publisher terms, no separate data license found | Provisional mirror copy. NOT GPL. See `KFGQPC_HAFS_V2_PROVISIONAL_NOTICE.txt`. |
 | Tanzil Uthmani text v1.1 | `assets/data/tanzil_*` | CC BY 3.0 with verbatim-only terms | Verbatim copies only, source credit and link to tanzil.net required. NOT GPL. See `TANZIL_NOTICE.txt`. |
 | Hadith/adhkar data | `assets/data/`, `review/` | CC0 1.0 (Jaguar16/open-hadith-data v1.1.0) | See `docs/HADITH_DATABASE_SOURCE_APPROVAL.md`. English translations are not imported. |
+| Ibn Rajab al-Hanbali, *al-Takhwif min al-Nar* (Arabic text) | `assets/library/takhwif.json` | No free licence identified; shipped credited and removable on objection | Transcribed from a digital edition at islamicbook.ws, not collated against a printed copy, not scholarly reviewed. See below. |
 | Dart/Flutter packages | `pubspec.yaml` | MIT, BSD-2/3-Clause, Apache-2.0 | All GPL-3.0 compatible. |
 
 Review flags on Quran, hadith and adhkar content stay "pending" until a named
@@ -45,6 +46,10 @@ Per-ayah recordings of Mahmoud Khalil Al-Husary (Murattal and Mujawwad), Abdul B
 
 ## Tafsir (assets/tafsir)
 - التفسير الميسر (Al-Tafsir al-Muyassar), King Fahd Glorious Quran Printing Complex. Obtained from QuranEnc.com (key arabic_moyassar, SQLite download, 6,236 ayat, 2026-12-03) and bundled without modification. QuranEnc permits download and republication on these terms: no modification, addition or deletion; clear credit to the publisher and QuranEnc.com; version stated; transcript information kept; notes sent to the source; updates followed; no inappropriate advertising (quranenc.com terms page, read 2026-12-03). Credit is shown on the tafsir sheet. The app does not claim scholarly review of any content.
+
+## Ibn Rajab al-Hanbali, *al-Takhwif min al-Nar* (التخويف من النار)
+
+`assets/library/takhwif.json` holds the Arabic text of *al-Takhwif min al-Nar wa'l-Ta'rif bi-Hal Dar al-Bawar* by Ibn Rajab al-Hanbali, in 73 chapters. The text was transcribed from a digital edition published at islamicbook.ws (https://www.islamicbook.ws/amma/altkhwif-mn-alnar.html) and split into paragraphs; nothing was added, translated or abridged. No free licence covering that digital edition could be identified, so the text ships on the same credited, removable-on-objection basis the app's owner accepted for other accepted-risk content: it is removed on request of a rights holder. It has not been collated against a printed copy and is not scholarly reviewed; the review flag stays "pending review".
 
 ## OpenDua (transliteration and English translation of Hisn al-Muslim)
 

@@ -76,6 +76,9 @@ const _shelves = <_Shelf>[
     _Entry('qudsi40', 'الأربعون القدسية'),
     _Entry('riyadussalihin', 'رياض الصالحين'),
   ]),
+  _Shelf('الجنة والنار', [
+    _Entry('takhwif', 'التخويف من النار'),
+  ]),
   _Shelf('الأذكار والأدعية', [
     _Entry('hisn', 'حصن المسلم'),
     _Entry('adhkar_nawawi', 'الأذكار النووية'),
