@@ -55,4 +55,23 @@ void main() {
     }
     expect(File('assets/library/hadi_arwah.json').existsSync(), isTrue);
   });
+
+  test('the strip script lists the same data files as the build flag', () {
+    final script = File('tools/fdroid_flavour.py').readAsStringSync();
+    final block =
+        RegExp(r'DATA_IDS = \[(.*?)\]', dotAll: true).firstMatch(script);
+    expect(block, isNotNull, reason: 'DATA_IDS not found in the strip script');
+    final ids = RegExp(r'"([A-Za-z0-9_.]+)"')
+        .allMatches(block!.group(1)!)
+        .map((m) => m.group(1)!)
+        .toSet();
+    expect(ids, kFdroidExcludedDataFiles);
+  });
+
+  test('every excluded data file exists in assets/data today', () {
+    for (final name in kFdroidExcludedDataFiles) {
+      expect(File('assets/data/$name').existsSync(), isTrue,
+          reason: 'assets/data/$name');
+    }
+  });
 }

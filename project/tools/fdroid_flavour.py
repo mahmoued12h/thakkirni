@@ -19,6 +19,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "assets" / "library"
+DATA = ROOT / "assets" / "data"
+
+DATA_IDS = [
+    "approved_religious_content_batch_001.json",
+    "approved_religious_content_batch_002.json",
+    "approved_religious_content_batch_003.json",
+    "sahih_muslim_review.json",
+    "ADHKAR_DUA_HADITH_CANDIDATES.json",
+]
 
 IDS = [
     "nawawi40",
@@ -43,11 +52,18 @@ def main(argv: list[str]) -> int:
             if path.exists():
                 path.unlink()
                 removed.append(path.name)
+        for name in DATA_IDS:
+            path = DATA / name
+            if path.exists():
+                path.unlink()
+                removed.append(f"data/{name}")
         print(f"removed {len(removed)}: {', '.join(removed) or 'none'}")
         return 0
     if command == "restore":
-        subprocess.run(["git", "restore", "assets/library/"], cwd=ROOT, check=True)
-        print("restored assets/library/ from git")
+        subprocess.run(
+            ["git", "restore", "assets/library/", "assets/data/"], cwd=ROOT, check=True
+        )
+        print("restored assets/library/ and assets/data/ from git")
         return 0
     print(__doc__.strip().splitlines()[0], file=sys.stderr)
     print("usage: fdroid_flavour.py {strip|restore|list}", file=sys.stderr)

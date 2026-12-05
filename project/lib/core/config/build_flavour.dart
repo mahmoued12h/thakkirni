@@ -30,3 +30,14 @@ const Set<String> kFdroidExcludedLibraryIds = <String>{
 /// Whether a library entry may be shown and loaded in this build.
 bool libraryEntryAvailable(String id) =>
     !(kFdroidFlavour && kFdroidExcludedLibraryIds.contains(id));
+
+/// Files under assets/data/ that the F-Droid build leaves out: the athkar and
+/// hadith seed batches, the Sahih Muslim review set, and the candidate list.
+/// They carry the same texts as the shelves above.
+const Set<String> kFdroidExcludedDataFiles = <String>{
+  'approved_religious_content_batch_001.json',
+  'approved_religious_content_batch_002.json',
+  'approved_religious_content_batch_003.json',
+  'sahih_muslim_review.json',
+  'ADHKAR_DUA_HADITH_CANDIDATES.json',
+};
