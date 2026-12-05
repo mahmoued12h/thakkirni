@@ -19,6 +19,11 @@ class MainActivity : FlutterActivity() {
                             startService(Intent(applicationContext, AdhanService::class.java).setAction(AdhanNative.ACTION_STOP))
                             result.success(true)
                         }
+                        "alarmTest" -> result.success(AdhanNative.armAlarmTest(applicationContext, (call.argument<Int>("seconds") ?: 60)))
+                        "alarmStop" -> {
+                            startService(Intent(applicationContext, FajrAlarmService::class.java).setAction(AdhanNative.ACTION_ALARM_STOP))
+                            result.success(true)
+                        }
                         "keepAwake" -> {
                             val on = call.argument<Boolean>("on") ?: false
                             runOnUiThread {

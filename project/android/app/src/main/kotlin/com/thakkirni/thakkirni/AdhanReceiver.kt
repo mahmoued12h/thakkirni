@@ -27,6 +27,20 @@ class AdhanReceiver : BroadcastReceiver() {
                 }
                 if (!test) AdhanNative.armNext(context)
             }
+            AdhanNative.ACTION_ALARM_FIRE -> {
+                val at = intent.getLongExtra("t", 0L)
+                val late = System.currentTimeMillis() - at
+                AdhanNative.markFired(context, at)
+                if (late <= AdhanNative.MAX_LATE_ALARM_MS) {
+                    val svc = Intent(context, FajrAlarmService::class.java)
+                    try {
+                        if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(svc) else context.startService(svc)
+                    } catch (_: Exception) {
+                        // Background start refused; the system alarm clock still shows its own entry.
+                    }
+                }
+                AdhanNative.armNext(context)
+            }
             else -> AdhanNative.armNext(context)
         }
     }

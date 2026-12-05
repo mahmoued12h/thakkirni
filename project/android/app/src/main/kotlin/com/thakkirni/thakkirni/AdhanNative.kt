@@ -17,14 +17,23 @@ object AdhanNative {
     const val ACTION_FIRE = "com.thakkirni.thakkirni.ADHAN_FIRE"
     const val ACTION_STOP = "com.thakkirni.thakkirni.ADHAN_STOP"
     const val ACTION_ARM = "com.thakkirni.thakkirni.ADHAN_ARM"
+    const val ACTION_ALARM_FIRE = "com.thakkirni.thakkirni.FAJR_ALARM_FIRE"
+    const val ACTION_ALARM_STOP = "com.thakkirni.thakkirni.FAJR_ALARM_STOP"
+    const val ACTION_ALARM_SNOOZE = "com.thakkirni.thakkirni.FAJR_ALARM_SNOOZE"
     private const val FLUTTER_PREFS = "FlutterSharedPreferences"
     private const val PLAN_KEY = "flutter.adhan_native_plan_v1"
     private const val OWN_PREFS = "thakkirni_adhan_native"
     private const val KEY_LAST_FIRED = "last_fired"
     private const val REQ_NEXT = 7101
     private const val REQ_TEST = 7102
+    private const val REQ_ALARM_TEST = 7105
+    private const val REQ_ALARM_SNOOZE = 7106
     /** An alarm that fires later than this after its time (phone was off or asleep) is skipped. */
     const val MAX_LATE_MS = 10 * 60 * 1000L
+    /** A wake-up alarm still rings when the phone was off for up to this long. */
+    const val MAX_LATE_ALARM_MS = 30 * 60 * 1000L
+    /** Prayer id of the plain Fajr alarm inside the plan. */
+    const val FAJR_ALARM = "fajr_alarm"
 
     data class Entry(val at: Long, val prayer: String, val arabic: String)
 
@@ -36,6 +45,14 @@ object AdhanNative {
 
     fun sound(context: Context): String = plan(context)?.optString("sound", "") ?: ""
     fun silent(context: Context): Boolean = plan(context)?.optBoolean("silent", false) ?: false
+
+    /** "system" for the phone's own alarm tone, "adhan" for the chosen adhan. */
+    fun alarmSound(context: Context): String = plan(context)?.optString("alarmSound", "system") ?: "system"
+    fun alarmVibrate(context: Context): Boolean = plan(context)?.optBoolean("alarmVibrate", true) ?: true
+    fun alarmSnoozeMinutes(context: Context): Int {
+        val minutes = plan(context)?.optInt("alarmSnoozeMinutes", 5) ?: 5
+        return if (minutes <= 0) 5 else minutes
+    }
 
     fun entries(context: Context): List<Entry> {
         val arr = plan(context)?.optJSONArray("times") ?: return emptyList()
@@ -92,6 +109,33 @@ object AdhanNative {
         )
         val pi = firePending(context, REQ_TEST, Entry(at, "test", "تجربة الأذان"), true)
         am.setAlarmClock(AlarmManager.AlarmClockInfo(at, open), pi)
+        return at
+    }
+
+    private fun alarmPending(context: Context, req: Int, at: Long): PendingIntent {
+        val i = Intent(context, AdhanReceiver::class.java).setAction(ACTION_ALARM_FIRE)
+            .putExtra("t", at).putExtra("p", FAJR_ALARM).putExtra("ar", "منبه الفجر")
+        return PendingIntent.getBroadcast(context, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    private fun openApp(context: Context, req: Int): PendingIntent = PendingIntent.getActivity(
+        context, req, context.packageManager.getLaunchIntentForPackage(context.packageName),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    /** Rings the plain Fajr alarm in [seconds]; returns its time in epoch ms. */
+    fun armAlarmTest(context: Context, seconds: Int): Long {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val at = System.currentTimeMillis() + seconds * 1000L
+        am.setAlarmClock(AlarmManager.AlarmClockInfo(at, openApp(context, 7107)), alarmPending(context, REQ_ALARM_TEST, at))
+        return at
+    }
+
+    /** Rings the plain Fajr alarm again after a snooze; returns its time. */
+    fun armAlarmSnooze(context: Context, minutes: Int): Long {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val at = System.currentTimeMillis() + minutes * 60_000L
+        am.setAlarmClock(AlarmManager.AlarmClockInfo(at, openApp(context, 7108)), alarmPending(context, REQ_ALARM_SNOOZE, at))
         return at
     }
 }

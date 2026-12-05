@@ -14,7 +14,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../domain/fajr_alarm_settings.dart';
 import '../domain/prayer_schedule.dart';
+import 'fajr_alarm_settings_store.dart';
 import 'location_service.dart';
 import 'prayer_calculation_service.dart';
 
@@ -328,6 +330,45 @@ class AdhanAudioService {
     );
   }
 
+  /// Rings the plain Fajr alarm a few seconds from now so the user can check
+  /// its sound, vibration, stop and snooze without waiting for Fajr.
+  Future<bool> scheduleFajrAlarmTest({int seconds = 60}) async {
+    await initialize();
+    if (!Platform.isAndroid) return false;
+    try {
+      await _refreshNativeAlarmFields();
+      await _native.invokeMethod('alarmTest', {'seconds': seconds});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Stops a ringing Fajr alarm immediately.
+  Future<void> stopFajrAlarm() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _native.invokeMethod('alarmStop');
+    } catch (_) {}
+  }
+
+  /// The alarm settings live inside the same native plan; refresh its alarm
+  /// fields so a test ring uses the current sound and vibration choice.
+  Future<void> _refreshNativeAlarmFields() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_nativePlanKey);
+    if (raw == null) return;
+    final Map<String, dynamic> plan = Map<String, dynamic>.from(
+      jsonDecode(raw) as Map,
+    );
+    final alarm = await FajrAlarmSettingsStore().load();
+    plan.addAll(alarm.toNativePlan());
+    if (alarm.sound == FajrAlarmSound.adhan) {
+      plan['sound'] = await _nativeSoundName();
+    }
+    await prefs.setString(_nativePlanKey, jsonEncode(plan));
+  }
+
   /// (notifications allowed, exact alarms allowed). Null means unknown.
   Future<(bool?, bool?)> permissionStatus() async {
     await initialize();
@@ -387,6 +428,7 @@ class AdhanAudioService {
   }) async {
     await initialize();
     final reminderEnabled = await isReminderEnabled();
+    final alarm = await FajrAlarmSettingsStore().load();
 
     for (var dayOffset = 0; dayOffset < _daysToSchedule; dayOffset++) {
       for (var prayerIndex = 0; prayerIndex < _prayerCount; prayerIndex++) {
@@ -415,6 +457,10 @@ class AdhanAudioService {
         final event = schedule.events.firstWhere((item) => item.name == prayer);
         final id = _idBase + dayOffset * 10 + prayerIndex * 2;
         final prayerTime = tz.TZDateTime.from(event.time, tz.local);
+        // At zero minutes the plain Fajr alarm rings at the adhan itself, so
+        // that notification stays text-only and silent.
+        final replacedByAlarm =
+            prayer == PrayerName.fajr && alarm.replacesFajrAdhan;
         if (prayerTime.isAfter(tz.TZDateTime.now(tz.local))) {
           await _schedule(
             id: id,
@@ -422,6 +468,7 @@ class AdhanAudioService {
             body: 'حيَّ على الصلاة، واجعل الصلاة في وقتها من أجمل عادات يومك.',
             at: prayerTime,
             payload: 'adhan:${prayer.name}',
+            silentOverride: replacedByAlarm,
           );
         }
 
@@ -451,6 +498,7 @@ class AdhanAudioService {
     try {
       final times = <Map<String, Object>>[];
       final now = DateTime.now();
+      final alarm = await FajrAlarmSettingsStore().load();
       for (var dayOffset = 0; dayOffset < _nativeDays; dayOffset++) {
         final schedule = calculationService.calculate(
           coordinates: coordinates,
@@ -462,6 +510,9 @@ class AdhanAudioService {
           final event = schedule.events.firstWhere(
             (item) => item.name == prayer,
           );
+          // At zero minutes the plain alarm rings at the adhan itself, so it
+          // takes the Fajr slot instead of playing over it.
+          if (prayer == PrayerName.fajr && alarm.replacesFajrAdhan) continue;
           if (!event.time.isAfter(now)) continue;
           times.add({
             't': event.time.millisecondsSinceEpoch,
@@ -469,6 +520,16 @@ class AdhanAudioService {
             'ar': event.arabicName,
           });
         }
+        final fajrEvent = schedule.events.firstWhere(
+          (item) => item.name == PrayerName.fajr,
+        );
+        times.addAll(
+          fajrAlarmPlanEntries(
+            fajr: fajrEvent.time,
+            settings: alarm,
+            now: now,
+          ),
+        );
       }
       final source = await getAdhanFilePath();
       String sound = '';
@@ -489,6 +550,7 @@ class AdhanAudioService {
           'sound': sound,
           'silent': await isSilentAlerts(),
           'built': now.millisecondsSinceEpoch,
+          ...alarm.toNativePlan(),
           'times': times,
         }),
       );
@@ -539,6 +601,7 @@ class AdhanAudioService {
     try {
       final times =
           (jsonDecode(raw)['times'] as List)
+              .where((e) => e['p'] != fajrAlarmPlanId)
               .map((e) => (e['t'] as num).toInt())
               .where((t) => t > DateTime.now().millisecondsSinceEpoch)
               .toList()
@@ -559,9 +622,10 @@ class AdhanAudioService {
     required String body,
     required tz.TZDateTime at,
     required String payload,
+    bool? silentOverride,
   }) async {
     final isAdhan = payload.startsWith('adhan:');
-    final silent = await isSilentAlerts();
+    final silent = silentOverride ?? await isSilentAlerts();
     // When the native alarm engine is armed it plays the adhan; the
     // notification then only shows text, so the two never overlap.
     final sound = isAdhan && !silent && !_nativeOk
