@@ -1,8 +1,10 @@
-import 'dart:math' as math;
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+import '../../../core/localization/digits.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_palettes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,9 +12,9 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
-import '../../../core/theme/thakkirni_theme.dart';
 import '../../../core/localization/app_strings.dart';
 import '../domain/dhikr_phrase.dart';
+import 'bead_string.dart';
 import 'tasbih_controller.dart';
 import '../domain/shake_detector.dart';
 
@@ -29,6 +31,17 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   final _shakeDetector = ShakeDetector();
   bool _appResumed = true;
   bool _shakeEnabled = true;
+  bool _hapticsEnabled = true;
+  bool _beadsMode = true;
+  String _layout = 'window'; // window | ring | arc
+  bool _amber = true;
+  static const _layoutPreferenceKey = 'tasbih_layout';
+  static const _amberPreferenceKey = 'tasbih_amber';
+  static const _beadsPreferenceKey = 'tasbih_beads_mode';
+  // Streams are created once. Creating them inside build() resubscribed both
+  // StreamBuilders on every tap or shake.
+  late final Stream<List<TasbihLog>> _logsStream;
+  late final Stream<List<CustomDhikrPhrase>> _customPhrasesStream;
 
   static const _shakePreferenceKey = 'tasbih_shake_enabled';
 
@@ -36,6 +49,9 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final database = ref.read(appDatabaseProvider);
+    _logsStream = database.watchTodayLogs();
+    _customPhrasesStream = database.select(database.customDhikrPhrases).watch();
     _loadShakePreference();
     _syncShakeListener();
   }
@@ -55,7 +71,13 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   Future<void> _loadShakePreference() async {
     final preferences = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true);
+    setState(() {
+      _shakeEnabled = preferences.getBool(_shakePreferenceKey) ?? true;
+      _hapticsEnabled = preferences.getBool(TasbihController.hapticsPreferenceKey) ?? true;
+      _beadsMode = preferences.getBool(_beadsPreferenceKey) ?? true;
+      _layout = preferences.getString(_layoutPreferenceKey) ?? 'window';
+      _amber = preferences.getBool(_amberPreferenceKey) ?? true;
+    });
     _syncShakeListener();
   }
 
@@ -64,6 +86,31 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_shakePreferenceKey, enabled);
     _syncShakeListener();
+  }
+
+  Future<void> _cycleLayout() async {
+    final next = _layout == 'window' ? 'ring' : (_layout == 'ring' ? 'arc' : 'window');
+    setState(() => _layout = next);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_layoutPreferenceKey, next);
+  }
+
+  Future<void> _toggleAmber() async {
+    setState(() => _amber = !_amber);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_amberPreferenceKey, _amber);
+  }
+
+  Future<void> _setBeadsMode(bool beads) async {
+    setState(() => _beadsMode = beads);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_beadsPreferenceKey, beads);
+  }
+
+  Future<void> _setHapticsEnabled(bool enabled) async {
+    setState(() => _hapticsEnabled = enabled);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(TasbihController.hapticsPreferenceKey, enabled);
   }
 
   void _syncShakeListener() {
@@ -101,53 +148,103 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
     super.dispose();
   }
 
-  Future<void> _addPhrase() async {
-    final textController = TextEditingController();
-    var target = 33;
+  /// Dialog for adding or editing a dhikr: free text and a free numeric target.
+  Future<({String text, int target})?> _phraseDialog({
+    required String title,
+    String initialText = '',
+    int initialTarget = 33,
+    VoidCallback? onRestore,
+  }) async {
+    final textController = TextEditingController(text: initialText);
+    final targetController = TextEditingController(text: initialTarget.toString());
     final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إضافة ذكر جديد'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: textController,
-                autofocus: true,
-                textDirection: TextDirection.rtl,
-                maxLength: 180,
-                decoration: const InputDecoration(labelText: 'نص الذكر', hintText: 'اكتب الذكر كما تريد'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: textController,
+              autofocus: true,
+              textDirection: TextDirection.rtl,
+              maxLength: 180,
+              decoration: const InputDecoration(labelText: 'نص الذكر', hintText: 'اكتب الذكر كما تريد'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: targetController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'هدف الحلقة (أي عدد)'),
+            ),
+            if (onRestore != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext, false);
+                    onRestore();
+                  },
+                  child: const Text('استعادة الافتراضي'),
+                ),
               ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<int>(
-                value: target,
-                decoration: const InputDecoration(labelText: 'هدف الحلقة'),
-                items: const [33, 99, 100, 1000]
-                    .map((v) => DropdownMenuItem(value: v, child: Text('$v مرة')))
-                    .toList(),
-                onChanged: (v) => setDialogState(() => target = v ?? 33),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
           ],
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حفظ')),
+        ],
       ),
     );
-    final phraseText = textController.text.trim();
+    final text = textController.text.trim();
+    final target = int.tryParse(targetController.text.trim().replaceAll(RegExp(r'[^0-9]'), '')) ?? 33;
     textController.dispose();
-    if (result != true || phraseText.isEmpty) return;
+    targetController.dispose();
+    if (result != true || text.isEmpty || target < 1) return null;
+    return (text: text, target: target.clamp(1, 100000));
+  }
+
+  Future<void> _addPhrase() async {
+    final res = await _phraseDialog(title: 'إضافة ذكر جديد');
+    if (res == null) return;
     final id = 'custom_${_uuid.v4()}';
-    await ref.read(appDatabaseProvider).into(ref.read(appDatabaseProvider).customDhikrPhrases).insert(
+    final db = ref.read(appDatabaseProvider);
+    await db.into(db.customDhikrPhrases).insert(
       CustomDhikrPhrasesCompanion.insert(
-        phraseId: id, phraseText: phraseText, target: drift.Value(target), createdAt: DateTime.now(),
+        phraseId: id, phraseText: res.text, target: drift.Value(res.target), createdAt: DateTime.now(),
       ),
     );
     await ref.read(tasbihControllerProvider.notifier).selectPhrase(
-      DhikrPhrase(id: id, text: phraseText, target: target),
+      DhikrPhrase(id: id, text: res.text, target: res.target),
+    );
+  }
+
+  /// Edit the current dhikr. Custom ones update in place; defaults get an
+  /// 'ovr_<id>' override row, and "restore default" deletes it.
+  Future<void> _editCurrent() async {
+    final current = ref.read(tasbihControllerProvider).phrase;
+    final db = ref.read(appDatabaseProvider);
+    final isDefault = defaultDhikrPhrases.any((d) => d.id == current.id);
+    final res = await _phraseDialog(
+      title: 'تعديل الذكر',
+      initialText: current.text,
+      initialTarget: current.target,
+      onRestore: isDefault
+          ? () async {
+              await (db.delete(db.customDhikrPhrases)..where((t) => t.phraseId.equals('ovr_${current.id}'))).go();
+              await ref.read(tasbihControllerProvider.notifier).selectPhrase(defaultDhikrPhrases.firstWhere((d) => d.id == current.id));
+            }
+          : null,
+    );
+    if (res == null) return;
+    final rowId = isDefault ? 'ovr_${current.id}' : current.id;
+    await db.into(db.customDhikrPhrases).insertOnConflictUpdate(
+      CustomDhikrPhrasesCompanion.insert(
+        phraseId: rowId, phraseText: res.text, target: drift.Value(res.target), createdAt: DateTime.now(),
+      ),
+    );
+    await ref.read(tasbihControllerProvider.notifier).selectPhrase(
+      DhikrPhrase(id: current.id, text: res.text, target: res.target),
     );
   }
 
@@ -174,20 +271,15 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
   }
 
   String _localizedNumber(BuildContext context, int value) {
-    final digits = Localizations.localeOf(context).languageCode == 'ar'
-        ? '٠١٢٣٤٥٦٧٨٩'
-        : '0123456789';
-    return value.toString().split('').map((c) =>
-        int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
+    return localizeDigits(value.toString(), arabicLocale: Localizations.localeOf(context).languageCode == 'ar');
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(tasbihControllerProvider);
     final controller = ref.read(tasbihControllerProvider.notifier);
-    final db = ref.watch(appDatabaseProvider);
-    final logs = db.watchTodayLogs();
-    final customPhrases = db.select(db.customDhikrPhrases).watch();
+    final logs = _logsStream;
+    final customPhrases = _customPhrasesStream;
 
     return ListView(
       padding: const EdgeInsets.all(18),
@@ -197,21 +289,21 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
         Text(appText(context, 'كل تسبيحة تُحفظ في سجلّك اليومي على جهازك. يمكنك العد باللمس أو هز الهاتف.', 'Every remembrance is saved to your daily log. Tap or shake your phone to count.'), style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 16),
         Card(
-          color: AppColors.navy,
+          color: context.pal.heroB,
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Text(appText(context, 'الذكر الحالي', 'Current dhikr'), style: TextStyle(color: Colors.white70)),
+                Text(appText(context, 'الذكر الحالي', 'Current dhikr'), style: TextStyle(color: context.pal.onHeroMuted)),
                 const SizedBox(height: 8),
                 DropdownButton<DhikrPhrase>(
                   value: [...defaultDhikrPhrases, if (!defaultDhikrPhrases.any((p) => p.id == state.phrase.id)) state.phrase]
                       .firstWhere((p) => p.id == state.phrase.id),
-                  dropdownColor: AppColors.darkCard,
+                  dropdownColor: context.pal.heroB,
                   underline: const SizedBox.shrink(),
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                  style:  TextStyle(color: context.pal.onHero, fontSize: 16),
                   items: [
-                    ...defaultDhikrPhrases.map((p) => DropdownMenuItem(value: p, child: Text(p.text))),
+                    ...defaultDhikrPhrases.map((p) => DropdownMenuItem(value: p, child: Text(p.id == state.phrase.id ? state.phrase.text : p.text))),
                     if (!defaultDhikrPhrases.any((p) => p.id == state.phrase.id))
                       DropdownMenuItem(value: state.phrase, child: Text(state.phrase.text)),
                   ],
@@ -221,15 +313,20 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 StreamBuilder<List<CustomDhikrPhrase>>(
                   stream: customPhrases,
                   builder: (context, snapshot) {
-                    final custom = snapshot.data ?? [];
+                    final custom = (snapshot.data ?? []).where((r) => !r.phraseId.startsWith('ovr_')).toList();
                     return Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 6,
                       children: [
                         TextButton.icon(
                           onPressed: _addPhrase,
-                          icon: const Icon(Icons.add_circle_outline, color: AppColors.softGold),
-                          label: Text(appText(context, 'إضافة ذكر', 'Add dhikr'), style: TextStyle(color: AppColors.softGold)),
+                          icon:  Icon(Icons.add_circle_outline, color: context.pal.onHero),
+                          label: Text(appText(context, 'إضافة ذكر', 'Add dhikr'), style: TextStyle(color: context.pal.onHero)),
+                        ),
+                        TextButton.icon(
+                          onPressed: _editCurrent,
+                          icon: Icon(Icons.edit_outlined, color: context.pal.onHero),
+                          label: Text(appText(context, 'تعديل الذكر', 'Edit dhikr'), style: TextStyle(color: context.pal.onHero)),
                         ),
                         ...custom.map((p) => InputChip(
                           label: Text(p.phraseText, overflow: TextOverflow.ellipsis),
@@ -244,34 +341,75 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .09),
+                    color: context.pal.onHero.withValues(alpha: .09),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     value: _shakeEnabled,
                     onChanged: _setShakeEnabled,
-                    activeColor: AppColors.softGold,
+                    activeColor: context.pal.onHero,
                     title: Text(
                       appText(context, 'العد بهز الهاتف', 'Count by shaking'),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      style:  TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
                       appText(context, 'يمكنك إيقافه والعد باللمس فقط', 'Turn this off to use tap counting only'),
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      style:  TextStyle(color: context.pal.onHeroMuted, fontSize: 12),
                     ),
-                    secondary: const Icon(Icons.vibration_rounded, color: AppColors.softGold),
+                    secondary:  Icon(Icons.vibration_rounded, color: context.pal.onHero),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: context.pal.onHero.withValues(alpha: .09),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: _hapticsEnabled,
+                    onChanged: _setHapticsEnabled,
+                    activeColor: context.pal.onHero,
+                    title: Text(
+                      appText(context, 'الاهتزاز عند التسبيح', 'Vibrate on count'),
+                      style:  TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      appText(context, 'اهتزاز خفيف مع كل تسبيحة', 'A light buzz on every count'),
+                      style:  TextStyle(color: context.pal.onHeroMuted, fontSize: 12),
+                    ),
+                    secondary:  Icon(Icons.vibration_rounded, color: context.pal.onHero),
                   ),
                 ),
                 const SizedBox(height: 12),
-                CustomPaint(
-                  size: const Size(double.infinity, 52),
-                  painter: _TasbihBeadsPainter(progress: state.count / state.phrase.target),
-                ),
-                const SizedBox(height: 8),
+                if (_beadsMode) ...[
+                  Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold, height: 1.2)),
+                  BeadString(
+                    roundDone: state.milestone > 0,
+                    ring: _layout == 'ring',
+                    window: _layout == 'window',
+                    amber: _amber,
+                    onBead: () => controller.increment(fromBead: true),
+                    center: _layout == 'ring'
+                        ? Text(_localizedNumber(context, state.count), style: TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold))
+                        : null,
+                  ),
+                  Text(appText(context, 'حرّك الخرزة وستدفع التي بعدها', 'Move a bead and it pushes the next'), style: TextStyle(color: context.pal.onHeroMuted)),
+                  Wrap(alignment: WrapAlignment.center, spacing: 4, children: [
+                    TextButton(
+                      onPressed: _cycleLayout,
+                      child: Text(appText(context, 'الشكل: ${_layout == 'window' ? 'خمس خرزات' : (_layout == 'ring' ? 'حلقة' : 'قوس')}', 'Layout: ${_layout == 'window' ? 'five beads' : (_layout == 'ring' ? 'ring' : 'arc')}'), style: TextStyle(color: context.pal.onHero)),
+                    ),
+                    TextButton(
+                      onPressed: _toggleAmber,
+                      child: Text(_amber ? appText(context, 'خرز: عنبر', 'Beads: amber') : appText(context, 'خرز: بلون الثيم', 'Beads: theme'), style: TextStyle(color: context.pal.onHero)),
+                    ),
+                  ]),
+                ] else ...[
                 GestureDetector(
                   onTap: controller.increment,
-                  onHorizontalDragEnd: (_) => controller.increment(),
                   child: AnimatedScale(
                     scale: state.milestone > 0 ? 1.035 : 1,
                     duration: const Duration(milliseconds: 180),
@@ -281,44 +419,56 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                       height: 184,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.darkCard,
-                        border: Border.all(color: AppColors.iceBlue, width: 4),
-                        boxShadow: [BoxShadow(color: AppColors.iceBlue.withValues(alpha: .18), blurRadius: 24)],
+                        color: context.pal.heroB,
+                        border: Border.all(color: context.pal.onHero, width: 4),
+                        boxShadow: [BoxShadow(color: context.pal.onHero.withValues(alpha: .18), blurRadius: 24)],
                       ),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(_localizedNumber(context, state.count), style: const TextStyle(color: AppColors.iceBlue, fontSize: 54, fontWeight: FontWeight.bold)),
-                            Text(appText(context, 'اضغط للتسبيح', 'Tap to count'), style: TextStyle(color: AppColors.iceBlue)),
+                            Text(_localizedNumber(context, state.count), style:  TextStyle(color: context.pal.onHero, fontSize: 54, fontWeight: FontWeight.bold)),
+                            Text(appText(context, 'اضغط للتسبيح', 'Tap to count'), style: TextStyle(color: context.pal.onHero)),
                           ],
                         ),
                       ),
                     ),
                   ),
                 ),
+                ],
+                TextButton(
+                  onPressed: () => _setBeadsMode(!_beadsMode),
+                  child: Text(_beadsMode ? appText(context, 'وضع اللمس', 'Tap mode') : appText(context, 'وضع الخرز', 'Bead mode'), style: TextStyle(color: context.pal.onHero)),
+                ),
                 const SizedBox(height: 14),
-                Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style: const TextStyle(color: Colors.white)),
+                Text(
+                  state.count >= state.phrase.target
+                      ? appText(context, 'اكتملت اللفة ${_localizedNumber(context, state.laps)}', 'Lap ${_localizedNumber(context, state.laps)} complete')
+                      : appText(context, 'لفة ${_localizedNumber(context, state.laps + 1)}', 'Lap ${_localizedNumber(context, state.laps + 1)}'),
+                  style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w700),
+                ),
+                Text(appText(context, 'المجموع اليوم: ${_localizedNumber(context, state.total)}', 'Total today: ${_localizedNumber(context, state.total)}'), style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.w700)),
+                Text(appText(context, 'الهدف: ${_localizedNumber(context, state.phrase.target)}', 'Target: ${_localizedNumber(context, state.phrase.target)}'), style:  TextStyle(color: context.pal.onHero)),
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: LinearProgressIndicator(
                     value: (state.count / state.phrase.target).clamp(0.0, 1.0),
                     minHeight: 8,
-                    color: AppColors.softGold,
-                    backgroundColor: Colors.white24,
+                    color: context.pal.onHero,
+                    backgroundColor: context.pal.onHeroFaint,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  state.count >= state.phrase.target ? appText(context, 'اكتملت الحلقة، تقبّل الله ذكرك 🌿', 'Round completed. May Allah accept your remembrance 🌿') : appText(context, 'المتبقي ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}', 'Remaining: ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}'),
-                  style: const TextStyle(color: Colors.white),
+                  state.count >= state.phrase.target ? appText(context, 'اكتملت الحلقة، تقبّل الله ذكرك 🌿 المسّة التالية تبدأ لفة جديدة', 'Round completed. May Allah accept your remembrance 🌿 The next count starts a new lap') : appText(context, 'المتبقي ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}', 'Remaining: ${_localizedNumber(context, (state.phrase.target - state.count).clamp(0, state.phrase.target))}'),
+                  style:  TextStyle(color: context.pal.onHero),
                 ),
                 OutlinedButton.icon(
                   onPressed: controller.reset,
                   icon: const Icon(Icons.refresh),
                   label: Text(appText(context, 'بدء حلقة جديدة', 'Start a new round')),
-                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
+                  style: OutlinedButton.styleFrom(foregroundColor: context.pal.onHero, side:  BorderSide(color: context.pal.onHero.withValues(alpha: .6))),
                 ),
               ],
             ),
@@ -343,7 +493,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
                     Row(
                       children: [
                         Expanded(child: Text(appText(context, 'إجمالي تسبيحات اليوم', 'Total remembrances today'), style: Theme.of(context).textTheme.titleMedium)),
-                        Text(_localizedNumber(context, total), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: AppColors.navy)),
+                        Text(_localizedNumber(context, total), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: context.pal.heroB)),
                       ],
                     ),
                     const Divider(height: 20),
@@ -373,33 +523,4 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> with WidgetsBinding
       ],
     );
   }
-}
-
-class _TasbihBeadsPainter extends CustomPainter {
-  const _TasbihBeadsPainter({required this.progress});
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final beadPaint = Paint()..color = AppColors.softGold;
-    final activePaint = Paint()..color = Colors.white;
-    final linePaint = Paint()
-      ..color = AppColors.softGold.withValues(alpha: .65)
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-    final rect = Rect.fromLTWH(8, 2, size.width - 16, size.height * 1.8);
-    canvas.drawArc(rect, 3.35, 2.72, false, linePaint);
-    const count = 27;
-    final activeIndex = ((progress.clamp(0.0, 1.0)) * count).floor().clamp(0, count - 1);
-    for (var i = 0; i < count; i++) {
-      final angle = 3.35 + (2.72 * i / (count - 1));
-      final x = size.width / 2 + (size.width * .46) * math.cos(angle);
-      final y = size.height * .82 + (size.height * .78) * math.sin(angle);
-      canvas.drawCircle(Offset(x, y), i == activeIndex ? 5.5 : 4, i == activeIndex ? activePaint : beadPaint);
-    }
-  }
-
-
-  @override
-  bool shouldRepaint(covariant _TasbihBeadsPainter oldDelegate) => oldDelegate.progress != progress;
 }

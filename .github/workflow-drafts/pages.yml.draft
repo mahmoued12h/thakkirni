@@ -1,0 +1,31 @@
+# DRAFT, not active. Move to .github/workflows/pages.yml after the owner's go-ahead
+# AND after enabling Settings > Pages > Source: GitHub Actions.
+# Publishes the static landing page in /site (index, privacy, credits).
+name: Landing page
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if grep -rn "PLACEHOLDER" site/; then echo "placeholders left in site/"; exit 1; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

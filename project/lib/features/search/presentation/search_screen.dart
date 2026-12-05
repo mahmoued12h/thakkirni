@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,9 +7,13 @@ import '../../../core/localization/app_strings.dart';
 import '../../quran/presentation/quran_screen.dart';
 import '../../athkar/presentation/athkar_screen.dart';
 import '../domain/arabic_search_normalizer.dart';
+import '../engine/search_worker.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.initialQuery});
+
+  /// When set, the search runs as soon as the screen opens.
+  final String? initialQuery;
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
@@ -27,12 +32,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Future<void>? _catalogLoad;
   List<_SearchEntry> _quranCatalog = const [], _hadithCatalog = const [], _athkarCatalog = const [], _tafsirCatalog = const [];
   List<_SearchEntry> _quran = const [], _hadith = const [], _athkar = const [], _tafsir = const [];
+  SearchWorker? _worker;
+  bool _indexing = false;
+  List<String> _suggestions = const [];
+  List<_SearchEntry> _near = const [];
   int _requestId = 0;
   bool _loading = false, _hasSearched = false;
 
   @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialQuery?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      _controller.text = initial;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _search(initial));
+    }
+  }
+
+  @override
   void dispose() {
     _debounce?.cancel();
+    _worker?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -50,25 +70,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ..where((r) => r.verificationStatus.equals('approved'))).get();
     final tafsir = await db.select(db.quranTafsirEntries).get();
     _quranCatalog = quran.map((r) => _SearchEntry(
-      normalizeSearchText(r.searchText),
+      r.searchText,
       '${r.verseKey} · ${r.textUthmani}',
       verseKey: r.verseKey,
     )).toList(growable: false);
     _hadithCatalog = hadith.map((r) => _SearchEntry(
-      normalizeSearchText('${r.arabicText} ${r.topic} ${r.hadithId} ${r.narrator} ${r.collectionReference} ${r.grade}'),
+      '${r.arabicText} ${r.topic} ${r.hadithId} ${r.narrator} ${r.collectionReference} ${r.grade}',
       '${r.arabicText}\n${r.topic}\n${r.narrator} · ${r.collectionReference} · ${r.grade}',
       initialTabIndex: r.sourceId == 'sahih_muslim_fawaz_api_v1' ? 3 : (r.topic.startsWith('سنة نبوية:') || r.topic.startsWith('أدب نبوي:') ? 5 : (r.topic.startsWith('فضل الذكر') ? 6 : 4)),
     )).toList(growable: false);
     _athkarCatalog = athkar.map((r) => _SearchEntry(
-      normalizeSearchText('${r.title} ${r.arabicText} ${r.sourceReference} ${r.virtue ?? ''}'),
+      '${r.title} ${r.arabicText} ${r.sourceReference} ${r.virtue ?? ''}',
       '${r.title}\n${r.arabicText}\n${r.sourceReference}',
       initialTabIndex: r.category == 'morning' ? 0 : (r.category == 'evening' ? 1 : 2),
     )).toList(growable: false);
     _tafsirCatalog = tafsir.map((r) => _SearchEntry(
-      normalizeSearchText('${r.tafsirName} ${r.tafsirContent}'),
+      '${r.tafsirName} ${r.tafsirContent}',
       '${r.tafsirName} · ${r.verseKey}\n${_snippet(r.tafsirContent)}',
       verseKey: r.verseKey,
     )).toList(growable: false);
+    // Smart index: stemming, topic aliases, fuzzy spelling. Built once, in a
+    // background isolate, so the screen stays responsive while it is prepared.
+    final sections = [_quranCatalog, _hadithCatalog, _athkarCatalog, _tafsirCatalog];
+    _worker?.dispose();
+    _worker = await SearchWorker.start([
+      for (final list in sections)
+        SearchSectionData([for (final e in list) e.normalized], [for (final e in list) e.display]),
+    ]);
   }
 
   String _snippet(String value) {
@@ -78,7 +106,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _onChanged(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 250), () => _search(value));
+    _debounce = Timer(const Duration(milliseconds: 350), () => _search(value));
   }
 
   Future<void> _search(String value) async {
@@ -93,17 +121,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       return;
     }
 
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _indexing = _worker == null;
+    });
     try {
       // Load approved and review-pending offline catalogs once; subsequent keystrokes
       // filter the in-memory index instead of repeatedly reading SQLite.
       await _loadCatalogs();
       if (!mounted || requestId != _requestId) return;
+      final answer = await _worker!.query(value);
+      if (!mounted || requestId != _requestId) return;
+      List<_SearchEntry> pick(List<_SearchEntry> catalog, List<int> rows) => [for (final i in rows) catalog[i]];
       setState(() {
-        _quran = _matches(_quranCatalog, query);
-        _hadith = _matches(_hadithCatalog, query);
-        _athkar = _matches(_athkarCatalog, query);
-        _tafsir = _matches(_tafsirCatalog, query);
+        _quran = pick(_quranCatalog, answer.sections[0]);
+        _hadith = pick(_hadithCatalog, answer.sections[1]);
+        _athkar = pick(_athkarCatalog, answer.sections[2]);
+        _tafsir = pick(_tafsirCatalog, answer.sections[3]);
+        _suggestions = answer.suggestions;
+        _near = pick(_quranCatalog, answer.near);
         _hasSearched = true;
       });
     } catch (_) {
@@ -115,14 +151,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ));
       }
     } finally {
-      if (mounted && requestId == _requestId) setState(() => _loading = false);
+      if (mounted && requestId == _requestId) setState(() { _loading = false; _indexing = false; });
     }
   }
-
-  List<_SearchEntry> _matches(List<_SearchEntry> catalog, String query) => catalog
-      .where((entry) => entry.normalized.contains(query))
-      .take(30)
-      .toList(growable: false);
 
   Future<void> _openEntry(_SearchEntry entry) async {
     if (entry.verseKey != null) {
@@ -170,8 +201,62 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
+        if (_loading && _indexing)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              ar ? 'جارٍ تجهيز البحث لأول مرة، يستغرق ثوانٍ قليلة...' : 'Preparing search for the first time, a few seconds...',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        if (!_hasSearched && !_loading) ...[
+          Text(ar ? 'جرّب البحث عن:' : 'Try searching for:',
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final q in const ['الربا', 'الكذب', 'نار جهنم', 'القبر', 'المنافقين', 'الصبر', 'الاستغفار', 'يوم القيامة'])
+              ActionChip(
+                label: Text(q),
+                onPressed: () {
+                  _controller.text = q;
+                  _controller.selection = TextSelection.collapsed(offset: q.length);
+                  _debounce?.cancel();
+                  _search(q);
+                },
+              ),
+          ]),
+        ],
+        if (_hasSearched && _suggestions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(ar ? 'هل تقصد:' : 'Did you mean:', style: Theme.of(context).textTheme.labelLarge),
+              for (final suggestion in _suggestions)
+                ActionChip(
+                  avatar: const Icon(Icons.auto_fix_high_rounded, size: 16),
+                  label: Text(suggestion),
+                  onPressed: () {
+                    _controller.text = suggestion;
+                    _controller.selection = TextSelection.collapsed(offset: suggestion.length);
+                    _debounce?.cancel();
+                    _search(suggestion);
+                  },
+                ),
+            ]),
+          ),
+        if (_hasSearched && _quran.isEmpty && _hadith.isEmpty && _athkar.isEmpty && _tafsir.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              ar
+                  ? 'لا نتائج مطابقة تمامًا. شاهد الاقتراحات أعلاه، أو جرّب كلمة واحدة أو كلمات أقل، فالبحث يتجاهل التشكيل والهمزات. الأذكار والأحاديث تظهر فقط ما هو متاح في مكتبة التطبيق.'
+                  : 'No results. Try fewer or single words; search ignores diacritics and hamza forms.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
         if (_hasSearched) ...[
           _section(ar ? 'القرآن الكريم' : 'Quran', _quran),
+          if (_near.isNotEmpty) _section(ar ? 'أقرب الآيات لما كتبته' : 'Closest ayat to what you typed', _near),
           _section(ar ? 'الأحاديث' : 'Hadith', _hadith),
           _section(ar ? 'الأذكار والأدعية' : 'Athkar & duas', _athkar),
           _section(ar ? 'التفسير المحفوظ' : 'Saved tafsir', _tafsir),
@@ -184,7 +269,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const SizedBox(height: 16),
-      Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+      Text('$title (${rows.length}${rows.length >= 40 ? '+' : ''})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
       if (rows.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),

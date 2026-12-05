@@ -1,13 +1,22 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+import 'core/theme/motion_settings.dart';
+import 'core/localization/digits.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/database/database_provider.dart';
 import 'core/localization/app_locale_controller.dart';
+import 'core/theme/app_palettes.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/theme/thakkirni_theme.dart';
 import 'features/home/presentation/home_shell.dart';
+import 'features/prayers/presentation/prayer_alert_startup_refresher.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  _installDiagnosticErrorScreen();
   runApp(const ProviderScope(child: ThakkirniApp()));
 }
 
@@ -17,12 +26,16 @@ class ThakkirniApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
+    ref.watch(reduceMotionProvider);
+    ref.watch(digitStyleProvider); // rebuild the app when the digit style changes
+    final palette = paletteFor(ref.watch(appThemeProvider));
+    final themeData = ThakkirniTheme.fromPalette(palette);
     return MaterialApp(
       title: 'ذَكِّرْنِي',
       debugShowCheckedModeBanner: false,
-      theme: ThakkirniTheme.light,
-      darkTheme: ThakkirniTheme.dark,
-      themeMode: ThemeMode.system,
+      theme: themeData,
+      darkTheme: themeData,
+      themeMode: ThemeMode.light,
       locale: locale,
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
@@ -30,9 +43,18 @@ class ThakkirniApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => Directionality(
-        textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: palette.isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: palette.isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: palette.nav,
+          systemNavigationBarIconBrightness: palette.isDark ? Brightness.light : Brightness.dark,
+        ),
+        child: Directionality(
+          textDirection: locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const _ContentBootstrapGate(),
     );
@@ -46,7 +68,7 @@ class _ContentBootstrapGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bootstrap = ref.watch(appContentBootstrapProvider);
     return bootstrap.when(
-      data: (_) => const HomeShell(),
+      data: (_) => const PrayerAlertStartupRefresher(child: HomeShell()),
       loading: () => const Scaffold(
         body: Center(
           child: Column(
@@ -84,4 +106,29 @@ class _ContentBootstrapGate extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Debug builds only: the red error screen also shows the top of the stack
+/// trace as selectable text, so a screenshot is enough to find the failing
+/// widget. Release builds keep Flutter's default (blank) error widget.
+void _installDiagnosticErrorScreen() {
+  if (!kDebugMode) return;
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    final stack = details.stack?.toString().split('\n').take(28).join('\n') ?? '';
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Material(
+        color: const Color(0xFF8B0000),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: SelectableText(
+              '${details.exceptionAsString()}\n\n$stack',
+              style: const TextStyle(color: Color(0xFFFFF59D), fontSize: 10, fontFamily: 'monospace'),
+            ),
+          ),
+        ),
+      ),
+    );
+  };
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources the notification plugin looks up by NAME at runtime. Without this,
+     release resource shrinking removes them and notifications fail with
+     "invalid_icon" or play no sound. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_thakkirni,@drawable/ic_launcher,@raw/adhan_*,@drawable/thakkirni_widget_bg,@mipmap/thakkirni_icon*"
+    tools:shrinkMode="strict" />

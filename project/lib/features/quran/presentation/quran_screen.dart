@@ -1,4 +1,8 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+import '../../sources/presentation/sources_screen.dart';
+import '../../../core/localization/digits.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_palettes.dart';
 import 'package:flutter/services.dart';
 import '../domain/hafs20_csv_parser.dart';
 import '../../../core/localization/app_strings.dart';
@@ -9,6 +13,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_tafsir_resource.dart';
 import 'quran_providers.dart';
+import 'mushaf_reader_screen.dart';
+import '../../search/presentation/search_screen.dart';
+import '../domain/mushaf_repository.dart';
 
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
@@ -54,7 +61,18 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         Text(appText(context, 'المصحف الشريف', 'The Holy Quran'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         Text('نصٌّ عثماني من Tanzil Uthmani v1.1، اجتاز فحوص البصمة الرقمية وعدد السور والآيات وترتيبها. يعمل دون إنترنت؛ ولا ندّعي أنه صورة مطابقة لطبعة ورقية بعينها.', style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        Card(
+          color: context.pal.heroA,
+          child: ListTile(
+            leading: Icon(Icons.auto_stories_rounded, color: context.pal.onHero),
+            title: Text(appText(context, 'المصحف صفحة بصفحة', 'Mushaf, page by page'), style: TextStyle(color: context.pal.onHero, fontWeight: FontWeight.bold)),
+            subtitle: Text(appText(context, 'الرسم العثماني، ١٥ سطرًا، فهرس وعلامات ومتابعة', 'Uthmani script, 15 lines, index, bookmarks, resume'), style: TextStyle(color: context.pal.onHeroMuted)),
+            trailing: Icon(Icons.chevron_left, color: context.pal.onHero),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MushafReaderScreen())),
+          ),
+        ),
+        const SizedBox(height: 12),
         _buildSearch(repository),
         if (_searchFuture != null) _searchResults(context),
         const SizedBox(height: 12),
@@ -146,7 +164,11 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   Widget _buildSearch(QuranRepository repository) => TextField(
     controller: _searchController,
     textInputAction: TextInputAction.search,
-    onSubmitted: (value) => setState(() => _searchFuture = repository.search(value)),
+    // The smart search (spelling tolerance, "did you mean", closest ayat) lives on the search page.
+    onSubmitted: (value) {
+      if (value.trim().isEmpty) return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SearchScreen(initialQuery: value)));
+    },
     decoration: InputDecoration(
       prefixIcon: const Icon(Icons.search),
       hintText: appText(context, 'ابحث في آيات القرآن', 'Search Quran verses'),
@@ -187,13 +209,10 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             Icon(Icons.verified_user_outlined),
             SizedBox(width: 8),
             Expanded(child: Text('نص القرآن اجتاز التحقق التقني', style: TextStyle(fontWeight: FontWeight.bold))),
+            SourcesInfoButton(),
           ]),
-          SizedBox(height: 8),
-          Text(
-            'النص الكامل 114 سورة و6236 آية، وبصمته الرقمية وبيانات الصفحات والأجزاء اجتازت اختبارات المطابقة الداخلية. '
-            'هذه مطابقة تقنية لملفات Tanzil المحددة وليست شهادة من مجمع المصحف أو مراجعة عالم مختص، كما أن العرض نصّي وليس صور صفحات طبعة المدينة. '
-            'نسخة Hafs 20 متاحة للمعاينة منفصلة، ولا تُخلط بياناتها مع خريطة صفحات Tanzil.',
-          ),
+          SizedBox(height: 4),
+          Text('مطابقة تقنية لملفات Tanzil، وليست مراجعة عالم مختص. التفاصيل في صفحة المصادر.'),
         ],
       ),
     ),
@@ -221,6 +240,18 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
   Future<void> _openChapter(BuildContext context, String chapterNumber, String verseKey) async {
     final number = int.tryParse(chapterNumber);
     if (number == null) return;
+    // The page-by-page Mushaf is the main reader. The plain text reader is
+    // only a fallback if the Mushaf data cannot be opened.
+    try {
+      final repo = await MushafRepository.load();
+      if (!context.mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => MushafReaderScreen(initialPage: repo.firstPageOfSurah(number)),
+      ));
+      return;
+    } catch (_) {
+      if (!context.mounted) return;
+    }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => QuranReaderScreen(chapterNumber: number, initialVerseKey: verseKey),
     ));
@@ -622,12 +653,7 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
   ];
 
   String _arabicDigits(int value) {
-    const western = '0123456789';
-    const arabic = '٠١٢٣٤٥٦٧٨٩';
-    return value.toString().split('').map((digit) {
-      final index = western.indexOf(digit);
-      return index < 0 ? digit : arabic[index];
-    }).join();
+    return localizeDigits(value.toString(), arabicLocale: true);
   }
 
   void _changeSurah(int delta) {
@@ -694,10 +720,10 @@ class _Hafs20PreviewScreenState extends State<_Hafs20PreviewScreen> {
                         style: TextStyle(fontSize: 12),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'أرقام الآيات ظاهرة داخل علامات مستقلة. ملف النص لا يتضمن أرقام الصفحات أو بيانات الأسطر؛ '
                         'لذلك لن نضيف ترقيم صفحات من طبعة أخرى.',
-                        style: TextStyle(fontSize: 12, color: Colors.deepOrange),
+                        style: TextStyle(fontSize: 12, color: context.pal.accent2),
                       ),
                       const SizedBox(height: 8),
                       Text(

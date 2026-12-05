@@ -209,3 +209,16 @@ See `STAGE6_NOTES.md` for implementation notes, schema v9 migration, content ref
 - يمكن تغيير اللغة من تبويب «الإعدادات / Settings».
 - يُحفظ اختيار اللغة محليًا على الجهاز باستخدام SharedPreferences.
 - اسم التطبيق «ذَكِّرْنِي» وهوية المحتوى الإسلامي تبقى ثابتة في اللغتين.
+
+## License
+
+Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada (محمود محمد ابراهيم حماده)
+
+Original code, documentation and branding are licensed under the GNU General
+Public License, version 3 or (at your option) any later version
+(GPL-3.0-or-later). See `LICENSE`.
+
+Bundled third-party material (the KFGQPC Quran font and data, Tanzil text,
+CC BY-SA adhan recordings, CC0 hadith data and Dart packages) keeps its own
+license and is not relicensed. See `THIRD_PARTY_NOTICES.md`. A license is not a
+religious approval: review flags stay pending until a qualified reviewer signs off.

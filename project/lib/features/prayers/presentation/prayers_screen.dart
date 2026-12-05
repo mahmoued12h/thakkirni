@@ -1,12 +1,18 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:async';
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_palettes.dart';
 import '../../../core/localization/app_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/prayer_schedule.dart';
 import 'prayer_providers.dart';
 import 'adhan_settings_card.dart';
+import 'fajr_alarm_card.dart';
 import 'fasting_reminder_card.dart';
+import 'location_card.dart';
+import 'prayer_method_card.dart';
+import 'prayer_log_card.dart';
 
 class PrayersScreen extends ConsumerStatefulWidget {
   const PrayersScreen({super.key});
@@ -78,7 +84,7 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
                     onPressed: () => ref.invalidate(prayerScheduleProvider),
                     icon: const Icon(Icons.my_location),
                     label: Text(appText(context, 'تحديد موقعي', 'Locate me')),
-                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    style: TextButton.styleFrom(foregroundColor: context.pal.onHero),
                   ),
                 ),
                 data: (value) => Column(
@@ -88,19 +94,21 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
           PrayerName.fajr => 'Fajr', PrayerName.sunrise => 'Sunrise',
           PrayerName.dhuhr => 'Dhuhr', PrayerName.asr => 'Asr',
           PrayerName.maghrib => 'Maghrib', PrayerName.isha => 'Isha',
-        }}'), style: theme.textTheme.titleMedium?.copyWith(color: Colors.white70)),
+        }}'), style: theme.textTheme.titleMedium?.copyWith(color: context.pal.onHeroMuted)),
                     const SizedBox(height: 8),
-                    Text(_remaining(value.nextPrayer.time), textDirection: TextDirection.ltr, style: theme.textTheme.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    Text(_remaining(value.nextPrayer.time), textDirection: TextDirection.ltr, style: theme.textTheme.displaySmall?.copyWith(color: context.pal.onHero, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-                    Text('موعدها ${_time(value.nextPrayer.time)}', style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white)),
+                    Text('موعدها ${_time(value.nextPrayer.time)}', style: theme.textTheme.bodyLarge?.copyWith(color: context.pal.onHero)),
                     const SizedBox(height: 12),
-                    Text('الموقع: ${value.coordinatesLabel}', style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70)),
+                    Text('الموقع: ${value.coordinatesLabel}', style: theme.textTheme.labelSmall?.copyWith(color: context.pal.onHeroMuted)),
                   ],
                 ),
               ),
             ),
           ),
           const SizedBox(height: 16),
+          schedule.maybeWhen(data: (value) => Column(children: [LocationCard(schedule: value), const SizedBox(height: 8), PrayerMethodCard(schedule: value)]), orElse: () => const SizedBox.shrink()),
+          const SizedBox(height: 12),
           Card(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -136,6 +144,10 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
             )).toList()),
           ),
           const SizedBox(height: 14),
+          const PrayerLogCard(),
+          const SizedBox(height: 12),
+          const FajrAlarmCard(),
+          const SizedBox(height: 8),
           const AdhanSettingsCard(),
           const SizedBox(height: 12),
           const FastingReminderCard(),
@@ -160,11 +172,11 @@ class _CenteredMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    Icon(icon, color: Colors.white, size: 34),
+    Icon(icon, color: context.pal.onHero, size: 34),
     const SizedBox(height: 8),
-    Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+    Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.pal.onHero, fontWeight: FontWeight.bold)),
     const SizedBox(height: 6),
-    Text(subtitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70)),
+    Text(subtitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.pal.onHeroMuted)),
     if (action != null) ...[const SizedBox(height: 8), action!],
   ]);
 }

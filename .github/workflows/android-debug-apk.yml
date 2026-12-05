@@ -158,6 +158,14 @@ jobs:
           print("Android compile SDK set to 36.")
           PY
 
+      - name: Add native adhan engine (MainActivity channel)
+        working-directory: project
+        run: python3 ../.github/scripts/apply_adhan_native.py
+
+      - name: Sign with the fixed sideload keystore (updates install over old builds)
+        working-directory: project
+        run: python3 ../.github/scripts/apply_sideload_signing.py
+
       - name: Resolve dependencies
         working-directory: project
         run: flutter pub get
@@ -182,7 +190,7 @@ jobs:
 
       - name: Build installable debug APK
         working-directory: project
-        run: flutter build apk --debug
+        run: flutter build apk --debug --dart-define=BUILD_SHA=${GITHUB_SHA::7}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

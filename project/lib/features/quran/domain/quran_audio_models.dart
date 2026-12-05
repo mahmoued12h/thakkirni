@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 /// Strict metadata models for Quran recitation audio responses.
 class QuranReciter {
   const QuranReciter({required this.id, required this.name, required this.qiraat, this.style});

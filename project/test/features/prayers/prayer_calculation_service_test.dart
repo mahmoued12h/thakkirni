@@ -9,7 +9,7 @@ void main() {
     test('calculates six ordered solar/prayer events for Cairo coordinates', () {
       final service = PrayerCalculationService();
       final schedule = service.calculate(
-        coordinates: const DeviceCoordinates(latitude: 30.0444, longitude: 31.2357),
+        coordinates: const DeviceCoordinates(latitude: 30.0444, longitude: 31.2357, timezone: 'Africa/Cairo', countryCode: 'EG'),
         date: DateTime(2026, 11, 11),
         madhab: Madhab.shafi,
       );
@@ -30,7 +30,7 @@ void main() {
         );
       }
       expect(schedule.nextPrayer.isPrayer, isTrue);
-      expect(schedule.coordinatesLabel, '30.0444, 31.2357');
+      expect(schedule.coordinatesLabel, '\u200E30.0444°N, 31.2357°E');
     });
   });
 }
