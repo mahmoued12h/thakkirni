@@ -1,0 +1,8 @@
+/local.properties
+/.gradle
+/captures/
+.cxx/
+.idea/
+*.iml
+GeneratedPluginRegistrant.java
+**/build/

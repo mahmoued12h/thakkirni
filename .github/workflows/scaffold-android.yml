@@ -1,0 +1,143 @@
+name: Scaffold Android project (artifact only)
+
+# One-off helper: runs the same Android scaffolding the release build does
+# (flutter create, desugaring, compileSdk 36, native adhan engine, no-R8 rules),
+# WITHOUT the sideload signing step, and uploads the result as an artifact so
+# it can be committed to project/android/. F-Droid builds only from the repo.
+# Builds no APK and publishes nothing.
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/scaffold-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+
+      - name: Generate missing Android platform scaffolding safely
+        working-directory: project
+        run: |
+          set -euo pipefail
+          if [ ! -f android/gradlew ] || { [ ! -f android/app/build.gradle.kts ] && [ ! -f android/app/build.gradle ]; }; then
+            mkdir -p /tmp/thakkirni-android
+            if [ -f android/app/src/main/AndroidManifest.xml ]; then
+              cp android/app/src/main/AndroidManifest.xml /tmp/thakkirni-android/AndroidManifest.xml
+            fi
+            flutter create --platforms=android --org com.thakkirni --project-name thakkirni .
+            if [ -f /tmp/thakkirni-android/AndroidManifest.xml ]; then
+              cp /tmp/thakkirni-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+            fi
+          fi
+          test -f android/gradlew
+          test -f android/app/build.gradle.kts -o -f android/app/build.gradle
+          test -f android/app/src/main/AndroidManifest.xml
+
+      - name: Enable core library desugaring for notifications
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.is_file():
+              path = kts
+              source = path.read_text(encoding="utf-8")
+              if "isCoreLibraryDesugaringEnabled = true" not in source:
+                  marker = "compileOptions {"
+                  if marker not in source:
+                      raise SystemExit("compileOptions block missing from build.gradle.kts")
+                  source = source.replace(marker, marker + "\n        isCoreLibraryDesugaringEnabled = true", 1)
+              if 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")' not in source:
+                  marker = "dependencies {"
+                  if marker not in source:
+                      source += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+                  else:
+                      source = source.replace(marker, marker + '\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
+          elif groovy.is_file():
+              path = groovy
+              source = path.read_text(encoding="utf-8")
+              if "coreLibraryDesugaringEnabled true" not in source:
+                  marker = "compileOptions {"
+                  if marker not in source:
+                      raise SystemExit("compileOptions block missing from build.gradle")
+                  source = source.replace(marker, marker + "\n        coreLibraryDesugaringEnabled true", 1)
+              if "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'" not in source:
+                  marker = "dependencies {"
+                  if marker not in source:
+                      source += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+                  else:
+                      source = source.replace(marker, marker + "\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
+          else:
+              raise SystemExit("Android app Gradle build file is missing")
+          path.write_text(source, encoding="utf-8")
+          print("Core library desugaring enabled.")
+          PY
+
+      - name: Set Android compile SDK required by current plugins
+        working-directory: project
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+          if kts.is_file():
+              path = kts
+              source = path.read_text(encoding="utf-8")
+              source, count = re.subn(r"compileSdk\s*=\s*(?:flutter\.compileSdkVersion|[0-9]+)", "compileSdk = 36", source, count=1)
+          elif groovy.is_file():
+              path = groovy
+              source = path.read_text(encoding="utf-8")
+              source, count = re.subn(r"compileSdkVersion\s+(?:flutter\.compileSdkVersion|[0-9]+)", "compileSdkVersion 36", source, count=1)
+          else:
+              raise SystemExit("Android app Gradle build file is missing")
+          if count != 1:
+              raise SystemExit("Could not safely set Android compile SDK to 36")
+          path.write_text(source, encoding="utf-8")
+          print("Android compile SDK set to 36.")
+          PY
+
+      - name: Add native adhan engine (MainActivity channel)
+        working-directory: project
+        run: python3 ../.github/scripts/apply_adhan_native.py
+
+      - name: Disable R8 for release (notifications plugin needs Gson generics)
+        working-directory: project
+        run: python3 ../.github/scripts/apply_release_no_r8.py
+
+      - name: Upload generated android project
+        uses: actions/upload-artifact@v4
+        with:
+          name: scaffolded-android
+          path: |
+            project/android
+            !project/android/.gradle
+            !project/android/**/build
+          if-no-files-found: error
+          retention-days: 3

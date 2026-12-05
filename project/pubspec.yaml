@@ -19,17 +19,16 @@ dependencies:
   path_provider: ^2.1.5
   path: ^1.9.1
   flutter_svg: ^2.0.17
-  google_fonts: ^6.2.1
   intl: ^0.20.2
   adhan_dart: ^2.0.1
   geolocator: ^13.0.2
   flutter_compass: ^0.8.1
   flutter_local_notifications: ^18.0.1
   just_audio: ^0.9.42
-  file_picker: ^8.3.7
+  file_picker: ^10.3.10
   permission_handler: ^11.3.1
   share_plus: ^10.1.4
-  vibration: ^2.0.1
+  vibration: ^3.2.1
   sensors_plus: ^6.1.1
   uuid: ^4.5.1
   dio: ^5.7.0
@@ -54,10 +53,25 @@ flutter:
   assets:
     - assets/svg/
     - assets/data/
+    - assets/library/
+    - assets/tafsir/
     - assets/data/hafs20/
+    - assets/data/kfgqpc_hafs_v2/
     - assets/audio/
   fonts:
     - family: Hafs20
       fonts:
         - asset: assets/fonts/Hafs_20.ttf
+    - family: KfgqpcHafs
+      fonts:
+        - asset: assets/fonts/uthmanic_hafs_v20.ttf
   # Hafs20 remains a separately labelled review reader until its editorial release gate is complete.
+
+# Keep CI/builds hermetic: the sqlite3 build hook downloads prebuilt binaries
+# from GitHub releases by default, which failed in CI (response 618). The app
+# already bundles libsqlite3 via sqlite3_flutter_libs, so resolve SQLite from
+# the app/system loader instead of downloading at build time.
+hooks:
+  user_defines:
+    sqlite3:
+      source: system

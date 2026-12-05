@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter/foundation.dart';
 
 enum PrayerName { fajr, sunrise, dhuhr, asr, maghrib, isha }
@@ -29,6 +30,13 @@ class PrayerSchedule {
     required this.latitude,
     required this.longitude,
     required this.calculatedAt,
+    this.accuracyMeters,
+    this.isMocked = false,
+    this.manualName,
+    this.timezoneName,
+    this.countryCode,
+    this.methodAr,
+    this.methodIsSuggested = true,
   });
 
   final List<PrayerEvent> events;
@@ -37,6 +45,13 @@ class PrayerSchedule {
   final double latitude;
   final double longitude;
   final DateTime calculatedAt;
+  final double? accuracyMeters;
+  final bool isMocked;
+  final String? manualName;
+  final String? timezoneName;
+  final String? countryCode;
+  final String? methodAr;
+  final bool methodIsSuggested;
 
   DateTime get sunrise => events.firstWhere((e) => e.name == PrayerName.sunrise).time;
   DateTime get sunset => events.firstWhere((e) => e.name == PrayerName.maghrib).time;

@@ -1,11 +1,14 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+import '../../../core/localization/digits.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_compass/flutter_compass.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../prayers/data/location_service.dart';
+import '../data/magnetic_declination.dart';
 import '../data/qibla_bearing.dart';
 
 class QiblaScreen extends StatefulWidget {
@@ -15,21 +18,28 @@ class QiblaScreen extends StatefulWidget {
   State<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-class _QiblaScreenState extends State<QiblaScreen> {
+class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   StreamSubscription<CompassEvent>? _compassSubscription;
   double? _heading;
   double? _bearing;
+  double _declination = 0;
+  DeviceCoordinates? _where;
   String? _error;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initialize();
     _compassSubscription = FlutterCompass.events?.listen(
       (event) {
         if (!mounted) return;
-        setState(() => _heading = event.heading);
+        final raw = event.heading;
+        if (raw == null) return;
+        // Sensor heading is magnetic; the Qibla bearing is relative to true north.
+        final trueHeading = (raw + _declination + 720) % 360;
+        setState(() => _heading = _heading == null ? trueHeading : smoothAngle(_heading!, trueHeading));
       },
       onError: (_) {
         if (mounted) setState(() => _error = appText(context, 'تعذّرت قراءة البوصلة.', 'Unable to read the compass.'));
@@ -39,32 +49,22 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   Future<void> _initialize() async {
     try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        throw StateError(appText(context, 'فعّل خدمة الموقع أولًا.', 'Enable location services first.'));
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        throw StateError(appText(context, 'إذن الموقع مطلوب لحساب اتجاه القبلة.', 'Location permission is required to calculate Qibla.'));
-      }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-      );
+      final position = await LocationService().getCurrentCoordinates();
       final bearing = qiblaBearing(latitude: position.latitude, longitude: position.longitude);
+      final declination = magneticDeclination(latitude: position.latitude, longitude: position.longitude);
       if (!mounted) return;
       setState(() {
         _bearing = bearing;
+        _declination = declination;
+        _where = position;
         _loading = false;
         _error = null;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error is StateError
-            ? error.message.toString()
+        _error = error is LocationException
+            ? error.message
             : appText(context, 'تعذّر تحديد موقعك. تحقق من إذن الموقع.', 'Could not determine your location. Check location permission.');
         _loading = false;
       });
@@ -72,15 +72,21 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-read the location when the app comes back (the user may have moved
+    // or changed the city on the prayer tab).
+    if (state == AppLifecycleState.resumed && mounted && !_loading) _initialize();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _compassSubscription?.cancel();
     super.dispose();
   }
 
   String _localizedDegrees(double value) {
-    final digits = Localizations.localeOf(context).languageCode == 'ar' ? '٠١٢٣٤٥٦٧٨٩' : '0123456789';
-    final raw = value.round().toString();
-    return raw.split('').map((c) => int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
+    return localizeDigits(value.round().toString(), arabicLocale: Localizations.localeOf(context).languageCode == 'ar');
   }
 
   @override
@@ -104,6 +110,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
         const SizedBox(height: 28),
         if (_loading)
           const SizedBox(height: 300, child: Center(child: CircularProgressIndicator()))
+        else if (_where != null &&
+            kaabaDistanceKm(latitude: _where!.latitude, longitude: _where!.longitude) < 1.0)
+          _QiblaStatusCard(
+            icon: Icons.mosque_rounded,
+            title: appText(context, 'أنت عند الكعبة المشرفة أو بجوارها', 'You are at or next to the Kaaba'),
+            subtitle: appText(context,
+              'لا يوجد اتجاه قبلة هنا: واجه الكعبة مباشرة.',
+              'There is no Qibla direction here: face the Kaaba directly.'),
+          )
         else if (_error != null)
           _QiblaStatusCard(
             icon: Icons.location_searching_rounded,
@@ -111,6 +126,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
             subtitle: appText(context, 'نحتاج إلى الموقع لحساب الاتجاه بدقة.', 'Location access is needed to calculate the direction.'),
             action: FilledButton.icon(onPressed: () { setState(() { _loading = true; _error = null; }); _initialize(); },
               icon: const Icon(Icons.refresh_rounded), label: Text(appText(context, 'إعادة المحاولة', 'Try again'))),
+          )
+        else if (bearing != null && (heading == null || difference == null))
+          _QiblaStatusCard(
+            icon: Icons.explore_off_rounded,
+            title: appText(context, 'البوصلة غير متاحة، لكن اتجاه القبلة محسوب', 'Compass unavailable, but the Qibla bearing is calculated'),
+            subtitle: appText(context,
+              'القبلة ${_localizedDegrees(bearing)}° من الشمال الحقيقي (${bearingNameAr(bearing)}). استخدم بوصلة أخرى أو حدّد الشمال بالشمس والخرائط، ثم واجه هذه الزاوية. لو الحساس موجود عايره بتحريك الهاتف على شكل رقم ٨.',
+              'Qibla is ${_localizedDegrees(bearing)}° from true north. Use another compass or a map to find north, then face that angle. If your phone has a compass sensor, calibrate it with a figure-eight.'),
           )
         else if (heading == null || bearing == null || difference == null)
           _QiblaStatusCard(
@@ -165,6 +188,28 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
             ]),
           ]),
+        if (_where != null) ...[
+          const SizedBox(height: 14),
+          Text(
+            _where!.isManual
+                ? 'الموقع: ${_where!.manualName} (اخترته يدويًا) · ${_where!.label}'
+                : 'الموقع من GPS: ${_where!.label}',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+          if (_where!.isManual)
+            TextButton.icon(
+              onPressed: () async {
+                await LocationService().clearManualLocation();
+                if (!mounted) return;
+                setState(() => _loading = true);
+                _initialize();
+              },
+              icon: const Icon(Icons.my_location_rounded, size: 18),
+              label: Text(appText(context, 'استخدم موقعي الحالي (GPS)', 'Use my current location (GPS)')),
+            ),
+          Text('لتغيير الموقع افتح تبويب الصلاة والأذان واختر مدينتك.', textAlign: TextAlign.center, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+        ],
         const SizedBox(height: 22),
         _QiblaStatusCard(
           icon: Icons.tips_and_updates_outlined,
@@ -249,18 +294,27 @@ class _QiblaDialPainter extends CustomPainter {
     }
 
     final radians = (angle - 90) * math.pi / 180;
-    final tip = Offset(center.dx + (radius - 40) * math.cos(radians), center.dy + (radius - 40) * math.sin(radians));
-    final base = Offset(center.dx + 118 * math.cos(radians), center.dy + 118 * math.sin(radians));
-    final side = Offset(-math.sin(radians), math.cos(radians));
-    final path = Path()
+    final dir = Offset(math.cos(radians), math.sin(radians));
+    final side = Offset(-dir.dy, dir.dx);
+    final tip = center + dir * (radius - 34);
+    final tail = center - dir * 34;
+    final needlePath = Path()
       ..moveTo(tip.dx, tip.dy)
-      ..quadraticBezierTo(center.dx + (radius - 72) * math.cos(radians) + side.dx * 15, center.dy + (radius - 72) * math.sin(radians) + side.dy * 15, base.dx + side.dx * 13, base.dy + side.dy * 13)
-      ..quadraticBezierTo(center.dx, center.dy, base.dx - side.dx * 13, base.dy - side.dy * 13)
-      ..quadraticBezierTo(center.dx + (radius - 72) * math.cos(radians) - side.dx * 15, center.dy + (radius - 72) * math.sin(radians) - side.dy * 15, tip.dx, tip.dy)
+      ..lineTo(center.dx + side.dx * 11, center.dy + side.dy * 11)
+      ..lineTo(tail.dx, tail.dy)
+      ..lineTo(center.dx - side.dx * 11, center.dy - side.dy * 11)
       ..close();
-    final needle = Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [colors.secondary, colors.primary]).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawShadow(path, colors.primary.withValues(alpha: .22), 10, true);
-    canvas.drawPath(path, needle);
+    canvas.drawShadow(needlePath, colors.primary.withValues(alpha: .35), 6, true);
+    canvas.drawPath(needlePath, Paint()..color = isAligned ? Colors.green : colors.secondary);
+    canvas.drawPath(
+      Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(center.dx + side.dx * 11, center.dy + side.dy * 11)
+        ..lineTo(center.dx - side.dx * 11, center.dy - side.dy * 11)
+        ..close(),
+      Paint()..color = colors.primary,
+    );
+    canvas.drawCircle(center + dir * (radius - 22), 7, Paint()..color = colors.primary);
     final dot = Paint()..color = isAligned ? Colors.green : colors.secondary;
     canvas.drawCircle(center, 7, dot);
     canvas.drawCircle(center, 3, Paint()..color = colors.surface);

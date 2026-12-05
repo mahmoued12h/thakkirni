@@ -1,3 +1,17 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+/// The optional check-in options: Arabic label, stored key, emoji.
+/// Order runs from settled to heavy so the list never pushes the hard states
+/// to the front.
+const moodOptions = <(String, String, String)>[
+  ('هادئ', 'Calm', '🌿'),
+  ('ممتن', 'Grateful', '🤍'),
+  ('متفائل', 'Hopeful', '☀️'),
+  ('متعب', 'Tired', '🌙'),
+  ('قلق', 'Worried', '🫧'),
+  ('حزين', 'Sad', '💙'),
+  ('مذنب', 'Guilty', '🤲'),
+];
+
 /// Short, non-clinical spiritual prompts for the user's optional mood check-in.
 /// These are supportive suggestions, not mental-health assessment or treatment.
 String moodCompanionMessage(String mood, {required bool arabic}) {
@@ -21,6 +35,10 @@ String moodCompanionMessage(String mood, {required bool arabic}) {
     'Worried': (
       'لا يلزم أن تحل كل شيء الآن. خذ نفسًا هادئًا، واستعن بالله، وابدأ بأقرب خطوة ممكنة.',
       'You do not have to solve everything at once. Take a gentle breath, turn to God, and focus on the next manageable step.',
+    ),
+    'Guilty': (
+      'الشعور بالذنب بداية طريق العودة. لا تيأس من الرحمة: استغفر الله بصدق، واعزم على الخير، وابدأ بعمل صالح صغير الآن.',
+      'Feeling guilt can be the start of returning. Do not despair of mercy: seek forgiveness sincerely, resolve to do better, and begin with one small good deed now.',
     ),
     'Sad': (
       'لا بأس أن تمر بيوم ثقيل. امنح نفسك وقتًا، وقرّب منك شخصًا تثق به، واختر دعاءً يعبّر عما في قلبك.',

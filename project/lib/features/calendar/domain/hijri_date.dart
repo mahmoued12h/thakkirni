@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 /// Arithmetic Islamic civil-calendar conversion.
 /// This is an estimate and must not be used to determine religious observances.
 class HijriDate {

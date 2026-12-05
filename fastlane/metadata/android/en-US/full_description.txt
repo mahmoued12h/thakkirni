@@ -1,0 +1,14 @@
+Thakkirni is a small, light Arabic-first companion for daily worship. It works offline, with no account, no ads and no tracking; everything you save stays on your device.
+
+What is inside:
+- The Mushaf with Uthmani text and unmodified KFGQPC fonts, a plain page, and an optional page turn.
+- Prayer times for your city and calculation method, a full adhan with recorded voices, and the qibla direction.
+- A plain Fajr alarm, separate from the adhan: pick the time before Fajr or at the adhan, the phone's alarm tone or the adhan, with vibration, stop and snooze.
+- Athkar and duas (Hisn al-Muslim and al-Adhkar) with each book's own takhrij.
+- An Islamic library: Nawawi's Forty, the Qudsi Forty, Riyad al-Salihin, al-Takhwif min al-Nar, and an excerpt of Hadi al-Arwah.
+- Recitations with an in-app download manager; they play offline once downloaded.
+- Hifz review with an optional daily reminder, and an optional spiritual companion that suggests a verse, a remembrance and a hadith from the app's own library, with no rulings and no assessment.
+- Eight colour themes and an optional pattern backdrop (off, light, medium).
+- A sources screen listing where each piece of content comes from and its licence, and how to ask for removal.
+
+Nothing runs while the app is closed. Free and open source under GPL-3.0-or-later. This is a companion tool, not a fatwa source; the religious content has not been scholar-reviewed yet.

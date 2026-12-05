@@ -1,8 +1,10 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:drift/drift.dart';
 
+import '../../../core/config/build_flavour.dart';
 import '../../../core/database/app_database.dart';
 
 /// Installs source-checked publication batches bundled with the app.
@@ -17,6 +19,8 @@ class AthkarContentSeed {
   ];
 
   static Future<void> install(AppDatabase db) async {
+    // The reduced F-Droid build ships without these batches.
+    if (kFdroidFlavour) return;
     for (final path in _batchPaths) {
       final raw = await rootBundle.loadString(path);
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
@@ -112,6 +116,8 @@ class AthkarContentSeed {
   /// Installs the complete pinned Arabic Sahih Muslim edition as review-pending records.
   /// Existing records are preserved so editorial decisions are never overwritten.
   static Future<void> installSahihMuslimReviewData(AppDatabase db) async {
+    // The reduced F-Droid build ships without this edition.
+    if (kFdroidFlavour) return;
     final raw = await rootBundle.loadString('assets/data/sahih_muslim_review.json');
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final records = decoded['records'] as List<dynamic>;

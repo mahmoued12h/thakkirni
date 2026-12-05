@@ -1,0 +1,8 @@
+First release.
+- Mushaf with Uthmani text and KFGQPC fonts, plain page, optional page turn.
+- Prayer times, full adhan, qibla.
+- New plain Fajr alarm with stop, snooze and vibration.
+- Athkar, duas and an Islamic library with a sources screen.
+- Recitations with an in-app download manager.
+- Hifz review, spiritual companion, eight themes, optional pattern backdrop.
+- Nothing runs while the app is closed.

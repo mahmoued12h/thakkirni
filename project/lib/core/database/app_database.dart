@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
@@ -293,6 +294,14 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Total counts logged today for one dhikr (all rounds), used for the lap number.
+  Future<int> todayDhikrTotal(String phraseId) async {
+    final row = await (select(tasbihLogs)
+          ..where((t) => t.phraseId.equals(phraseId) & t.dateKey.equals(_todayDateKey())))
+        .getSingleOrNull();
+    return row?.count ?? 0;
+  }
+
   Stream<List<TasbihLog>> watchTodayLogs() {
     final now = DateTime.now();
     final key = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -303,5 +312,16 @@ class AppDatabase extends _$AppDatabase {
 LazyDatabase _openConnection() => LazyDatabase(() async {
   final directory = await getApplicationDocumentsDirectory();
   final file = File(p.join(directory.path, 'thakkirni.sqlite'));
+  // A backup restore stages its database next to the live one; swap it in
+  // before the connection opens.
+  final staged = File('${file.path}.restore');
+  if (await staged.exists()) {
+    for (final suffix in const ['-wal', '-shm', '-journal']) {
+      final extra = File('${file.path}$suffix');
+      if (await extra.exists()) await extra.delete();
+    }
+    await staged.copy(file.path);
+    await staged.delete();
+  }
   return NativeDatabase.createInBackground(file);
 });

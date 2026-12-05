@@ -1,4 +1,7 @@
+// Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter/material.dart';
+import '../../../core/widgets/keep_awake_scope.dart';
+import '../../../core/theme/app_palettes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
 
@@ -6,8 +9,8 @@ import '../../../core/profile/profile_controller.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/app_strings.dart';
-import '../../../core/theme/thakkirni_theme.dart';
 import '../../tasbih/presentation/tasbih_screen.dart';
+import '../../stats/weekly_stats_screen.dart';
 import 'mood_checkin_card.dart';
 import '../../qiyam/presentation/qiyam_screen.dart';
 import '../../prayers/presentation/prayer_providers.dart';
@@ -37,34 +40,34 @@ class HomeScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(
+            gradient:  LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [AppColors.petrol, AppColors.midnight],
+              colors: [context.pal.heroA, context.pal.heroB],
             ),
-            border: Border.all(color: AppColors.iceBlue.withValues(alpha: .28)),
+            border: Border.all(color: context.pal.onHero.withValues(alpha: .28)),
           ),
           child: Stack(
             children: [
-              Positioned(left: 0, bottom: 0, child: Icon(Icons.mosque_rounded, size: 104, color: AppColors.iceBlue.withValues(alpha: .10))),
+              Positioned(left: 0, bottom: 0, child: Icon(Icons.mosque_rounded, size: 104, color: context.pal.onHero.withValues(alpha: .10))),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     profileName == null ? greeting() : (isArabic ? 'أهلًا يا $profileName' : 'Welcome, $profileName'),
-                    style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                    style: theme.textTheme.titleLarge?.copyWith(color: context.pal.onHero, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 7),
                   Text(
                     appText(context, 'رفيقك في الذكر والعبادة', 'Your companion for remembrance and worship'),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82)),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: context.pal.onHero.withValues(alpha: .82)),
                   ),
                   const SizedBox(height: 18),
                   Row(
                     children: [
-                      const Icon(Icons.nightlight_round, color: AppColors.iceBlue, size: 19),
+                       Icon(Icons.nightlight_round, color: context.pal.onHero, size: 19),
                       const SizedBox(width: 8),
-                      Text(DateTime.now().toLocal().toString().substring(0, 10), style: const TextStyle(color: Colors.white70)),
+                      Text(DateTime.now().toLocal().toString().substring(0, 10), style:  TextStyle(color: context.pal.onHeroMuted)),
                     ],
                   ),
                 ],
@@ -73,6 +76,15 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 14),
+        SizedBox(
+          height: 120,
+          child: Row(children: [
+            Expanded(child: _ShortcutCard(icon: Icons.menu_book_rounded, title: appText(context, 'أكمل قراءتك', 'Continue reading'), subtitle: appText(context, 'افتح المصحف من آخر موضع', 'Open the Mushaf where you stopped'), onTap: () => onNavigate(2))),
+            const SizedBox(width: 10),
+            Expanded(child: _ShortcutCard(icon: Icons.wb_twilight_rounded, title: appText(context, 'أذكار اليوم', 'Today’s adhkar'), subtitle: appText(context, 'الصباح والمساء', 'Morning and evening'), onTap: () => onNavigate(3))),
+          ]),
+        ),
+        const SizedBox(height: 12),
         _PrayerCard(),
         const SizedBox(height: 12),
         _DailyHabitCard(database: database),
@@ -94,13 +106,14 @@ class HomeScreen extends ConsumerWidget {
           crossAxisSpacing: 10,
           childAspectRatio: 1.22,
           children: [
-            _ShortcutCard(icon: Icons.fingerprint_rounded, title: appText(context, 'المسبحة', 'Tasbih'), subtitle: appText(context, 'اذكر الله بقلب حاضر', 'Remember with presence'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TasbihScreen()))),
+            _ShortcutCard(icon: Icons.fingerprint_rounded, title: appText(context, 'المسبحة', 'Tasbih'), subtitle: appText(context, 'اذكر الله بقلب حاضر', 'Remember with presence'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KeepAwakeScope(active: true, child: TasbihScreen())))),
             _ShortcutCard(icon: Icons.menu_book_rounded, title: appText(context, 'قراءة القرآن', 'Read Quran'), subtitle: appText(context, 'تابع من موضعك', 'Continue reading'), onTap: () => onNavigate(2)),
             _ShortcutCard(icon: Icons.wb_twilight_rounded, title: appText(context, 'الأذكار اليومية', 'Daily adhkar'), subtitle: appText(context, 'أذكار الصباح والمساء', 'Morning and evening'), onTap: () => onNavigate(3)),
             _ShortcutCard(icon: Icons.explore_rounded, title: appText(context, 'اتجاه القبلة', 'Qibla direction'), subtitle: appText(context, 'اعرف اتجاه القبلة', 'Find the Qibla'), onTap: () => onNavigate(5)),
             _ShortcutCard(icon: Icons.calendar_month_rounded, title: appText(context, 'التقويم الهجري', 'Hijri calendar'), subtitle: appText(context, 'تابع أيامك ومناسباتك', 'Your dates and occasions'), onTap: () => onNavigate(6)),
             _ShortcutCard(icon: Icons.nightlight_round, title: appText(context, 'قيام الليل', 'Qiyam al-Layl'), subtitle: appText(context, 'سجّل ركعاتك بهدوء', 'Log your night prayer'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QiyamScreen()))),
             _ShortcutCard(icon: Icons.access_time_rounded, title: appText(context, 'مواقيت الصلاة', 'Prayer times'), subtitle: appText(context, 'مواقيت وتنبيهات الصلاة', 'Prayer times and alerts'), onTap: () => onNavigate(4)),
+            _ShortcutCard(icon: Icons.insights_rounded, title: appText(context, 'إحصائياتي', 'My stats'), subtitle: appText(context, 'تابع أسبوعك', 'Follow your week'), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyStatsScreen()))),
           ],
         ),
       ],
@@ -117,18 +130,18 @@ class _ShortcutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    color: AppColors.petrol,
+    color: context.pal.heroA,
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
       child: Ink(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient:  LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [AppColors.petrol, AppColors.navy],
+            colors: [context.pal.heroA, context.pal.heroB],
           ),
-          border: Border.all(color: AppColors.gold.withValues(alpha: .58), width: .8),
+          border: Border.all(color: context.pal.onHero.withValues(alpha: .58), width: .8),
           borderRadius: BorderRadius.circular(22),
         ),
         child: Padding(
@@ -137,15 +150,15 @@ class _ShortcutCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, size: 30, color: AppColors.softGold),
+              Icon(icon, size: 30, color: context.pal.onHero),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.ivory, fontWeight: FontWeight.bold)),
+                    color: context.pal.onHero, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 3),
                   Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.ivory.withValues(alpha: .78))),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.pal.onHero.withValues(alpha: .78))),
                 ],
               ),
             ],
@@ -173,39 +186,39 @@ class _PrayerCard extends ConsumerWidget {
     final schedule = ref.watch(prayerScheduleProvider);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Card(
-      color: AppColors.darkCard,
+      color: context.pal.heroB,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: schedule.when(
-          loading: () => const Row(children: [
-            Icon(Icons.location_searching, color: AppColors.iceBlue),
+          loading: () =>  Row(children: [
+            Icon(Icons.location_searching, color: context.pal.onHero),
             SizedBox(width: 10),
-            Expanded(child: Text('جارٍ حساب مواقيت الصلاة…', style: TextStyle(color: Colors.white70))),
+            Expanded(child: Text('جارٍ حساب مواقيت الصلاة…', style: TextStyle(color: context.pal.onHeroMuted))),
             SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
           ]),
           error: (_, __) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
+                 Icon(Icons.mosque_outlined, color: context.pal.onHero),
                 const SizedBox(width: 8),
-                Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                Expanded(child: Text(appText(context, 'مواقيت الصلاة', 'Prayer times'), style:  TextStyle(fontWeight: FontWeight.bold, color: context.pal.onHero))),
                 TextButton(
                   onPressed: () => ref.invalidate(prayerScheduleProvider),
                   child: Text(appText(context, 'تفعيل الموقع', 'Enable location')),
                 ),
               ]),
-              Text(appText(context, 'اسمح بالموقع لحساب المواقيت بدقة على جهازك', 'Allow location to calculate accurate prayer times on your device'), style: const TextStyle(color: Colors.white70)),
+              Text(appText(context, 'اسمح بالموقع لحساب المواقيت بدقة على جهازك', 'Allow location to calculate accurate prayer times on your device'), style:  TextStyle(color: context.pal.onHeroMuted)),
             ],
           ),
           data: (value) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.mosque_outlined, color: AppColors.iceBlue),
+                 Icon(Icons.mosque_outlined, color: context.pal.onHero),
                 const SizedBox(width: 8),
-                Expanded(child: Text(appText(context, 'الصلاة القادمة', 'Next prayer'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-                Text(value.coordinatesLabel, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                Expanded(child: Text(appText(context, 'الصلاة القادمة', 'Next prayer'), style:  TextStyle(fontWeight: FontWeight.bold, color: context.pal.onHero))),
+                Text(value.coordinatesLabel, style:  TextStyle(color: context.pal.onHero.withValues(alpha: .6), fontSize: 10)),
               ]),
               const SizedBox(height: 8),
               Row(
@@ -217,13 +230,13 @@ class _PrayerCard extends ConsumerWidget {
                       PrayerName.dhuhr => 'Dhuhr', PrayerName.asr => 'Asr',
                       PrayerName.maghrib => 'Maghrib', PrayerName.isha => 'Isha',
                     },
-                    style: const TextStyle(color: AppColors.iceBlue, fontSize: 25, fontWeight: FontWeight.w700),
+                    style:  TextStyle(color: context.pal.onHero, fontSize: 25, fontWeight: FontWeight.w700),
                   )),
-                  Text(_formatTime(value.nextPrayer.time, isArabic), textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                  Text(_formatTime(value.nextPrayer.time, isArabic), textDirection: TextDirection.ltr, style:  TextStyle(color: context.pal.onHero, fontSize: 22, fontWeight: FontWeight.w700)),
                 ],
               ),
               const SizedBox(height: 4),
-              Text(appText(context, 'المواقيت محسوبة محليًا حسب موقعك', 'Times calculated locally for your location'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(appText(context, 'المواقيت محسوبة محليًا حسب موقعك', 'Times calculated locally for your location'), style:  TextStyle(color: context.pal.onHeroMuted, fontSize: 12)),
             ],
           ),
         ),
