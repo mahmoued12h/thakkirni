@@ -25,6 +25,7 @@ on your device.
 
 - **المصحف الشريف**: نص عثماني (تنزيل) بخطوط KFGQPC، بلا تعديل على الخطوط، وتقليب صفحة اختياري.
 - **الصلاة والقبلة**: مواقيت الصلاة حسب مدينتك وطريقة الحساب، وأذان كامل، واتجاه القبلة.
+- **منبه الفجر**: منبه عادي يوقظك قبل الفجر بوقت تختاره أو عند الأذان، بصوت منبه الهاتف أو صوت الأذان، مع اهتزاز وإيقاف وغفوة.
 - **الأذكار والأدعية**: حصن المسلم والأذكار النووية، مع تخريج كل ذكر كما في كتابه.
 - **المكتبة الإسلامية**: الأربعون النووية، الأربعون القدسية، رياض الصالحين، التخويف من النار، ومقتطف من حادي الأرواح.
 - **القرآن والصوت**: تلاوات لعدد من القرّاء مع مدير تنزيل داخل التطبيق، وتشغيل دون إنترنت بعد التنزيل.
@@ -41,6 +42,7 @@ A small, light Arabic-first app that works offline:
 
 - **Mushaf**: Uthmani Quran text (Tanzil) with unmodified KFGQPC fonts and an optional page-turn animation.
 - **Prayer and qibla**: prayer times for your city and calculation method, a full adhan, and the qibla direction.
+- **Fajr alarm**: a plain alarm clock that wakes you before Fajr, or at the adhan, with the phone's own alarm tone or the adhan, vibration, stop and snooze.
 - **Athkar and duas**: Hisn al-Muslim and al-Adhkar (al-Nawawi), each with the takhrij its book gives.
 - **Islamic library**: Nawawi's Forty, the Qudsi Forty, Riyad al-Salihin, al-Takhwif min al-Nar, and an excerpt of Hadi al-Arwah.
 - **Recitations**: several reciters with an in-app download manager; plays offline once downloaded.
@@ -60,6 +62,7 @@ under GPL-3.0-or-later.
 - مكتبة إسلامية بأربعة أرفف، وشاشة مصادر تعرض التخريج والترخيص.
 - إصلاح ٧٥ نصًّا تالفًا في كتب الحديث، مع عدّاد للنصوص المخفية.
 - الرفيق الروحي: شاشة اختيار الحال، وإعدادات خصوصية، وتذكيران اختياريان (مفقلان افتراضيًا).
+- منبه الفجر: منبه عادي مستقل عن الأذان، بإيقاف وغفوة واهتزاز، يعمل والتطبيق مغلق.
 - تحسينات في استهلاك البطارية: لا شيء يعمل والتطبيق مغلق.
 
 ## Release notes (EN)
@@ -71,6 +74,7 @@ First build for device testing:
 - Islamic library with four shelves, plus a sources screen with takhrij and licences.
 - Repaired 75 corrupted hadith texts, with a counter for hidden records.
 - Companion: check-in view, privacy settings, and two optional reminders (off by default).
+- Fajr alarm: a plain alarm clock separate from the adhan, with stop, snooze and vibration, working with the app closed.
 - Battery work: nothing runs while the app is closed.
 
 ## سياسة الخصوصية — privacy statement
@@ -87,9 +91,11 @@ the build can be checked against it:
 - Audio is downloaded from public links only when you ask for it, and stays on your device.
 - You can clear anything you saved from inside the app at any time.
 
+The final build also asks for the full-screen intent permission, used only to show the Fajr alarm on the lock screen. It sends nothing anywhere.
+
 ## ما ينقص قبل النشر — still missing before publishing
 
 1. لقطات شاشة من الجهاز (GitHub page + release notes) — تحتاج جهازك.
 2. رقم الإصدار النهائي، وتاريخ النشر في site/privacy.html (حاليًا December 3, 2026).
 3. صفحة المشاركة (GitHub Pages) — مبنية كمسودّة، ولا تُفعّل إلا بموافقتك.
-4. نتيجة اختبارك على الجهاز، وسطر «الخط الأبيض» إن ظهر.
+4. نتيجة اختبارك على الجهاز: تمّت في 6 ديسمبر على نسخة الاختبار، ونجحت البنود السبعة كلها بما فيها منبه الفجر. يبقى سطر «الخط الأبيض» إن ظهر عندك.
