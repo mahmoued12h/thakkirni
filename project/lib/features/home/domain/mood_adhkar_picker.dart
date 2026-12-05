@@ -60,6 +60,20 @@ String shortSource(String source) {
   return joined.length <= 90 ? joined : '${joined.substring(0, 88)}…';
 }
 
+/// True when a remembrance is already carried by the wording of the hadith
+/// shown for the same state, so the card does not repeat it. Very short
+/// remembrances (two meaningful words or fewer) are never treated as covered.
+bool isCoveredByHadith(String dhikr, String hadith, {double threshold = 0.6}) {
+  final words = normalizeSearchText(dhikr)
+      .split(' ')
+      .where((word) => word.length > 2)
+      .toSet();
+  if (words.length < 3) return false;
+  final hadithWords = normalizeSearchText(hadith).split(' ').toSet();
+  final shared = words.where(hadithWords.contains).length / words.length;
+  return shared >= threshold;
+}
+
 /// True when a hadith grade says the narration is authentic or good.
 /// Anything weak, rejected or fabricated is refused.
 bool isAuthenticGrade(String grade) {

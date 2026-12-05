@@ -144,20 +144,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               ),
             for (final item in _items) ...[
               const SizedBox(height: 10),
-              _Panel(
-                title: item.kind,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SelectableText(
-                      item.text,
-                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.8),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(item.source, style: theme.textTheme.bodySmall),
-                  ],
-                ),
-              ),
+              _ItemPanel(item: item),
             ],
             if (!_loading && _items.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -221,6 +208,54 @@ class _Panel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           child,
+        ],
+      ),
+    );
+  }
+}
+
+/// One sourced item. Long hadith texts are clamped so the list stays short,
+/// and can be opened in full without changing a word of them.
+class _ItemPanel extends StatefulWidget {
+  const _ItemPanel({required this.item});
+  final MoodContentItem item;
+
+  @override
+  State<_ItemPanel> createState() => _ItemPanelState();
+}
+
+class _ItemPanelState extends State<_ItemPanel> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ar = AppStrings.of(context).isArabic;
+    final long = widget.item.text.length > 240;
+    return _Panel(
+      title: widget.item.kind,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(
+            widget.item.text,
+            maxLines: long && !_expanded ? 6 : null,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.8),
+          ),
+          if (long)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded
+                      ? (ar ? 'أقل' : 'Less')
+                      : (ar ? 'اقرأه كاملًا' : 'Read it in full'),
+                ),
+              ),
+            ),
+          const SizedBox(height: 6),
+          Text(widget.item.source, style: theme.textTheme.bodySmall),
         ],
       ),
     );

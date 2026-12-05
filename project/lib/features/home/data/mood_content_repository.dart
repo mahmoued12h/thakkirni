@@ -8,6 +8,7 @@ import '../../../core/database/database_provider.dart';
 import '../../search/domain/arabic_search_normalizer.dart';
 import '../domain/mood_adhkar_picker.dart';
 import '../domain/mood_content_plan.dart';
+import '../domain/mood_hadiths.dart';
 
 /// One sourced item shown in the companion. No wording is written here: the
 /// text comes from the app's own Quran database or from a book bundled in the
@@ -81,6 +82,20 @@ Future<List<MoodContentItem>> loadMoodContent(
     // Leave the verses out rather than show a wrong reference.
   }
 
+  final hadiths = moodHadiths[mood] ?? const <MoodHadith>[];
+  final hadithItems = <MoodContentItem>[];
+  for (final hadith in hadiths) {
+    final text = hadith.text.trim();
+    if (text.isEmpty) continue;
+    hadithItems.add(
+      MoodContentItem(
+        kind: arabic ? 'حديث' : 'Hadith',
+        text: text,
+        source: hadith.takhrij(arabic: arabic),
+      ),
+    );
+  }
+
   try {
     final picks = pickMoodAdhkar(
       await _adhkarSections(),
@@ -89,6 +104,11 @@ Future<List<MoodContentItem>> loadMoodContent(
     );
     final book = arabic ? 'الأذكار النووية' : 'Al-Adhkar (al-Nawawi)';
     for (final pick in picks) {
+      // When the hadith for this state already carries the same words, the
+      // remembrance is left out instead of repeating it.
+      if (hadiths.any((hadith) => isCoveredByHadith(pick.text, hadith.text))) {
+        continue;
+      }
       add(
         arabic ? 'ذكر ودعاء' : 'Remembrance',
         pick.text,
@@ -97,6 +117,10 @@ Future<List<MoodContentItem>> loadMoodContent(
     }
   } catch (_) {
     // The book failed to load; the rest of the card still shows.
+  }
+
+  for (final item in hadithItems) {
+    add(item.kind, item.text, item.source);
   }
 
   try {

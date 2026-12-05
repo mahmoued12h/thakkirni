@@ -65,4 +65,15 @@ void main() {
     );
     expect(shortSource(''), '');
   });
+
+  test('a remembrance is dropped when the hadith carries the same words', () {
+    final worried = moodHadiths['Worried']!;
+    final karb = pickMoodAdhkar(sections, const ['دعاء الكرب'], limit: 1).first;
+    expect(
+      worried.any((h) => isCoveredByHadith(karb.text, h.text)),
+      isTrue,
+      reason: 'the dua of al-karb is inside the Bukhari hadith of this state',
+    );
+    expect(isCoveredByHadith('اللَّهُ أَكْبَرُ', worried.first.text), isFalse);
+  });
 }
