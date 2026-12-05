@@ -2,6 +2,8 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
+
+import '../../../core/config/build_flavour.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -27,6 +29,9 @@ class MoodContentItem {
 List<dynamic>? _adhkarSectionsCache;
 
 Future<List<dynamic>> _adhkarSections() async {
+  // The reduced build ships without الأذكار النووية, so the companion suggests
+  // Quran verses and hadiths only there.
+  if (kFdroidFlavour) return const [];
   final cached = _adhkarSectionsCache;
   if (cached != null) return cached;
   final raw = await rootBundle.loadString('assets/library/adhkar_nawawi.json');

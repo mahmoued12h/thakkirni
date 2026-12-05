@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
 import 'package:flutter/material.dart';
 
+import '../../../core/config/build_flavour.dart';
+
 import '../../audio/audio_manager_screen.dart';
 import '../../backup/backup_screen.dart';
 import '../../calendar/presentation/hijri_calendar_screen.dart';
@@ -54,8 +56,10 @@ class MorePage extends StatelessWidget {
         item(Icons.psychology_alt_rounded, 'حفظ القرآن', () => nav.push(_page(const HifzScreen())), subtitle: 'تكرار وتسميع وإخفاء ومراجعة'),
         item(Icons.auto_stories_rounded, 'قصص القرآن', () => nav.push(_page(const StoriesScreen()))),
         heading('المكتبة'),
-        item(Icons.local_library_rounded, 'المكتبة الإسلامية', () => nav.push(_page(const IslamicLibraryScreen())), subtitle: 'الأربعون النووية والقدسية ورياض الصالحين وحصن المسلم'),
-        item(Icons.front_hand_rounded, 'الأدعية', () => nav.push(_page(const DuasScreen())), subtitle: 'حصن المسلم بالنطق والترجمة، وآيات «رَبَّنَا»'),
+        item(Icons.local_library_rounded, 'المكتبة الإسلامية', () => nav.push(_page(const IslamicLibraryScreen())),
+            subtitle: kFdroidFlavour ? 'حادي الأرواح (مقتطف: ٥ أبواب)' : 'الأربعون النووية والقدسية ورياض الصالحين وحصن المسلم'),
+        if (!kFdroidFlavour)
+          item(Icons.front_hand_rounded, 'الأدعية', () => nav.push(_page(const DuasScreen())), subtitle: 'حصن المسلم بالنطق والترجمة، وآيات «رَبَّنَا»'),
         heading('العبادة'),
         item(Icons.nights_stay_rounded, 'وضع رمضان', () => nav.push(_page(const RamadanScreen()))),
         item(Icons.calculate_rounded, 'حاسبة الزكاة', () => nav.push(_page(const ZakatScreen()))),

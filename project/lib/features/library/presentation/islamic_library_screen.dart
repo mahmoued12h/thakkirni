@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../../../core/config/build_flavour.dart';
+
 import '../../../core/localization/app_strings.dart';
 import 'hadith_library_screen.dart';
 
@@ -86,6 +88,20 @@ const _shelves = <_Shelf>[
   ]),
 ];
 
+/// Shelves as this build may show them: entries whose text is not cleared for
+/// this flavour are dropped, and a shelf left with nothing disappears.
+List<_Shelf> _visibleShelves() {
+  final out = <_Shelf>[];
+  for (final shelf in _shelves) {
+    final books = <_Entry>[
+      for (final e in shelf.books)
+        if (libraryEntryAvailable(e.id)) e,
+    ];
+    if (books.isNotEmpty) out.add(_Shelf(shelf.title, books));
+  }
+  return out;
+}
+
 class IslamicLibraryScreen extends StatefulWidget {
   const IslamicLibraryScreen({super.key});
 
@@ -141,7 +157,7 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
     }
     setState(() => _searching = true);
     final hits = <_Hit>[];
-    for (final shelf in _shelves) {
+    for (final shelf in _visibleShelves()) {
       for (final e in shelf.books) {
         final book = await loadBook(e.id, _cache);
         for (final s in book.sections) {
@@ -163,9 +179,39 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
     }
   }
 
+  /// صحيح البخاري وصحيح مسلم: تنزيل عند الطلب، خارج النسخة المخففة.
+  Widget _sahihaynShelf(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 6),
+          child: Text(
+            'الصحيحان (تنزيل عند الطلب)',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.download_rounded),
+            title: const Text('صحيح البخاري وصحيح مسلم'),
+            subtitle: const Text('يُنزَّلان مرة واحدة ثم يُقرآن دون اتصال'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HadithLibraryScreen(),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final searching = _search.text.trim().length >= 2;
+    final shelves = _visibleShelves();
     return Scaffold(
       appBar: AppBar(title: Text(appText(context, 'المكتبة', 'Library'))),
       body: ListView(
@@ -210,7 +256,7 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
                 ),
               ),
           ] else ...[
-            for (final shelf in _shelves) ...[
+            for (final shelf in shelves) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 6),
                 child: Text(
@@ -236,26 +282,7 @@ class _IslamicLibraryScreenState extends State<IslamicLibraryScreen> {
                   ),
                 ),
             ],
-            Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 6),
-              child: Text(
-                'الصحيحان (تنزيل عند الطلب)',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.download_rounded),
-                title: const Text('صحيح البخاري وصحيح مسلم'),
-                subtitle: const Text('يُنزَّلان مرة واحدة ثم يُقرآن دون اتصال'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const HadithLibraryScreen(),
-                  ),
-                ),
-              ),
-            ),
+            if (!kFdroidFlavour) _sahihaynShelf(context),
             const SizedBox(height: 12),
             Text(
               'قريبًا بإذن الله: التفسير والسيرة والكبائر والسنن. تُضاف الكتب فقط بعد التحقق من ترخيصها. النصوص هنا من مجموعة open-hadith-data (CC0) وهي غير مراجعة علميًا بعد.',
