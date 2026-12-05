@@ -39,7 +39,9 @@ void main() {
 
   test('the strip script lists the same ids as the build flag', () {
     final script = File('tools/fdroid_flavour.py').readAsStringSync();
-    final block = RegExp(r'IDS = \[(.*?)\]', dotAll: true).firstMatch(script);
+    final block =
+        RegExp(r'^IDS = \[(.*?)\]', multiLine: true, dotAll: true)
+            .firstMatch(script);
     expect(block, isNotNull, reason: 'IDS list not found in the strip script');
     final ids = RegExp(r'"([a-z0-9_]+)"')
         .allMatches(block!.group(1)!)
