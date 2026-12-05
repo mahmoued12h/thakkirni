@@ -106,7 +106,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   Timer? _saveTimer;
   String _tint = 'theme';
   bool _chrome = true;
+  bool _flip = false;
   static const _tintKey = 'mushaf_tint_v1';
+  static const _flipKey = 'mushaf_page_flip_v1';
 
   @override
   void initState() {
@@ -121,6 +123,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       final data = await MushafUserData.open();
       final prefs = await SharedPreferences.getInstance();
       _tint = prefs.getString(_tintKey) ?? 'theme';
+      _flip = prefs.getBool(_flipKey) ?? false;
       if (!mounted) return;
       final start = (widget.initialPage ?? data.lastPage).clamp(1, 604).toInt();
       setState(() {
@@ -151,6 +154,21 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _saveTimer = Timer(const Duration(milliseconds: 600), () {
       _data?.saveLastPage(_page);
     });
+  }
+
+  Widget _pageWidget(int index, MushafRepository repo, _PageStyle style) {
+    return _MushafPage(
+      lines: repo.linesOnPage(index + 1),
+      headers: repo.surahHeadersOnPage(index + 1),
+      pageNumber: index + 1,
+      juz: repo.juzOnPage(index + 1),
+      surahName: repo.surahNameOnPage(index + 1),
+      fontSize: _fontSize,
+      style: style,
+      onAyahTap: _showAyahActions,
+      onBackgroundTap: () => _setChrome(!_chrome),
+      isBookmarked: (a) => _data?.isBookmarked(a.surah, a.ayah) ?? false,
+    );
   }
 
   void _jumpTo(int page) {
@@ -185,6 +203,14 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     setState(() => _tint = tint);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tintKey, tint);
+  }
+
+  /// Page-turn motion is off by default: pages change without animation until
+  /// the reader asks for it, so the reader stays calm and cheap.
+  Future<void> _setFlip(bool on) async {
+    setState(() => _flip = on);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_flipKey, on);
   }
 
   void _setChrome(bool show) {
@@ -480,7 +506,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   PopupMenuButton<String>(
                     tooltip: appText(context, 'لون الصفحة', 'Page tint'),
                     icon: const Icon(Icons.palette_outlined),
-                    onSelected: _setTint,
+                    onSelected: (v) {
+                      if (v == 'flip') {
+                        _setFlip(!_flip);
+                      } else {
+                        _setTint(v);
+                      }
+                    },
                     itemBuilder: (_) => [
                       PopupMenuItem(
                         value: 'theme',
@@ -495,6 +527,18 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                       PopupMenuItem(
                         value: 'night',
                         child: Text(appText(context, 'ليلي داكن', 'Night')),
+                      ),
+                      const PopupMenuDivider(),
+                      CheckedPopupMenuItem(
+                        value: 'flip',
+                        checked: _flip,
+                        child: Text(
+                          appText(
+                            context,
+                            'حركة تقليب الصفحات',
+                            'Page-turn motion',
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -532,19 +576,35 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                     controller: controller,
                     itemCount: MushafRepository.pageCount,
                     onPageChanged: _onPageChanged,
-                    itemBuilder: (context, index) => _MushafPage(
-                      lines: repo.linesOnPage(index + 1),
-                      headers: repo.surahHeadersOnPage(index + 1),
-                      pageNumber: index + 1,
-                      juz: repo.juzOnPage(index + 1),
-                      surahName: repo.surahNameOnPage(index + 1),
-                      fontSize: _fontSize,
-                      style: style,
-                      onAyahTap: _showAyahActions,
-                      onBackgroundTap: () => _setChrome(!_chrome),
-                      isBookmarked: (a) =>
-                          _data?.isBookmarked(a.surah, a.ayah) ?? false,
-                    ),
+                    itemBuilder: (context, index) => _flip
+                        ? AnimatedBuilder(
+                            animation: controller,
+                            builder: (context, child) {
+                              final c = controller;
+                              var delta = 0.0;
+                              if (c.hasClients && c.position.haveDimensions) {
+                                delta =
+                                    index - (c.page ?? _page.toDouble());
+                              }
+                              delta = delta.clamp(-1.0, 1.0);
+                              if (delta.abs() < 0.001) return child!;
+                              return Transform(
+                                alignment: delta > 0
+                                    ? Alignment.centerLeft
+                                    : Alignment.centerRight,
+                                transform: Matrix4.identity()
+                                  ..setEntry(3, 2, 0.0012)
+                                  ..rotateY(delta * 0.9),
+                                child: Opacity(
+                                  opacity:
+                                      (1 - delta.abs() * 0.35).clamp(0.0, 1.0),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: _pageWidget(index, repo, style),
+                          )
+                        : _pageWidget(index, repo, style),
                   ),
                 ),
                 if (_chrome)
@@ -672,16 +732,13 @@ class _MushafPage extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     top: 14,
-                    child: CustomPaint(
-                      painter: MushafFramePainter(
-                        accent: pal.accent,
-                        line: pal.line,
-                        bg: pal.card,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(21, 17, 21, 12),
-                        child: LayoutBuilder(
-                          builder: (context, box) {
+                    // No ornament and no background on the Mushaf page: plain
+                    // paper with the text only. The frame was removed at the
+                    // owner's request (option D was rejected too).
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(21, 17, 21, 12),
+                      child: LayoutBuilder(
+                        builder: (context, box) {
                             // One font size for the whole page, like the printed
                             // Madinah Mushaf. Banner rows are 1.55x a text row.
                             final headerCount = headerByLine.length;
@@ -751,7 +808,6 @@ class _MushafPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
                   Positioned(
                     top: 0,
                     left: 0,

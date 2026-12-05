@@ -66,6 +66,7 @@ class BackdropPickerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(backdropProvider);
+    final intensity = ref.watch(backdropIntensityProvider);
     final arabic = AppStrings.of(context).isArabic;
     return Card(
       child: Padding(
@@ -82,6 +83,17 @@ class BackdropPickerCard extends ConsumerWidget {
                 label: Text(arabic ? s.$2 : s.$3),
                 selected: current == s.$1,
                 onSelected: (_) => ref.read(backdropProvider.notifier).select(s.$1),
+              ),
+          ]),
+          const SizedBox(height: 10),
+          Text(appText(context, 'قوة النقش', 'Pattern strength'), style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, children: [
+            for (final s in backdropIntensities)
+              ChoiceChip(
+                label: Text(arabic ? s.$2 : s.$3),
+                selected: intensity == s.$1,
+                onSelected: (_) => ref.read(backdropIntensityProvider.notifier).select(s.$1),
               ),
           ]),
         ]),
