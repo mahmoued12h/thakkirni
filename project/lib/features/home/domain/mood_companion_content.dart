@@ -1,4 +1,17 @@
 // Copyright (C) 2026 Mahmoued mohamed Ibrahim hamada. GPL-3.0-or-later, see LICENSE
+/// The optional check-in options: Arabic label, stored key, emoji.
+/// Order runs from settled to heavy so the list never pushes the hard states
+/// to the front.
+const moodOptions = <(String, String, String)>[
+  ('هادئ', 'Calm', '🌿'),
+  ('ممتن', 'Grateful', '🤍'),
+  ('متفائل', 'Hopeful', '☀️'),
+  ('متعب', 'Tired', '🌙'),
+  ('قلق', 'Worried', '🫧'),
+  ('حزين', 'Sad', '💙'),
+  ('مذنب', 'Guilty', '🤲'),
+];
+
 /// Short, non-clinical spiritual prompts for the user's optional mood check-in.
 /// These are supportive suggestions, not mental-health assessment or treatment.
 String moodCompanionMessage(String mood, {required bool arabic}) {
