@@ -8,3 +8,6 @@ a{color:#e0b95a}
 .btn{display:inline-block;background:#e0b95a;color:#14110c;padding:14px 26px;border-radius:12px;font-weight:700;text-decoration:none;margin:12px 0}
 .note{background:#201b13;border-radius:12px;padding:14px 18px}
 footer{margin-top:3em;font-size:.9rem;opacity:.8}
+
+.qr { text-align: center; margin: 24px 0; }
+.qr img { border-radius: 12px; background: #fff; padding: 8px; }
