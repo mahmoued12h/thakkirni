@@ -54,6 +54,7 @@ flutter:
   assets:
     - assets/svg/
     - assets/data/
+    - assets/data/word_timings/
     - assets/library/
     - assets/tafsir/
     - assets/data/hafs20/

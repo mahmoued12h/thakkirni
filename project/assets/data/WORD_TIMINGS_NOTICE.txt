@@ -1,0 +1,24 @@
+Word-by-word timings for the Sudais recitation
+==============================================
+
+Data: cpfair/quran-align — https://github.com/cpfair/quran-align
+Release used: 2016-11-24, file Abdurrahmaan_As-Sudais_192kbps.json
+License of the timing data: Creative Commons Attribution 4.0 International
+(CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+Author: Colin Fair (cpfair).
+
+What was done here: each ayah's word segments were turned into one start/end
+pair in milliseconds per word, in reading order, so the highlight can follow
+the reciter inside the ayah. Where the aligner could not separate two words,
+its segment covered both, and the segment was split evenly between them so the
+highlight keeps moving. Words the aligner left out were given the gap between
+their neighbours. No Quran text was changed: the timings only point at words
+of the Tanzil Uthmani text this app already ships.
+
+The timings belong to the EveryAyah recording folder
+Abdurrahmaan_As-Sudais_192kbps, which is the same audio this app streams for
+that reciter. For any other reciter the app estimates the position from the
+ayah's length and says so on screen.
+
+Audio recordings themselves come from EveryAyah.com and keep their own terms;
+see THIRD_PARTY_NOTICES.md.

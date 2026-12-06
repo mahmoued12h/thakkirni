@@ -14,8 +14,8 @@ import 'hifz_logic.dart';
 import 'hifz_reminder.dart';
 import 'hifz_store.dart';
 import 'tajweed.dart';
-import 'tasmi_panel.dart';
 import 'word_timing.dart';
+import 'word_timings.dart';
 
 /// Quran memorisation: pick a range, repeat each ayah and the range, leave a
 /// silent gap to recite, hide words or the whole ayah to test yourself, and
@@ -66,6 +66,13 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
   TajweedIndex? _tajweed;
   bool _tajweedOn = true;
 
+  /// Measured word timings for the reciter we have them for (Sudais), used
+  /// while an ayah plays so the highlight follows the voice exactly.
+  WordTimings? _timings;
+
+  /// Length of the ayah that is playing, so progress can be turned into ms.
+  int _durMs = 0;
+
   @override
   void initState() {
     super.initState();
@@ -85,6 +92,9 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     _loadAyahs();
     TajweedIndex.load().then((index) {
       if (mounted) setState(() => _tajweed = index);
+    });
+    WordTimings.load().then((t) {
+      if (mounted) setState(() => _timings = t);
     });
   }
 
@@ -180,6 +190,7 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
       while (_runId == token) {
         final ayah = _ayahs[_i].ayahNumber;
         final dur = await player.setAudioSource(await _source(ayah));
+        _durMs = dur?.inMilliseconds ?? 0;
         _progress.value = 0;
         await player.setSpeed(_speed);
         await player.play();
@@ -321,20 +332,6 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     if (s != null) _setSurah(s);
   }
 
-  Future<void> _openTasmi() async {
-    if (_ayahs.isEmpty) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => TasmiPanel(
-        ayahs: _ayahs,
-        initialIndex: _i,
-        surahName: kSurahMeta[_surah - 1].name,
-      ),
-    );
-  }
-
   Future<void> _mark() async {
     await _store.markRange(_surah, _from, _to);
     await _reloadMemorised();
@@ -398,15 +395,24 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     );
   }
 
+  /// True when the running reciter has measured word timings, so the
+  /// highlight follows the voice instead of being estimated.
+  bool get _exactSync => _timings != null && _reciter.id == _timings!.reciterId;
+
   /// The ayah as text. When [progress] is not null the word being recited is
-  /// highlighted. The reciter files carry no word timings, so the position is
-  /// estimated from the ayah's duration and each word's length.
+  /// highlighted: from the measured timings when this reciter has them,
+  /// otherwise estimated from the ayah's duration and each word's length.
   Widget _ayahText(
       QuranAyah a, List<String> words, List<bool> mask, double? progress) {
-    final boundaries = progress == null ? null : wordBoundaries(words);
-    final active = (progress == null || boundaries == null)
-        ? -1
-        : wordIndexAt(boundaries, progress);
+    int active = -1;
+    if (progress != null) {
+      final spans = _exactSync ? _timings!.spansFor(_surah, a.ayahNumber) : null;
+      if (spans != null && _durMs > 0) {
+        active = wordIndexAtMs(spans, (progress * _durMs).round());
+      } else {
+        active = wordIndexAt(wordBoundaries(words), progress);
+      }
+    }
     return HifzAyahText(
       text: a.textUthmani,
       mask: mask,
@@ -571,7 +577,7 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
                 child: Text(
                   'الآية ${_ayahs[_i].ayahNumber} · تكرار $_k/$_perAyah · '
                   'المقطع $_round${_rounds == 0 ? '' : '/$_rounds'}'
-                  ' · تزامن تقديري مع الصوت',
+                  '${_exactSync ? ' · تزامن دقيق مع الصوت (quran-align)' : ' · تزامن تقديري مع الصوت'}',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -582,12 +588,6 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
               onPressed: _mark,
               icon: const Icon(Icons.check_circle_outline_rounded),
               label: const Text('حفظتها (أنا أقرّر)'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _openTasmi,
-              icon: const Icon(Icons.mic_none_rounded),
-              label: const Text('تسميع بالصوت'),
             ),
           ],
           const SizedBox(height: 24),
