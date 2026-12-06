@@ -1,0 +1,25 @@
+Tajweed annotations for the Quran text shipped with this app
+==========================================================
+
+Data: cpfair/quran-tajweed — https://github.com/cpfair/quran-tajweed
+License of the annotation data: Creative Commons Attribution 4.0 International
+(CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+
+The base Quran text this app ships is Tanzil Quran Text (Uthmani, Version 1.1),
+Copyright (C) 2007-2026 Tanzil Project, Creative Commons Attribution 3.0, used
+verbatim; see assets/data/TANZIL_NOTICE.txt.
+
+What was done here: the rule decision trees from cpfair/quran-tajweed (also
+CC BY 4.0) were run locally over this app's own Tanzil Uthmani v1.1 text, so the
+character offsets line up with the text the app displays. The upstream project
+published its annotation file against a 2017 snapshot of the Tanzil text; using
+that file directly against a newer text copy would drift. No Quran text was
+changed, added or removed: the annotations are character ranges over the
+existing text.
+
+Rules covered: ghunnah, idghaam (with and without ghunnah, mutajaanisain,
+mutaqaaribain, shafawi), ikhfa (and ikhfa shafawi), iqlab, madd (2, 2-4-6,
+muttasil, munfasil, 6), qalqalah, hamzat al-wasl, lam al-shamsiyyah, silent.
+
+These colours show where a rule applies. They are a reading aid, not a ruling
+on anyone's recitation.

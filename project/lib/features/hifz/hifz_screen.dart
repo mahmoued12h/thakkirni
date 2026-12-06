@@ -13,6 +13,7 @@ import 'hifz_ayah_text.dart';
 import 'hifz_logic.dart';
 import 'hifz_reminder.dart';
 import 'hifz_store.dart';
+import 'tajweed.dart';
 import 'tasmi_panel.dart';
 import 'word_timing.dart';
 
@@ -61,6 +62,10 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
   /// highlight while a session runs.
   final ValueNotifier<double> _progress = ValueNotifier<double>(0);
 
+  /// Tajweed colours for the ayah text. Loaded once from the bundled asset.
+  TajweedIndex? _tajweed;
+  bool _tajweedOn = true;
+
   @override
   void initState() {
     super.initState();
@@ -78,6 +83,9 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
       }
     });
     _loadAyahs();
+    TajweedIndex.load().then((index) {
+      if (mounted) setState(() => _tajweed = index);
+    });
   }
 
   @override
@@ -400,10 +408,13 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
         ? -1
         : wordIndexAt(boundaries, progress);
     return HifzAyahText(
-      words: words,
+      text: a.textUthmani,
       mask: mask,
       ayahNumber: a.ayahNumber,
       highlightIndex: active,
+      tajweed: _tajweedOn
+          ? (_tajweed?.runsFor(_surah, a.ayahNumber) ?? const [])
+          : const [],
     );
   }
 
@@ -512,6 +523,19 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text('اضغط على الآية لإظهارها وتصحيح التسميع.',
                   style: theme.textTheme.bodySmall),
+            ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('تلوين أحكام التجويد'),
+            subtitle: const Text(
+                'يعرض موضع الحكم على الحروف. لا يحكم على تلاوتك ولا يصحّحها.'),
+            value: _tajweedOn,
+            onChanged: (v) => setState(() => _tajweedOn = v),
+          ),
+          if (_tajweedOn)
+            const Padding(
+              padding: EdgeInsets.only(top: 2, bottom: 8),
+              child: TajweedLegend(compact: true),
             ),
           const SizedBox(height: 16),
           if (_ayahs.isEmpty)
