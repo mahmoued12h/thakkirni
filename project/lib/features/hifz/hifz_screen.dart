@@ -14,6 +14,7 @@ import 'hifz_logic.dart';
 import 'hifz_reminder.dart';
 import 'hifz_store.dart';
 import 'tajweed.dart';
+import 'tasmi_panel.dart';
 import 'word_timing.dart';
 import 'word_timings.dart';
 
@@ -332,6 +333,20 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     if (s != null) _setSurah(s);
   }
 
+  Future<void> _openTasmi() async {
+    if (_ayahs.isEmpty) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => TasmiPanel(
+        ayahs: _ayahs,
+        initialIndex: _i,
+        surahName: kSurahMeta[_surah - 1].name,
+      ),
+    );
+  }
+
   Future<void> _mark() async {
     await _store.markRange(_surah, _from, _to);
     await _reloadMemorised();
@@ -588,6 +603,12 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
               onPressed: _mark,
               icon: const Icon(Icons.check_circle_outline_rounded),
               label: const Text('حفظتها (أنا أقرّر)'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _openTasmi,
+              icon: const Icon(Icons.mic_none_rounded),
+              label: const Text('تسميع بالصوت'),
             ),
           ],
           const SizedBox(height: 24),
