@@ -218,7 +218,7 @@ class _TasmiPanelState extends State<TasmiPanel> {
                   ),
                 if (_result != null) ...[
                   const SizedBox(height: 12),
-                  _ResultView(result: _result!),
+                  TasmiResultView(result: _result!),
                 ],
               ],
             ],
@@ -229,8 +229,8 @@ class _TasmiPanelState extends State<TasmiPanel> {
   }
 }
 
-class _ResultView extends StatelessWidget {
-  const _ResultView({required this.result});
+class TasmiResultView extends StatelessWidget {
+  const TasmiResultView({super.key, required this.result});
 
   final TasmiResult result;
 

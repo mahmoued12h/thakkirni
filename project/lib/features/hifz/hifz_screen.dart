@@ -9,6 +9,7 @@ import '../audio/ayah_audio.dart';
 import '../audio/reciter_registry.dart';
 import '../quran/domain/surah_meta.dart';
 import '../quran/presentation/quran_providers.dart';
+import 'hifz_ayah_text.dart';
 import 'hifz_logic.dart';
 import 'hifz_reminder.dart';
 import 'hifz_store.dart';
@@ -381,9 +382,9 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
               ? ValueListenableBuilder<double>(
                   valueListenable: _progress,
                   builder: (context, p, _) =>
-                      _ayahText(a, words, mask, theme, p),
+                      _ayahText(a, words, mask, p),
                 )
-              : _ayahText(a, words, mask, theme, null),
+              : _ayahText(a, words, mask, null),
         ),
       ),
     );
@@ -392,30 +393,17 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
   /// The ayah as text. When [progress] is not null the word being recited is
   /// highlighted. The reciter files carry no word timings, so the position is
   /// estimated from the ayah's duration and each word's length.
-  Widget _ayahText(QuranAyah a, List<String> words, List<bool> mask,
-      ThemeData theme, double? progress) {
+  Widget _ayahText(
+      QuranAyah a, List<String> words, List<bool> mask, double? progress) {
     final boundaries = progress == null ? null : wordBoundaries(words);
     final active = (progress == null || boundaries == null)
         ? -1
         : wordIndexAt(boundaries, progress);
-    final highlight = TextStyle(
-      color: theme.colorScheme.onPrimaryContainer,
-      backgroundColor: theme.colorScheme.primaryContainer,
-    );
-    return Text.rich(
-      TextSpan(children: [
-        for (var w = 0; w < words.length; w++)
-          TextSpan(
-            text: mask[w] ? '${'_' * 4} ' : '${words[w]} ',
-            style: w == active ? highlight : null,
-          ),
-        TextSpan(
-          text: '﴿${a.ayahNumber}﴾',
-          style: TextStyle(color: theme.colorScheme.primary),
-        ),
-      ]),
-      textDirection: TextDirection.rtl,
-      style: theme.textTheme.titleLarge?.copyWith(height: 2.0),
+    return HifzAyahText(
+      words: words,
+      mask: mask,
+      ayahNumber: a.ayahNumber,
+      highlightIndex: active,
     );
   }
 
