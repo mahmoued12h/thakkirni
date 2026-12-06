@@ -2,6 +2,8 @@
 package com.thakkirni.thakkirni
 
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -17,11 +19,6 @@ class MainActivity : FlutterActivity() {
                         "test" -> result.success(AdhanNative.armTest(applicationContext, (call.argument<Int>("seconds") ?: 10)))
                         "stop" -> {
                             startService(Intent(applicationContext, AdhanService::class.java).setAction(AdhanNative.ACTION_STOP))
-                            result.success(true)
-                        }
-                        "alarmTest" -> result.success(AdhanNative.armAlarmTest(applicationContext, (call.argument<Int>("seconds") ?: 60)))
-                        "alarmStop" -> {
-                            startService(Intent(applicationContext, FajrAlarmService::class.java).setAction(AdhanNative.ACTION_ALARM_STOP))
                             result.success(true)
                         }
                         "keepAwake" -> {
@@ -47,5 +44,55 @@ class MainActivity : FlutterActivity() {
                     result.error("adhan_native", e.message, null)
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "thakkirni/tasmi")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "available" -> result.success(TasmiSpeech.availability(applicationContext))
+                    "start" -> {
+                        TasmiSpeech.start(applicationContext) { event ->
+                            runOnUiThread {
+                                MethodChannel(
+                                    flutterEngine.dartExecutor.binaryMessenger,
+                                    "thakkirni/tasmi",
+                                ).invokeMethod("onTasmiEvent", event)
+                            }
+                        }
+                        result.success(true)
+                    }
+                    "stop" -> {
+                        TasmiSpeech.stop()
+                        result.success(true)
+                    }
+                    "requestPermission" -> {
+                        if (TasmiSpeech.hasPermission(applicationContext)) {
+                            result.success(true)
+                        } else {
+                            pendingMicResult = result
+                            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), kMicRequest)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private var pendingMicResult: MethodChannel.Result? = null
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == kMicRequest) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            pendingMicResult?.success(granted)
+            pendingMicResult = null
+        }
+    }
+
+    private companion object {
+        const val kMicRequest = 4711
     }
 }

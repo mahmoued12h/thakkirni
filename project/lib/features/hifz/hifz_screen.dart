@@ -12,6 +12,8 @@ import '../quran/presentation/quran_providers.dart';
 import 'hifz_logic.dart';
 import 'hifz_reminder.dart';
 import 'hifz_store.dart';
+import 'tasmi_panel.dart';
+import 'word_timing.dart';
 
 /// Quran memorisation: pick a range, repeat each ayah and the range, leave a
 /// silent gap to recite, hide words or the whole ayah to test yourself, and
@@ -54,6 +56,10 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
   int? _jumpTo;
   AudioPlayer? _player;
 
+  /// How far into the current ayah the reciter is, 0..1. Drives the word
+  /// highlight while a session runs.
+  final ValueNotifier<double> _progress = ValueNotifier<double>(0);
+
   @override
   void initState() {
     super.initState();
@@ -77,6 +83,7 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
   void dispose() {
     _runId++;
     _player?.dispose();
+    _progress.dispose();
     super.dispose();
   }
 
@@ -155,10 +162,16 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
       _k = 1;
       _round = 1;
     });
+    final posSub = player.positionStream.listen((p) {
+      final d = player.duration;
+      if (d == null || d.inMilliseconds <= 0) return;
+      _progress.value = (p.inMilliseconds / d.inMilliseconds).clamp(0.0, 1.0);
+    });
     try {
       while (_runId == token) {
         final ayah = _ayahs[_i].ayahNumber;
         final dur = await player.setAudioSource(await _source(ayah));
+        _progress.value = 0;
         await player.setSpeed(_speed);
         await player.play();
         if (_runId != token) break;
@@ -213,6 +226,8 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
         ));
       }
     } finally {
+      await posSub.cancel();
+      _progress.value = 0;
       if (identical(_player, player)) {
         _player = null;
         await player.dispose();
@@ -297,6 +312,20 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     if (s != null) _setSurah(s);
   }
 
+  Future<void> _openTasmi() async {
+    if (_ayahs.isEmpty) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => TasmiPanel(
+        ayahs: _ayahs,
+        initialIndex: _i,
+        surahName: kSurahMeta[_surah - 1].name,
+      ),
+    );
+  }
+
   Future<void> _mark() async {
     await _store.markRange(_surah, _from, _to);
     await _reloadMemorised();
@@ -348,22 +377,45 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
                 }),
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Text.rich(
-            TextSpan(children: [
-              for (var w = 0; w < words.length; w++)
-                TextSpan(
-                  text: mask[w] ? '${'_' * 4} ' : '${words[w]} ',
-                ),
-              TextSpan(
-                text: '﴿${a.ayahNumber}﴾',
-                style: TextStyle(color: theme.colorScheme.primary),
-              ),
-            ]),
-            textDirection: TextDirection.rtl,
-            style: theme.textTheme.titleLarge?.copyWith(height: 2.0),
-          ),
+          child: current
+              ? ValueListenableBuilder<double>(
+                  valueListenable: _progress,
+                  builder: (context, p, _) =>
+                      _ayahText(a, words, mask, theme, p),
+                )
+              : _ayahText(a, words, mask, theme, null),
         ),
       ),
+    );
+  }
+
+  /// The ayah as text. When [progress] is not null the word being recited is
+  /// highlighted. The reciter files carry no word timings, so the position is
+  /// estimated from the ayah's duration and each word's length.
+  Widget _ayahText(QuranAyah a, List<String> words, List<bool> mask,
+      ThemeData theme, double? progress) {
+    final boundaries = progress == null ? null : wordBoundaries(words);
+    final active = (progress == null || boundaries == null)
+        ? -1
+        : wordIndexAt(boundaries, progress);
+    final highlight = TextStyle(
+      color: theme.colorScheme.onPrimaryContainer,
+      backgroundColor: theme.colorScheme.primaryContainer,
+    );
+    return Text.rich(
+      TextSpan(children: [
+        for (var w = 0; w < words.length; w++)
+          TextSpan(
+            text: mask[w] ? '${'_' * 4} ' : '${words[w]} ',
+            style: w == active ? highlight : null,
+          ),
+        TextSpan(
+          text: '﴿${a.ayahNumber}﴾',
+          style: TextStyle(color: theme.colorScheme.primary),
+        ),
+      ]),
+      textDirection: TextDirection.rtl,
+      style: theme.textTheme.titleLarge?.copyWith(height: 2.0),
     );
   }
 
@@ -506,7 +558,8 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   'الآية ${_ayahs[_i].ayahNumber} · تكرار $_k/$_perAyah · '
-                  'المقطع $_round${_rounds == 0 ? '' : '/$_rounds'}',
+                  'المقطع $_round${_rounds == 0 ? '' : '/$_rounds'}'
+                  ' · تزامن تقديري مع الصوت',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -517,6 +570,12 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
               onPressed: _mark,
               icon: const Icon(Icons.check_circle_outline_rounded),
               label: const Text('حفظتها (أنا أقرّر)'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _openTasmi,
+              icon: const Icon(Icons.mic_none_rounded),
+              label: const Text('تسميع بالصوت'),
             ),
           ],
           const SizedBox(height: 24),

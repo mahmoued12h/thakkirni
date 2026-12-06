@@ -2,6 +2,11 @@ name: Build Android release arm64 APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/hifz-tasmi
+    paths:
+      - "project/**"
   pull_request:
     paths:
       - "project/**"

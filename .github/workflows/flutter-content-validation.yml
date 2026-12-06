@@ -5,6 +5,7 @@ on:
     branches:
       - "feat/hadith-database-ingestion"
       - "rebuild/v2-clean-mushaf-first"
+      - "feat/hifz-tasmi"
     paths:
       - "project/**"
       - ".github/scripts/prepare_sahih_muslim_review.py"
