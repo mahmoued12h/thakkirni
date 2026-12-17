@@ -297,10 +297,14 @@ class _TasmiPanelState extends State<TasmiPanel> {
               ),
             const SizedBox(height: 8),
             if (_result != null)
-              Text(
-                'صحيح ${_result!.matched} · ناقص ${_result!.missed} · '
-                'راجعها ${_result!.wrong}',
-                style: theme.textTheme.bodyMedium,
+              // Announced while he recites, so the result is not colour-only.
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  'صحيح ${_result!.matched} · ناقص ${_result!.missed} · '
+                  'راجعها ${_result!.wrong}',
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
             const SizedBox(height: 6),
             Text(

@@ -589,9 +589,11 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
               ),
               if (_running) ...[
                 IconButton(
+                    tooltip: 'الآية السابقة',
                     onPressed: () => _skip(-1),
                     icon: const Icon(Icons.skip_previous_rounded)),
                 IconButton(
+                    tooltip: 'الآية التالية',
                     onPressed: () => _skip(1),
                     icon: const Icon(Icons.skip_next_rounded)),
               ],
