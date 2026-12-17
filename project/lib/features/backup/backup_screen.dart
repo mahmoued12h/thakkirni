@@ -12,13 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 const kBackupFormat = 'thakkirni-backup-v1';
 const kRestoreSuffix = '.restore';
 
-/// Builds the backup JSON: all saved settings plus the local database file.
-/// Everything stays on the device until the user shares the file themselves.
-Future<File> createBackupFile() async {
-  final prefs = await SharedPreferences.getInstance();
+/// Turns the saved preferences into the backup's tagged form. Kept pure so the
+/// type tags can be tested without a device: a wrong tag is what silently loses
+/// a setting on restore.
+Map<String, Object?> encodePrefs(Map<String, Object?> raw) {
   final values = <String, Object?>{};
-  for (final key in prefs.getKeys()) {
-    final v = prefs.get(key);
+  raw.forEach((key, v) {
     if (v is List<String>) {
       values[key] = {'t': 'list', 'v': v};
     } else if (v is String) {
@@ -30,7 +29,32 @@ Future<File> createBackupFile() async {
     } else if (v is bool) {
       values[key] = {'t': 'bool', 'v': v};
     }
+  });
+  return values;
+}
+
+/// Reads one tagged preference back. Returns null when the tag is unknown.
+Object? decodePref(String tag, Object? value) {
+  switch (tag) {
+    case 'list':
+      return (value as List).cast<String>();
+    case 'str':
+      return value as String;
+    case 'int':
+      return value as int;
+    case 'dbl':
+      return (value as num).toDouble();
+    case 'bool':
+      return value as bool;
   }
+  return null;
+}
+
+/// Builds the backup JSON: all saved settings plus the local database file.
+/// Everything stays on the device until the user shares the file themselves.
+Future<File> createBackupFile() async {
+  final prefs = await SharedPreferences.getInstance();
+  final values = encodePrefs({for (final k in prefs.getKeys()) k: prefs.get(k)});
   final docs = await getApplicationDocumentsDirectory();
   final db = File(p.join(docs.path, 'thakkirni.sqlite'));
   final data = <String, Object?>{
@@ -59,17 +83,19 @@ Future<void> restoreFromFile(File file) async {
   final values = (data['prefs'] as Map).cast<String, dynamic>();
   for (final e in values.entries) {
     final m = (e.value as Map).cast<String, dynamic>();
-    switch (m['t']) {
-      case 'list':
-        await prefs.setStringList(e.key, (m['v'] as List).cast<String>());
-      case 'str':
-        await prefs.setString(e.key, m['v'] as String);
-      case 'int':
-        await prefs.setInt(e.key, m['v'] as int);
-      case 'dbl':
-        await prefs.setDouble(e.key, (m['v'] as num).toDouble());
-      case 'bool':
-        await prefs.setBool(e.key, m['v'] as bool);
+    final tag = m['t'];
+    final v = decodePref(tag as String, m['v']);
+    if (v == null) continue;
+    if (v is List<String>) {
+      await prefs.setStringList(e.key, v);
+    } else if (v is String) {
+      await prefs.setString(e.key, v);
+    } else if (v is int) {
+      await prefs.setInt(e.key, v);
+    } else if (v is double) {
+      await prefs.setDouble(e.key, v);
+    } else if (v is bool) {
+      await prefs.setBool(e.key, v);
     }
   }
   final db = data['db'];
