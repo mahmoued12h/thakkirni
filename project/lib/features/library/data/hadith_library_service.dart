@@ -12,6 +12,9 @@ import 'hadith_text_fixes.dart';
 
 /// A pinned, checksummed edition of a hadith collection.
 /// Source: https://github.com/fawazahmed0/hadith-api (repository licence: Unlicense).
+/// The URLs are pinned to one commit (df57907be35291c91ad6a6691180e22ca9920784) instead of the moving `1` ref, so a
+/// book can never change under the app; the SHA-256 of every file is checked
+/// against the same pinned list.
 /// Text provenance of the dataset is NOT independently verified and nothing
 /// here is scholarly reviewed. No grades are shown because the source has none.
 class HadithEdition {
@@ -37,7 +40,7 @@ const kHadithEditions = <HadithEdition>[
     id: 'ara-bukhari',
     nameAr: 'صحيح البخاري',
     nameEn: 'Sahih al-Bukhari',
-    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari.min.json',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.min.json',
     sha256Hex:
         'f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33',
     sizeBytes: 9409647,
@@ -46,7 +49,7 @@ const kHadithEditions = <HadithEdition>[
     id: 'ara-muslim',
     nameAr: 'صحيح مسلم',
     nameEn: 'Sahih Muslim',
-    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-muslim.min.json',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.min.json',
     sha256Hex:
         '2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217',
     sizeBytes: 8329204,
@@ -55,7 +58,7 @@ const kHadithEditions = <HadithEdition>[
     id: 'ara-abudawud',
     nameAr: 'سنن أبي داود',
     nameEn: 'Sunan Abi Dawud',
-    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-abudawud.min.json',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-abudawud.min.json',
     sha256Hex:
         '30dd3792ea65abe7fd0be8d568809d4eac04e38cbbd588b9c6055218fe43675f',
     sizeBytes: 6623115,
@@ -64,7 +67,7 @@ const kHadithEditions = <HadithEdition>[
     id: 'ara-tirmidhi',
     nameAr: 'جامع الترمذي',
     nameEn: 'Jami at-Tirmidhi',
-    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-tirmidhi.min.json',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-tirmidhi.min.json',
     sha256Hex:
         '22b7ffbbca9beb5d4f108cc0389a3cd16917876b3ceb32993c46e1554afd871b',
     sizeBytes: 6583667,
@@ -73,7 +76,7 @@ const kHadithEditions = <HadithEdition>[
     id: 'ara-nasai',
     nameAr: 'سنن النسائي',
     nameEn: 'Sunan an-Nasa\'i',
-    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-nasai.min.json',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-nasai.min.json',
     sha256Hex:
         '18294d8da9ec9a735719f26709858ac30657c1122f6a39d179f128bfc59ecb80',
     sizeBytes: 6447219,
@@ -82,7 +85,7 @@ const kHadithEditions = <HadithEdition>[
     id: 'ara-ibnmajah',
     nameAr: 'سنن ابن ماجه',
     nameEn: 'Sunan Ibn Majah',
-    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-ibnmajah.min.json',
+    url: 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-ibnmajah.min.json',
     sha256Hex:
         '495fcccdea5f2d157794d2b1bd1eaa0e0a5ff5aeb6be2d7817de8f25e3b3349c',
     sizeBytes: 4971752,

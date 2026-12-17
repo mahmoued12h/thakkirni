@@ -136,7 +136,7 @@ class AthkarContentSeed {
             publisher: 'fawazahmed0/hadith-api',
             edition: 'Arabic Sahih Muslim, immutable ref 1',
             license: 'Unlicense; provenance and attribution retained; editorial review pending',
-            sourceUrl: 'https://github.com/fawazahmed0/hadith-api/tree/1/editions/ara-muslim.min.json',
+            sourceUrl: 'https://github.com/fawazahmed0/hadith-api/tree/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.min.json',
             sha256: decoded['source_sha256'] as String,
             verificationStatus: 'source_checksum_verified',
             retrievedAt: now,
