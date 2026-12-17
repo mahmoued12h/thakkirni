@@ -67,9 +67,9 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
   TajweedIndex? _tajweed;
   bool _tajweedOn = true;
 
-  /// Measured word timings for the reciter we have them for (Sudais), used
-  /// while an ayah plays so the highlight follows the voice exactly.
-  WordTimings? _timings;
+  /// Measured word timings per reciter, loaded on demand. Used while an ayah
+  /// plays so the highlight follows the voice exactly.
+  final Map<String, WordTimings> _timings = {};
 
   /// Length of the ayah that is playing, so progress can be turned into ms.
   int _durMs = 0;
@@ -79,6 +79,7 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     super.initState();
     AyahAudio.instance.selectedReciter().then((r) {
       if (mounted) setState(() => _reciter = r);
+      _loadTimings(r.id);
     });
     _reloadMemorised();
     _reminder.isOn().then((v) async {
@@ -94,9 +95,7 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     TajweedIndex.load().then((index) {
       if (mounted) setState(() => _tajweed = index);
     });
-    WordTimings.load().then((t) {
-      if (mounted) setState(() => _timings = t);
-    });
+
   }
 
   @override
@@ -282,6 +281,7 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     _stop();
     await AyahAudio.instance.saveReciter(r);
     if (mounted) setState(() => _reciter = r);
+    _loadTimings(r.id);
   }
 
   Future<int?> _pickNumber(String title, int max, int current) {
@@ -412,7 +412,15 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
 
   /// True when the running reciter has measured word timings, so the
   /// highlight follows the voice instead of being estimated.
-  bool get _exactSync => _timings != null && _reciter.id == _timings!.reciterId;
+  bool get _exactSync => _timings.containsKey(_reciter.id);
+
+  void _loadTimings(String reciterId) {
+    if (_timings.containsKey(reciterId)) return;
+    if (!WordTimings.bundledReciters.contains(reciterId)) return;
+    WordTimings.loadFor(reciterId).then((t) {
+      if (t != null && mounted) setState(() => _timings[reciterId] = t);
+    });
+  }
 
   /// The ayah as text. When [progress] is not null the word being recited is
   /// highlighted: from the measured timings when this reciter has them,
@@ -421,7 +429,9 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
       QuranAyah a, List<String> words, List<bool> mask, double? progress) {
     int active = -1;
     if (progress != null) {
-      final spans = _exactSync ? _timings!.spansFor(_surah, a.ayahNumber) : null;
+      final spans = _exactSync
+          ? _timings[_reciter.id]!.spansFor(_surah, a.ayahNumber)
+          : null;
       if (spans != null && _durMs > 0) {
         active = wordIndexAtMs(spans, (progress * _durMs).round());
       } else {

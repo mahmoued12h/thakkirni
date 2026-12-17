@@ -21,8 +21,13 @@ class HijriDate {
   String monthName({required bool arabic}) =>
       (arabic ? monthNamesAr : monthNamesEn)[month - 1];
 
-  factory HijriDate.fromGregorian(DateTime date) {
-    final jd = _gregorianToJulianDay(date.year, date.month, date.day);
+  /// [offsetDays] shifts the calculation by a day or two so the user can line
+  /// it up with what his mosque and his country actually follow. The arithmetic
+  /// calendar is an estimate; the offset is the honest way to correct it
+  /// without claiming the app knows the sighting.
+  factory HijriDate.fromGregorian(DateTime date, {int offsetDays = 0}) {
+    final d = offsetDays == 0 ? date : date.add(Duration(days: offsetDays));
+    final jd = _gregorianToJulianDay(d.year, d.month, d.day);
     final year = ((30 * (jd - 1948439) + 10646) / 10631).floor();
     var month = ((jd - _islamicToJulianDay(year, 1, 1) + 1) / 29.5).ceil();
     month = month.clamp(1, 12);

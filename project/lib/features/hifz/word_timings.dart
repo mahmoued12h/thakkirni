@@ -21,9 +21,24 @@ class WordTimings {
   final String reciterId;
   final Map<String, List<int>> _ayahs;
 
-  /// Only Sudais is bundled: he is the reciter most sessions use, and each
-  /// reciter's timing file is about 0.9 MB.
+  /// Reciters we ship measured timings for: the ones quran-align covers with
+  /// the same EveryAyah folder this app streams. Each file is about 0.9 MB.
+  static const List<String> bundledReciters = [
+    'sudais',
+    'minshawi',
+    'minshawi_mujawwad',
+    'abdulbasit_mujawwad',
+    'shuraym',
+  ];
+
   static const String sudaisAsset = 'assets/data/word_timings/sudais.json';
+
+  /// Timings for one reciter, or null when we ship none for it (or the file
+  /// cannot be read), in which case the screen falls back to the estimate.
+  static Future<WordTimings?> loadFor(String reciterId) {
+    if (!bundledReciters.contains(reciterId)) return Future.value(null);
+    return load(asset: 'assets/data/word_timings/$reciterId.json');
+  }
 
   static Future<WordTimings?> load({String asset = sudaisAsset}) async {
     try {

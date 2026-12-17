@@ -70,6 +70,35 @@ List<String> tasmiWords(String transcript) => [
 
 enum _Op { match, substitute, delete, insert }
 
+/// One letter apart counts as the same word: the recogniser drops or swaps a
+/// letter far more often than a person mispronounces a whole word, and flagging
+/// those as mistakes teaches the wrong thing.
+bool _oneLetterApart(String a, String b) {
+  if (a == b) return true;
+  if (a.length < 3 || b.length < 3) return false;
+  if ((a.length - b.length).abs() > 1) return false;
+  var i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] == b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    edits++;
+    if (edits > 1) return false;
+    if (a.length > b.length) {
+      i++;
+    } else if (b.length > a.length) {
+      j++;
+    } else {
+      i++;
+      j++;
+    }
+  }
+  edits += (a.length - i) + (b.length - j);
+  return edits <= 1;
+}
+
 /// Aligns the heard words with the expected ones (Levenshtein) and reports each
 /// expected word as matched, missed or different.
 TasmiResult alignTasmi(List<String> expectedWords, List<String> heardWords) {
@@ -87,7 +116,7 @@ TasmiResult alignTasmi(List<String> expectedWords, List<String> heardWords) {
   }
   for (var i = 1; i <= n; i++) {
     for (var j = 1; j <= m; j++) {
-      final same = e[i - 1] == h[j - 1];
+      final same = _oneLetterApart(e[i - 1], h[j - 1]);
       final sub = dp[i - 1][j - 1] + (same ? 0 : 1);
       final del = dp[i - 1][j] + 1;
       final ins = dp[i][j - 1] + 1;
@@ -104,7 +133,7 @@ TasmiResult alignTasmi(List<String> expectedWords, List<String> heardWords) {
   final opI = <int>[];
   final opJ = <int>[];
   while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && e[i - 1] == h[j - 1] && dp[i][j] == dp[i - 1][j - 1]) {
+    if (i > 0 && j > 0 && _oneLetterApart(e[i - 1], h[j - 1]) && dp[i][j] == dp[i - 1][j - 1]) {
       ops.add(_Op.match);
       opI.add(i - 1);
       opJ.add(j - 1);

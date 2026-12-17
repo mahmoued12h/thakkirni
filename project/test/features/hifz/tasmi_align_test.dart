@@ -81,5 +81,21 @@ void main() {
       final r = alignTasmi(ayah, ['الحمد', 'رب', 'العالمين']);
       expect([for (final w in r.words) w.expected], ayah);
     });
+
+    test('a word one letter off counts as matched, not wrong', () {
+      // The recogniser drops or swaps a letter far more often than a person
+      // mispronounces a whole word.
+      final r = alignTasmi(['وَلَا', 'نَوْمُهُ'], ['ولا', 'نومه']);
+      expect(r.matched, 2);
+      expect(r.wrong, 0);
+      final r2 = alignTasmi(['وَلَا', 'نَوْمُهُ'], ['ولا', 'نوم']);
+      expect(r2.matched, 2);
+      expect(r2.wrong, 0);
+    });
+
+    test('a genuinely different word is still flagged', () {
+      final r = alignTasmi(['وَلَا', 'نَوْمُهُ'], ['ولا', 'نارهم']);
+      expect(r.wrong, 1);
+    });
   });
 }

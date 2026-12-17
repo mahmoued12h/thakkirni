@@ -30,6 +30,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // Keep the download small: the ONNX runtime ships about 27 MB of native
+    // libraries, and storing them compressed in the APK saves the user that
+    // much on the wire. Android unpacks them on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

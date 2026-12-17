@@ -15,6 +15,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
+        android:extractNativeLibs="true"
         android:label="ذَكِّرْنِي"
         android:name="${applicationName}"
         android:icon="@mipmap/thakkirni_icon"

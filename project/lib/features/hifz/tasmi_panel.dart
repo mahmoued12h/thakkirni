@@ -299,7 +299,7 @@ class _TasmiPanelState extends State<TasmiPanel> {
             if (_result != null)
               Text(
                 'صحيح ${_result!.matched} · ناقص ${_result!.missed} · '
-                'مختلف ${_result!.wrong}',
+                'راجعها ${_result!.wrong}',
                 style: theme.textTheme.bodyMedium,
               ),
             const SizedBox(height: 6),
